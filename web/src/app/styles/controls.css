@@ -1,0 +1,481 @@
+/* Buttons. `.btn` and `.button` are one control; `.btn-primary` and `.button.primary` likewise. */
+.btn,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    background-color 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out),
+    transform 0.1s var(--ease-out);
+}
+
+.btn:hover:not(:disabled),
+.button:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--fg-3);
+}
+
+.btn:active:not(:disabled),
+.button:active:not(:disabled) {
+  transform: translateY(0.5px);
+  background: var(--surface-3);
+}
+
+.btn:disabled,
+.button:disabled,
+.btn[aria-disabled='true'] {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--fg-3);
+}
+
+.btn svg,
+.button svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.btn-primary,
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover:not(:disabled),
+.button.primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.btn-primary:active:not(:disabled),
+.button.primary:active:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-primary:disabled,
+.button.primary:disabled {
+  border-color: transparent;
+  background: color-mix(in oklch, var(--accent) 38%, var(--surface-2));
+  color: color-mix(in oklch, var(--on-accent) 80%, transparent);
+}
+
+.btn-danger,
+.button.danger {
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled),
+.button.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.button.large {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  font-size: var(--text-base);
+}
+
+.button.full {
+  width: 100%;
+}
+
+/* A quiet action inside text or a toolbar. */
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.text-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.text-button:disabled {
+  color: var(--fg-3);
+}
+
+.btn-icon {
+  width: var(--control-h);
+  padding: 0;
+}
+
+/* Mutually exclusive choices rendered as one control. */
+.segmented,
+.segmented-control {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+}
+
+.segmented .btn,
+.segmented-control button {
+  min-height: calc(var(--control-h) - 4px);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.segmented .btn:hover:not(:disabled),
+.segmented-control button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--fg);
+}
+
+.segmented .btn[aria-pressed='true'],
+.segmented .btn.btn-primary,
+.segmented-control button[aria-pressed='true'],
+.segmented-control button.active {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px oklch(21% 0.02 262 / 0.08);
+}
+
+/* Fields. A label wraps its control; the label text sits above it. */
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: var(--text-base);
+  font-weight: 400;
+  transition:
+    border-color 0.15s var(--ease-out),
+    box-shadow 0.15s var(--ease-out);
+}
+
+/* iOS zooms the page when a focused field is smaller than 16px. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+textarea {
+  min-height: 72px;
+  padding-block: var(--space-2);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+select {
+  appearance: none;
+  padding-right: var(--space-8);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a8194' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--fg-3);
+}
+
+input:hover:not(:disabled):not(:focus),
+select:hover:not(:disabled):not(:focus),
+textarea:hover:not(:disabled):not(:focus) {
+  border-color: var(--fg-3);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  /* The ring is an outline, so it stays visible in forced-colours modes. */
+  outline: 3px solid color-mix(in oklch, var(--accent) 24%, transparent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled,
+input[readonly] {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--fg-2);
+}
+
+input[aria-invalid='true'],
+select[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+input[aria-invalid='true']:focus {
+  outline-color: color-mix(in oklch, var(--danger) 24%, transparent);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+input[type='file'] {
+  height: auto;
+  padding: var(--space-2);
+}
+
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+}
+
+.check {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--fg);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.check input {
+  margin-top: 2px;
+}
+
+.check a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.field-help,
+.field-note {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.date-input-error,
+.field-error {
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+/* The registry search: one field, its matches listed underneath. */
+.ares-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 520px;
+}
+
+.ares-search > label {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.ares-search-box {
+  position: relative;
+}
+
+.ares-search-box > svg {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  color: var(--fg-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ares-search-box > input {
+  width: 100%;
+  padding-left: calc(var(--space-3) + 16px + var(--space-2));
+}
+
+.ares-search-box[data-searching] > svg {
+  color: var(--accent-text);
+  animation: ares-searching 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes ares-searching {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.ares-search > ul {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  list-style: none;
+}
+
+.ares-search li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.ares-search li b {
+  font-weight: 500;
+}
+
+.ares-search li span {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.ares-search li:hover {
+  background: var(--surface-2);
+}
+
+.ares-search li[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+
+.ares-search-note {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.editor-section > .ares-search {
+  margin-bottom: var(--space-4);
+}
+
+.ares-search-note:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ares-search-box[data-searching] > svg {
+    animation: none;
+  }
+}
+
+.input-with-action {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.input-with-action > input {
+  flex: 1;
+}
+
+.inline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--fg-3);
+  font-size: 11px;
+}
+
+/* Accounts from the VAT registry, offered as buttons under the account fields. */
+.published-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.published-accounts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.published-accounts-list .btn {
+  font-variant-numeric: tabular-nums;
+}
+
+.published-accounts-list .btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}

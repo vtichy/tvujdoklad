@@ -1,0 +1,754 @@
+/* Public pages: the landing page and the header, footer and consent shared with help and legal. */
+.landing,
+.docs {
+  --public-w: 1120px;
+  --public-gutter: clamp(20px, 4vw, 40px);
+  background: var(--bg);
+}
+
+.public-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklch, var(--bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.public-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: calc(var(--public-w) + 2 * var(--public-gutter));
+  min-height: 60px;
+  margin-inline: auto;
+  padding-inline: var(--public-gutter);
+}
+
+.public-nav nav {
+  display: flex;
+  flex: 1;
+  gap: var(--space-6);
+}
+
+.public-nav nav a {
+  padding-block: var(--space-2);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: color 0.15s var(--ease-out);
+}
+
+.public-nav nav a:hover {
+  color: var(--fg);
+}
+
+.public-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.public-nav-source {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--fg-2);
+  transition: color 0.15s var(--ease-out);
+}
+
+.public-nav-source:hover {
+  color: var(--fg);
+}
+
+.landing main > section {
+  max-width: calc(var(--public-w) + 2 * var(--public-gutter));
+  margin-inline: auto;
+  padding: clamp(56px, 8vw, 104px) var(--public-gutter);
+}
+
+.landing h2 {
+  font-size: clamp(1.625rem, 2.6vw, 2.125rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+/* A link to a section stops with its heading clear of the sticky header. */
+.landing h2[id] {
+  scroll-margin-top: 92px;
+}
+
+html:has(.landing, .docs) {
+  scroll-behavior: smooth;
+}
+
+.landing section a:not(.button) {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s var(--ease-out);
+}
+
+.landing section a:not(.button):hover {
+  text-decoration-color: currentColor;
+}
+
+/* Hero: the claim beside the product at work. */
+.landing main > .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+  padding-top: clamp(48px, 7vw, 96px);
+}
+
+.hero h1 {
+  font-size: clamp(2.375rem, 4.4vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+}
+
+.hero h1 span {
+  color: var(--accent-text);
+}
+
+.hero-copy {
+  max-width: 46ch;
+  margin-top: var(--space-6);
+  color: var(--fg-2);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+/* The preview is drawn from the application's own parts; nothing in it is clickable. */
+.preview {
+  position: relative;
+  margin: 0;
+  padding: clamp(20px, 3vw, 36px) clamp(20px, 3vw, 36px) clamp(164px, 15vw, 184px);
+  border-radius: 20px;
+  background: var(--accent-soft);
+  font-size: var(--text-sm);
+  user-select: none;
+}
+
+.preview-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.preview-head strong {
+  font-size: var(--text-base);
+  letter-spacing: -0.011em;
+}
+
+.preview ul {
+  list-style: none;
+}
+
+.preview li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.preview li + li {
+  border-top: 1px solid var(--line);
+}
+
+.preview li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.preview li > div:last-child {
+  flex: none;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.preview li b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.preview li span:not(.chip) {
+  overflow: hidden;
+  color: var(--fg-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-invoices {
+  margin-right: 10%;
+}
+
+.preview-vat {
+  position: absolute;
+  right: clamp(8px, 1.5vw, 16px);
+  bottom: clamp(16px, 2.5vw, 28px);
+  width: min(300px, 72%);
+}
+
+.preview-vat dl {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+.preview-vat dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: 5px;
+}
+
+.preview-vat dt {
+  color: var(--fg-2);
+}
+
+.preview-vat dd {
+  margin: 0;
+}
+
+.preview-vat .preview-vat-total {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.preview-vat .preview-vat-total dt {
+  color: var(--fg);
+}
+
+.preview-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.preview-files span {
+  padding: 3px var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+/* Who it is for */
+.landing main > .audience {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 5vw, 72px);
+}
+
+.audience-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 62ch;
+  color: var(--fg-2);
+  font-size: var(--text-lg);
+  line-height: 1.65;
+}
+
+/* What you do in the application, in the order the year brings it. */
+.landing main > .features {
+  padding-top: 0;
+}
+
+.feature-list {
+  margin-top: var(--space-8);
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.feature-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 7fr);
+  align-items: baseline;
+  gap: var(--space-2) clamp(16px, 3vw, 40px);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.feature-cadence {
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.feature-list h3 {
+  font-size: var(--text-lg);
+  letter-spacing: -0.015em;
+}
+
+.feature-list p {
+  max-width: 62ch;
+  color: var(--fg-2);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+
+/* Questions: the question beside its answer, one pair per row. */
+.question-list {
+  margin-block: var(--space-8) var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.question-list div {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-2) clamp(16px, 3vw, 40px);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.question-list dt {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.question-list dd {
+  max-width: 62ch;
+  color: var(--fg-2);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+
+.question-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.question-guides a {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+/* Ownership: a full-width band, three plain columns. */
+.landing main > .ownership {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  max-width: none;
+  padding-inline: max(var(--public-gutter), calc((100% - var(--public-w)) / 2));
+  border-block: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.ownership h2 {
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+.ownership p {
+  margin-block: var(--space-3) var(--space-4);
+  color: var(--fg-2);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+
+/* Pricing: two plans in one frame. */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: clamp(24px, 3.5vw, 40px);
+}
+
+.plan-cloud {
+  border-left: 1px solid var(--line);
+  background: var(--accent-soft);
+}
+
+.plan h3 {
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+.plan-description {
+  margin-top: calc(var(--space-3) * -1);
+  color: var(--fg-2);
+  font-size: var(--text-md);
+}
+
+.plan-rates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+
+.plan-rates > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plan-rates strong {
+  font-size: var(--text-3xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.plan-rates small {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.plan-rates span {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.plan ul {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.plan li {
+  position: relative;
+  padding-left: var(--space-6);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.plan li::before {
+  content: '';
+  position: absolute;
+  top: 0.42em;
+  left: 3px;
+  width: 9px;
+  height: 5px;
+  border-bottom: 1.75px solid var(--accent-text);
+  border-left: 1.75px solid var(--accent-text);
+  transform: rotate(-45deg);
+}
+
+.plan-note,
+.plan-unavailable p {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.plan-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.plan > .button {
+  align-self: flex-start;
+}
+
+/* Self-hosting stays folded under the plans until the reader asks for it. */
+.self-hosting {
+  margin-top: var(--space-6);
+}
+
+.self-hosting summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  color: var(--accent-text);
+  font-size: var(--text-md);
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.self-hosting summary::-webkit-details-marker {
+  display: none;
+}
+
+.self-hosting summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.self-hosting[open] summary::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+.self-hosting-body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  margin-top: var(--space-6);
+}
+
+.self-hosting h3 {
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.self-hosting p {
+  margin-top: var(--space-3);
+  color: var(--fg-2);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+
+.self-hosting-guide {
+  display: inline-block;
+  margin-top: var(--space-4);
+  font-size: var(--text-md);
+}
+
+/* Shell commands sit on ink in both themes. */
+.terminal {
+  --terminal-fg: oklch(93% 0.008 262);
+  --terminal-dim: oklch(72% 0.025 262);
+  margin: 0;
+  padding: clamp(20px, 3vw, 28px);
+  border-radius: 16px;
+  background: light-dark(oklch(22% 0.028 262), oklch(11.5% 0.008 262));
+  color: var(--terminal-fg);
+  font-size: var(--text-base);
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+
+.terminal code {
+  font-size: inherit;
+}
+
+.terminal span {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+.terminal span::before {
+  content: '$ ';
+  color: var(--terminal-dim);
+  user-select: none;
+}
+
+.terminal ::selection {
+  color: var(--terminal-fg);
+  background: color-mix(in oklch, var(--accent) 55%, transparent);
+}
+
+/* Closing action */
+.landing main > .last-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.last-cta p {
+  color: var(--fg-2);
+  font-size: var(--text-lg);
+}
+
+.last-cta .button {
+  margin-top: var(--space-4);
+}
+
+/* Footer */
+.public-footer {
+  border-top: 1px solid var(--line);
+  background: var(--bg-rail);
+}
+
+.public-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6);
+  max-width: calc(1120px + 2 * clamp(20px, 4vw, 40px));
+  margin-inline: auto;
+  padding: var(--space-10) clamp(20px, 4vw, 40px);
+}
+
+.public-footer p {
+  margin-top: var(--space-2);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.public-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.public-footer nav a {
+  padding-block: var(--space-1);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.public-footer nav a:hover {
+  color: var(--fg);
+}
+
+/* Analytics consent: both answers carry the same weight. */
+.consent {
+  position: fixed;
+  bottom: var(--space-5);
+  left: 50%;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  width: min(760px, calc(100% - 32px));
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+}
+
+.consent b {
+  font-size: var(--text-base);
+}
+
+.consent p {
+  margin-top: 2px;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.consent p a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.consent-actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+@media (max-width: 900px) {
+  .public-nav nav {
+    display: none;
+  }
+
+  .landing main > .hero,
+  .landing main > .audience {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature-list li,
+  .question-list div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing main > .ownership {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plans,
+  .self-hosting-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan-cloud {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .preview {
+    padding-bottom: 204px;
+  }
+
+  .preview-invoices {
+    margin-right: 0;
+  }
+
+  .public-nav-inner {
+    gap: var(--space-3);
+  }
+
+  .hero-actions .button,
+  .plan > .button {
+    width: 100%;
+  }
+
+  .consent {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    bottom: var(--space-4);
+  }
+
+  .consent-actions .button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .public-nav .theme-toggle {
+    display: none;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "partner":{"name":"Synthetic Supplier s.r.o.","ico":"12345678","dic":"CZ12345678","street":"Dlouhá 1","city":"Praha","zip":"11000","country":"CZ"},
+  "documentType":"invoice","originalInvoiceNumber":null,"advanceTaxDocumentNumbers":[],"vatRegime":"standard","reverseChargeVatRatePercent":null,
+  "number":"SYN-2026-001","issueDate":"2026-10-02","taxableDate":"2026-10-02","dueDate":"2026-10-16","currency":"CZK",
+  "totalWithoutVat":1000,"vatAmount":210,"totalWithVat":1210,"roundingDifference":0,
+  "lines":[{"description":"Synthetic consulting","quantity":2,"unit":"hod","unitPriceWithoutVat":500,"vatRatePercent":21,"totalWithoutVat":1000,"vatAmount":210,"totalWithVat":1210}],"warnings":[]
+}

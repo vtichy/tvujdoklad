@@ -1,0 +1,174 @@
+name: CI/CD
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=moderate
+      - run: npm run lint
+      - run: python3 scripts/third-party-notices.py && python3 scripts/release-sources.py
+      - run: npm run build
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: npm test
+      - run: npm --workspace mcp run build && npm run verify:mcp
+      - run: python3 -m pip install lxml==6.1.1
+      - run: python3 scripts/validate-vat.py
+      - run: python3 scripts/validate-income-tax.py
+
+  browser:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: apt-get update && apt-get install -y --no-install-recommends poppler-utils
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  image:
+    needs: [checks, browser]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Umami build args are production environment variables.
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v5
+        id: metadata
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: type=sha,format=long,prefix=
+      - uses: docker/build-push-action@v6
+        id: build
+        with:
+          context: .
+          target: hosted
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          build-args: |
+            VITE_UMAMI_URL=${{ vars.VITE_UMAMI_URL }}
+            VITE_UMAMI_WEBSITE_ID=${{ vars.VITE_UMAMI_WEBSITE_ID }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    concurrency:
+      group: tvujdoklad-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    env:
+      DOCKER_CONFIG: /tmp/tvujdoklad-docker-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy Tvůj Doklad
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          TVUJDOKLAD_PUBLIC_URL: ${{ vars.TVUJDOKLAD_PUBLIC_URL }}
+          TVUJDOKLAD_REGISTRATION_OPEN: ${{ vars.TVUJDOKLAD_REGISTRATION_OPEN }}
+          TVUJDOKLAD_BILLING_ENABLED: ${{ vars.TVUJDOKLAD_BILLING_ENABLED }}
+          TVUJDOKLAD_SYNC_PRICE_CZK: ${{ vars.TVUJDOKLAD_SYNC_PRICE_CZK }}
+          TVUJDOKLAD_ANNUAL_PRICE_CZK: ${{ vars.TVUJDOKLAD_ANNUAL_PRICE_CZK }}
+          TVUJDOKLAD_VAT_RATE: ${{ vars.TVUJDOKLAD_VAT_RATE }}
+          TVUJDOKLAD_OPERATOR_NAME: ${{ vars.TVUJDOKLAD_OPERATOR_NAME }}
+          TVUJDOKLAD_OPERATOR_ICO: ${{ vars.TVUJDOKLAD_OPERATOR_ICO }}
+          TVUJDOKLAD_OPERATOR_DIC: ${{ vars.TVUJDOKLAD_OPERATOR_DIC }}
+          TVUJDOKLAD_OPERATOR_ADDRESS: ${{ vars.TVUJDOKLAD_OPERATOR_ADDRESS }}
+          TVUJDOKLAD_CONTACT_EMAIL: ${{ vars.TVUJDOKLAD_CONTACT_EMAIL }}
+          TVUJDOKLAD_MAIL_FROM: ${{ vars.TVUJDOKLAD_MAIL_FROM }}
+          TVUJDOKLAD_AI_ENABLED: ${{ vars.TVUJDOKLAD_AI_ENABLED }}
+          TVUJDOKLAD_AI_TEST_ENTITLEMENTS: ${{ vars.TVUJDOKLAD_AI_TEST_ENTITLEMENTS }}
+          TVUJDOKLAD_AI_MODEL: ${{ vars.TVUJDOKLAD_AI_MODEL }}
+          TVUJDOKLAD_AI_MONTHLY_LIMIT: ${{ vars.TVUJDOKLAD_AI_MONTHLY_LIMIT }}
+          TVUJDOKLAD_UMAMI_CRAWLER_WEBSITE_ID: ${{ vars.TVUJDOKLAD_UMAMI_CRAWLER_WEBSITE_ID }}
+          MOLLIE_API_KEY: ${{ secrets.MOLLIE_API_KEY }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          SCW_DEFAULT_PROJECT_ID: ${{ secrets.SCW_DEFAULT_PROJECT_ID }}
+        run: |
+          umask 077
+          [[ "$TVUJDOKLAD_PUBLIC_URL" == https://* ]] || { echo 'Public URL must use HTTPS' >&2; exit 1; }
+          for name in TVUJDOKLAD_OPERATOR_NAME TVUJDOKLAD_OPERATOR_ICO TVUJDOKLAD_OPERATOR_ADDRESS \
+            TVUJDOKLAD_CONTACT_EMAIL TVUJDOKLAD_SYNC_PRICE_CZK TVUJDOKLAD_ANNUAL_PRICE_CZK TVUJDOKLAD_VAT_RATE; do
+            [[ -n "${!name}" ]] || { echo "Missing deployment variable: $name" >&2; exit 1; }
+          done
+          cd "$DEPLOY_PATH"
+          install -m 644 "$GITHUB_WORKSPACE/compose.production.yml" docker-compose.yml
+          # Settings and provider keys come from the production environment; values are single-line.
+          env | grep -E '^(TVUJDOKLAD_[A-Z_]+|MOLLIE_API_KEY|SCW_SECRET_KEY|SCW_DEFAULT_PROJECT_ID)=' \
+            | sort > runtime.env
+          docker compose pull
+          docker compose up -d --wait --wait-timeout 120
+          docker compose ps
+      - name: Remove registry credentials
+        if: always()
+        run: rm -rf "$DOCKER_CONFIG"
+      - name: Notify IndexNow
+        if: vars.TVUJDOKLAD_PUBLIC_URL != ''
+        env:
+          TVUJDOKLAD_PUBLIC_URL: ${{ vars.TVUJDOKLAD_PUBLIC_URL }}
+        run: |
+          node -e '
+            const origin = process.env.TVUJDOKLAD_PUBLIC_URL;
+            const key = "c8f4a91e7b2d4063a5e18f3c9d70b24a";
+            const host = new URL(origin).host;
+            const xml = await (await fetch(`${origin}/sitemap.xml`)).text();
+            const urlList = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+            if (!urlList.length) process.exit(0);
+            const res = await fetch("https://api.indexnow.org/indexnow", {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+              body: JSON.stringify({ host, key, keyLocation: `${origin}/${key}.txt`, urlList }),
+            });
+            console.log(`IndexNow status: ${res.status} (${urlList.length} URLs)`);
+          ' || true

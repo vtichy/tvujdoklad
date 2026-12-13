@@ -1,0 +1,14 @@
+backend/
+web/node_modules/
+web/dist/
+web/public/source.tar.gz
+output/
+*.md
+web/public/
+test-fixtures/
+web/src/test-fixtures/
+web/src/features/profile/model/profile-catalogs.json
+playwright-report/
+test-results/
+e2e/access/snapshots/
+.idea/

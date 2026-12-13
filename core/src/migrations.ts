@@ -1,0 +1,55 @@
+/**
+ * Evidence carries the version of the format it was saved in. Opening older evidence upgrades it
+ * in memory, one version at a time; the upgraded form is stored with the owner's next change.
+ * Evidence from a newer program is left alone and refused by validation.
+ *
+ * To change the format: raise `ledgerVersion`, add the step from the previous version below and
+ * cover it in `core/test/migrations.test.ts`. A step fills in or reshapes what the older version
+ * lacked and leaves records already in the newer shape untouched, because a state restored from
+ * history mixes records saved by different versions.
+ */
+export const oldestLedgerVersion = 2;
+export const ledgerVersion = 4;
+
+// Older shapes are described only by the fields a step touches.
+type Evidence = {
+  version: number;
+  profile: { issuer: object; defaults: Record<string, unknown> };
+  contacts: { id: string }[];
+  invoices: {
+    kind: string;
+    partnerId: string;
+    partner?: object | null;
+    issuer?: object | null;
+    language?: string;
+  }[];
+};
+
+const steps: Record<number, (data: Evidence) => void> = {
+  // 3: every document holds the partner it was saved with, an issued one also the supplier;
+  // invoices are issued in CZK only, so the default currency is gone.
+  2: (data) => {
+    for (const invoice of data.invoices) {
+      const contact = data.contacts.find((item) => item.id === invoice.partnerId);
+      invoice.partner ??= contact ? { ...contact } : null;
+      invoice.issuer ??= invoice.kind === 'issued' ? { ...data.profile.issuer } : null;
+    }
+    delete data.profile.defaults.currency;
+  },
+  // 4: invoices carry a PDF language ('cs' | 'en'); older documents default to Czech.
+  3: (data) => {
+    for (const invoice of data.invoices) {
+      invoice.language ??= 'cs';
+    }
+  },
+};
+
+/** Upgrades evidence to the current format; `from` is the oldest version its records may have. */
+export function migrateLedger(value: unknown, from?: number) {
+  const data = value as Evidence;
+  const version = from ?? data?.version;
+  if (!Number.isInteger(version) || version < oldestLedgerVersion || version > ledgerVersion)
+    return;
+  for (let step = version; step < ledgerVersion; step++) steps[step](data);
+  data.version = ledgerVersion;
+}

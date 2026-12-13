@@ -1,0 +1,194 @@
+/* Historie změn: a timeline of saved changes grouped by day. */
+.history {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.history-loading {
+  margin-top: var(--space-6);
+  color: var(--fg-2);
+}
+
+.history-empty {
+  margin-top: var(--space-6);
+}
+
+.history-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.history-day > h2 {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.history-entry {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.history-entry > time {
+  padding-top: 7px;
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.history-entry-head h3 {
+  flex: 1 1 240px;
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.history-entry-head .btn {
+  min-height: var(--control-h-sm);
+}
+
+.history-entry-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-h-sm);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  list-style: none;
+  cursor: pointer;
+}
+
+.history-entry-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.history-entry-details > summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-inline: 2px 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.18s var(--ease-out);
+}
+
+.history-entry-details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.history-entry-details > summary:hover {
+  color: var(--fg);
+}
+
+.history-entry-count {
+  color: var(--fg-3);
+}
+
+.history-entry-details > section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.history-entry-details h4 {
+  font-size: var(--text-sm);
+}
+
+.history-changes {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  width: 100%;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.history-changes > div {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+.history-changes dt {
+  color: var(--fg-2);
+}
+
+.history-changes dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin: 0;
+}
+
+.history-changes dd > span:first-child {
+  color: var(--fg-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+.history-changes dd > span[aria-hidden] {
+  color: var(--fg-3);
+}
+
+.history-changes strong {
+  font-weight: 500;
+}
+
+.history-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 640px) {
+  .history-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .history-entry > time {
+    padding-top: 0;
+    font-size: var(--text-xs);
+  }
+
+  .history-changes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .history-changes > div {
+    display: block;
+    padding-block: var(--space-1);
+  }
+}

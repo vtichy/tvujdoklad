@@ -1,0 +1,9 @@
+name: tvujdoklad-local
+services:
+  web:
+    build:
+      context: .
+      target: standalone
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${TVUJDOKLAD_PORT:-8080}:80'

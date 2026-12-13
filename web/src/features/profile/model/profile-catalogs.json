@@ -1,0 +1,933 @@
+{
+  "checkedAt": "2026-11-09",
+  "sources": [
+    "https://mojedane.gov.cz/dpr/epo_ciselnik?C=ufo&PL=2026-11-09",
+    "https://mojedane.gov.cz/dpr/epo_ciselnik?C=pracufo&PL=2026-11-09",
+    "https://www.cnb.cz/cs/platebni-styk/.galleries/ucty_kody_bank/download/kody_bank_CR.csv"
+  ],
+  "taxOffices": [
+    {
+      "code": "0",
+      "name": "Generální finanční ředitelství"
+    },
+    {
+      "code": "13",
+      "name": "Specializovaný finanční úřad"
+    },
+    {
+      "code": "451",
+      "name": "Finanční úřad pro hlavní město Prahu"
+    },
+    {
+      "code": "452",
+      "name": "Finanční úřad pro Středočeský kraj"
+    },
+    {
+      "code": "453",
+      "name": "Finanční úřad pro Jihočeský kraj"
+    },
+    {
+      "code": "454",
+      "name": "Finanční úřad pro Plzeňský kraj"
+    },
+    {
+      "code": "455",
+      "name": "Finanční úřad pro Karlovarský kraj"
+    },
+    {
+      "code": "456",
+      "name": "Finanční úřad pro Ústecký kraj"
+    },
+    {
+      "code": "457",
+      "name": "Finanční úřad pro Liberecký kraj"
+    },
+    {
+      "code": "458",
+      "name": "Finanční úřad pro Královéhradecký kraj"
+    },
+    {
+      "code": "459",
+      "name": "Finanční úřad pro Pardubický kraj"
+    },
+    {
+      "code": "460",
+      "name": "Finanční úřad pro Kraj Vysočina"
+    },
+    {
+      "code": "461",
+      "name": "Finanční úřad pro Jihomoravský kraj"
+    },
+    {
+      "code": "462",
+      "name": "Finanční úřad pro Olomoucký kraj"
+    },
+    {
+      "code": "463",
+      "name": "Finanční úřad pro Moravskoslezský kraj"
+    },
+    {
+      "code": "464",
+      "name": "Finanční úřad pro Zlínský kraj"
+    }
+  ],
+  "taxBranches": [
+    {
+      "code": "3001",
+      "office": "461",
+      "name": "Územní pracoviště Brno I"
+    },
+    {
+      "code": "3002",
+      "office": "461",
+      "name": "Územní pracoviště Brno II"
+    },
+    {
+      "code": "3003",
+      "office": "461",
+      "name": "Územní pracoviště Brno III"
+    },
+    {
+      "code": "3004",
+      "office": "461",
+      "name": "Územní pracoviště Brno IV"
+    },
+    {
+      "code": "3005",
+      "office": "461",
+      "name": "Územní pracoviště Brno-venkov"
+    },
+    {
+      "code": "3201",
+      "office": "463",
+      "name": "Územní pracoviště Ostrava I"
+    },
+    {
+      "code": "3202",
+      "office": "463",
+      "name": "Územní pracoviště Ostrava II"
+    },
+    {
+      "code": "3203",
+      "office": "463",
+      "name": "Územní pracoviště Ostrava III"
+    },
+    {
+      "code": "2303",
+      "office": "454",
+      "name": "Územní pracoviště Plzeň-jih"
+    },
+    {
+      "code": "2302",
+      "office": "454",
+      "name": "Územní pracoviště Plzeň-sever"
+    },
+    {
+      "code": "2101",
+      "office": "452",
+      "name": "Územní pracoviště Praha-východ"
+    },
+    {
+      "code": "2102",
+      "office": "452",
+      "name": "Územní pracoviště Praha-západ"
+    },
+    {
+      "code": "2011",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu - Jižní Město"
+    },
+    {
+      "code": "2001",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 1"
+    },
+    {
+      "code": "2010",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 10"
+    },
+    {
+      "code": "2002",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 2"
+    },
+    {
+      "code": "2003",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 3"
+    },
+    {
+      "code": "2004",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 4"
+    },
+    {
+      "code": "2005",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 5"
+    },
+    {
+      "code": "2006",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 6"
+    },
+    {
+      "code": "2007",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 7"
+    },
+    {
+      "code": "2008",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 8"
+    },
+    {
+      "code": "2009",
+      "office": "451",
+      "name": "Územní pracoviště pro Prahu 9"
+    },
+    {
+      "code": "2103",
+      "office": "452",
+      "name": "Územní pracoviště v Benešově"
+    },
+    {
+      "code": "2104",
+      "office": "452",
+      "name": "Územní pracoviště v Berouně"
+    },
+    {
+      "code": "3006",
+      "office": "461",
+      "name": "Územní pracoviště v Blansku"
+    },
+    {
+      "code": "3007",
+      "office": "461",
+      "name": "Územní pracoviště v Boskovicích"
+    },
+    {
+      "code": "2105",
+      "office": "452",
+      "name": "Územní pracoviště v Brandýse n.L.-Staré Bol."
+    },
+    {
+      "code": "3205",
+      "office": "463",
+      "name": "Územní pracoviště v Bruntále"
+    },
+    {
+      "code": "3008",
+      "office": "461",
+      "name": "Územní pracoviště v Břeclavi"
+    },
+    {
+      "code": "2403",
+      "office": "455",
+      "name": "Územní pracoviště v Chebu"
+    },
+    {
+      "code": "2504",
+      "office": "456",
+      "name": "Územní pracoviště v Chomutově"
+    },
+    {
+      "code": "2804",
+      "office": "459",
+      "name": "Územní pracoviště v Chrudimi"
+    },
+    {
+      "code": "2305",
+      "office": "454",
+      "name": "Územní pracoviště v Domažlicích"
+    },
+    {
+      "code": "2503",
+      "office": "456",
+      "name": "Územní pracoviště v Děčíně"
+    },
+    {
+      "code": "2903",
+      "office": "460",
+      "name": "Územní pracoviště v Havlíčkově Brodě"
+    },
+    {
+      "code": "3210",
+      "office": "463",
+      "name": "Územní pracoviště v Havířově"
+    },
+    {
+      "code": "3010",
+      "office": "461",
+      "name": "Územní pracoviště v Hodoníně"
+    },
+    {
+      "code": "2109",
+      "office": "452",
+      "name": "Územní pracoviště v Hořovicích"
+    },
+    {
+      "code": "2701",
+      "office": "458",
+      "name": "Územní pracoviště v Hradci Králové"
+    },
+    {
+      "code": "3102",
+      "office": "462",
+      "name": "Územní pracoviště v Hranicích"
+    },
+    {
+      "code": "3011",
+      "office": "461",
+      "name": "Územní pracoviště v Hustopečích"
+    },
+    {
+      "code": "2604",
+      "office": "457",
+      "name": "Územní pracoviště v Jablonci nad Nisou"
+    },
+    {
+      "code": "3103",
+      "office": "462",
+      "name": "Územní pracoviště v Jeseníku"
+    },
+    {
+      "code": "2901",
+      "office": "460",
+      "name": "Územní pracoviště v Jihlavě"
+    },
+    {
+      "code": "2205",
+      "office": "453",
+      "name": "Územní pracoviště v Jindřichově Hradci"
+    },
+    {
+      "code": "2707",
+      "office": "458",
+      "name": "Územní pracoviště v Jičíně"
+    },
+    {
+      "code": "2505",
+      "office": "456",
+      "name": "Územní pracoviště v Kadani"
+    },
+    {
+      "code": "2401",
+      "office": "455",
+      "name": "Územní pracoviště v Karlových Varech"
+    },
+    {
+      "code": "3212",
+      "office": "463",
+      "name": "Územní pracoviště v Karviné"
+    },
+    {
+      "code": "2110",
+      "office": "452",
+      "name": "Územní pracoviště v Kladně"
+    },
+    {
+      "code": "2308",
+      "office": "454",
+      "name": "Územní pracoviště v Klatovech"
+    },
+    {
+      "code": "2111",
+      "office": "452",
+      "name": "Územní pracoviště v Kolíně"
+    },
+    {
+      "code": "3213",
+      "office": "463",
+      "name": "Územní pracoviště v Kopřivnici"
+    },
+    {
+      "code": "2112",
+      "office": "452",
+      "name": "Územní pracoviště v Kralupech nad Vltavou"
+    },
+    {
+      "code": "3214",
+      "office": "463",
+      "name": "Územní pracoviště v Krnově"
+    },
+    {
+      "code": "3304",
+      "office": "464",
+      "name": "Územní pracoviště v Kroměříži"
+    },
+    {
+      "code": "2113",
+      "office": "452",
+      "name": "Územní pracoviště v Kutné Hoře"
+    },
+    {
+      "code": "3013",
+      "office": "461",
+      "name": "Územní pracoviště v Kyjově"
+    },
+    {
+      "code": "2601",
+      "office": "457",
+      "name": "Územní pracoviště v Liberci"
+    },
+    {
+      "code": "2507",
+      "office": "456",
+      "name": "Územní pracoviště v Litoměřicích"
+    },
+    {
+      "code": "2509",
+      "office": "456",
+      "name": "Územní pracoviště v Lounech"
+    },
+    {
+      "code": "2115",
+      "office": "452",
+      "name": "Územní pracoviště v Mladé Boleslavi"
+    },
+    {
+      "code": "2510",
+      "office": "456",
+      "name": "Územní pracoviště v Mostě"
+    },
+    {
+      "code": "2114",
+      "office": "452",
+      "name": "Územní pracoviště v Mělníce"
+    },
+    {
+      "code": "3215",
+      "office": "463",
+      "name": "Územní pracoviště v Novém Jičíně"
+    },
+    {
+      "code": "2118",
+      "office": "452",
+      "name": "Územní pracoviště v Nymburku"
+    },
+    {
+      "code": "2709",
+      "office": "458",
+      "name": "Územní pracoviště v Náchodě"
+    },
+    {
+      "code": "3101",
+      "office": "462",
+      "name": "Územní pracoviště v Olomouci"
+    },
+    {
+      "code": "3216",
+      "office": "463",
+      "name": "Územní pracoviště v Opavě"
+    },
+    {
+      "code": "3306",
+      "office": "464",
+      "name": "Územní pracoviště v Otrokovicích"
+    },
+    {
+      "code": "2801",
+      "office": "459",
+      "name": "Územní pracoviště v Pardubicích"
+    },
+    {
+      "code": "2910",
+      "office": "460",
+      "name": "Územní pracoviště v Pelhřimově"
+    },
+    {
+      "code": "2301",
+      "office": "454",
+      "name": "Územní pracoviště v Plzni"
+    },
+    {
+      "code": "2119",
+      "office": "452",
+      "name": "Územní pracoviště v Poděbradech"
+    },
+    {
+      "code": "2209",
+      "office": "453",
+      "name": "Územní pracoviště v Prachaticích"
+    },
+    {
+      "code": "2012",
+      "office": "451",
+      "name": "Územní pracoviště v Praze - Modřanech"
+    },
+    {
+      "code": "3106",
+      "office": "462",
+      "name": "Územní pracoviště v Prostějově"
+    },
+    {
+      "code": "2208",
+      "office": "453",
+      "name": "Územní pracoviště v Písku"
+    },
+    {
+      "code": "3107",
+      "office": "462",
+      "name": "Územní pracoviště v Přerově"
+    },
+    {
+      "code": "2120",
+      "office": "452",
+      "name": "Územní pracoviště v Příbrami"
+    },
+    {
+      "code": "2121",
+      "office": "452",
+      "name": "Územní pracoviště v Rakovníku"
+    },
+    {
+      "code": "2312",
+      "office": "454",
+      "name": "Územní pracoviště v Rokycanech"
+    },
+    {
+      "code": "2512",
+      "office": "456",
+      "name": "Územní pracoviště v Roudnici nad Labem"
+    },
+    {
+      "code": "3307",
+      "office": "464",
+      "name": "Územní pracoviště v Rožnově pod Radhoštěm"
+    },
+    {
+      "code": "2513",
+      "office": "456",
+      "name": "Územní pracoviště v Rumburku"
+    },
+    {
+      "code": "2712",
+      "office": "458",
+      "name": "Územní pracoviště v Rychnově nad Kněžnou"
+    },
+    {
+      "code": "2607",
+      "office": "457",
+      "name": "Územní pracoviště v Semilech"
+    },
+    {
+      "code": "2407",
+      "office": "455",
+      "name": "Územní pracoviště v Sokolově"
+    },
+    {
+      "code": "2313",
+      "office": "454",
+      "name": "Územní pracoviště v Tachově"
+    },
+    {
+      "code": "2514",
+      "office": "456",
+      "name": "Územní pracoviště v Teplicích"
+    },
+    {
+      "code": "2713",
+      "office": "458",
+      "name": "Územní pracoviště v Trutnově"
+    },
+    {
+      "code": "2609",
+      "office": "457",
+      "name": "Územní pracoviště v Turnově"
+    },
+    {
+      "code": "2212",
+      "office": "453",
+      "name": "Územní pracoviště v Táboře"
+    },
+    {
+      "code": "2912",
+      "office": "460",
+      "name": "Územní pracoviště v Třebíči"
+    },
+    {
+      "code": "3218",
+      "office": "463",
+      "name": "Územní pracoviště v Třinci"
+    },
+    {
+      "code": "3308",
+      "office": "464",
+      "name": "Územní pracoviště v Uherském Brodě"
+    },
+    {
+      "code": "3309",
+      "office": "464",
+      "name": "Územní pracoviště v Uherském Hradišti"
+    },
+    {
+      "code": "3110",
+      "office": "462",
+      "name": "Územní pracoviště v Zábřehu"
+    },
+    {
+      "code": "2501",
+      "office": "456",
+      "name": "Územní pracoviště v Ústí nad Labem"
+    },
+    {
+      "code": "2809",
+      "office": "459",
+      "name": "Územní pracoviště v Ústí nad Orlicí"
+    },
+    {
+      "code": "2602",
+      "office": "457",
+      "name": "Územní pracoviště v České Lípě"
+    },
+    {
+      "code": "2203",
+      "office": "453",
+      "name": "Územní pracoviště v Českém Krumlově"
+    },
+    {
+      "code": "2201",
+      "office": "453",
+      "name": "Územní pracoviště v Českých Budějovicích"
+    },
+    {
+      "code": "2106",
+      "office": "452",
+      "name": "Územní pracoviště v Čáslavi"
+    },
+    {
+      "code": "2122",
+      "office": "452",
+      "name": "Územní pracoviště v Říčanech"
+    },
+    {
+      "code": "3109",
+      "office": "462",
+      "name": "Územní pracoviště v Šumperku"
+    },
+    {
+      "code": "2811",
+      "office": "459",
+      "name": "Územní pracoviště v Žamberku"
+    },
+    {
+      "code": "2515",
+      "office": "456",
+      "name": "Územní pracoviště v Žatci"
+    },
+    {
+      "code": "3207",
+      "office": "463",
+      "name": "Územní pracoviště ve Frýdku-Místku"
+    },
+    {
+      "code": "2124",
+      "office": "452",
+      "name": "Územní pracoviště ve Slaném"
+    },
+    {
+      "code": "2211",
+      "office": "453",
+      "name": "Územní pracoviště ve Strakonicích"
+    },
+    {
+      "code": "2808",
+      "office": "459",
+      "name": "Územní pracoviště ve Svitavách"
+    },
+    {
+      "code": "3310",
+      "office": "464",
+      "name": "Územní pracoviště ve Valašském Meziříčí"
+    },
+    {
+      "code": "2913",
+      "office": "460",
+      "name": "Územní pracoviště ve Velkém Meziříčí"
+    },
+    {
+      "code": "3018",
+      "office": "461",
+      "name": "Územní pracoviště ve Veselí nad Moravou"
+    },
+    {
+      "code": "2125",
+      "office": "452",
+      "name": "Územní pracoviště ve Vlašimi"
+    },
+    {
+      "code": "3312",
+      "office": "464",
+      "name": "Územní pracoviště ve Vsetíně"
+    },
+    {
+      "code": "2810",
+      "office": "459",
+      "name": "Územní pracoviště ve Vysokém Mýtě"
+    },
+    {
+      "code": "3019",
+      "office": "461",
+      "name": "Územní pracoviště ve Vyškově"
+    },
+    {
+      "code": "3301",
+      "office": "464",
+      "name": "Územní pracoviště ve Zlíně"
+    },
+    {
+      "code": "3020",
+      "office": "461",
+      "name": "Územní pracoviště ve Znojmě"
+    },
+    {
+      "code": "3108",
+      "office": "462",
+      "name": "Územní pracoviště ve Šternberku"
+    },
+    {
+      "code": "2914",
+      "office": "460",
+      "name": "Územní pracoviště ve Žďáru nad Sázavou"
+    }
+  ],
+  "banks": [
+    {
+      "code": "0100",
+      "name": "Komerční banka, a.s.",
+      "swift": "KOMBCZPP"
+    },
+    {
+      "code": "0300",
+      "name": "Československá obchodní banka, a. s.",
+      "swift": "CEKOCZPP"
+    },
+    {
+      "code": "0600",
+      "name": "MONETA Money Bank, a.s.",
+      "swift": "AGBACZPP"
+    },
+    {
+      "code": "0710",
+      "name": "ČESKÁ NÁRODNÍ BANKA",
+      "swift": "CNBACZPP"
+    },
+    {
+      "code": "0800",
+      "name": "Česká spořitelna, a.s.",
+      "swift": "GIBACZPX"
+    },
+    {
+      "code": "2010",
+      "name": "Fio banka, a.s.",
+      "swift": "FIOBCZPP"
+    },
+    {
+      "code": "2060",
+      "name": "Citfin, spořitelní družstvo",
+      "swift": "CITFCZPP"
+    },
+    {
+      "code": "2070",
+      "name": "TRINITY BANK a.s.",
+      "swift": "MPUBCZPP"
+    },
+    {
+      "code": "2100",
+      "name": "ČSOB Hypoteční banka, a.s.",
+      "swift": ""
+    },
+    {
+      "code": "2200",
+      "name": "Peněžní dům, spořitelní družstvo",
+      "swift": ""
+    },
+    {
+      "code": "2220",
+      "name": "Artesa, spořitelní družstvo",
+      "swift": "ARTTCZPP"
+    },
+    {
+      "code": "2250",
+      "name": "Banka CREDITAS a.s.",
+      "swift": "CTASCZ22"
+    },
+    {
+      "code": "2600",
+      "name": "Citibank Europe plc, organizační složka",
+      "swift": "CITICZPX"
+    },
+    {
+      "code": "2700",
+      "name": "UniCredit Bank Czech Republic and Slovakia, a.s.",
+      "swift": "BACXCZPP"
+    },
+    {
+      "code": "3030",
+      "name": "Air Bank a.s.",
+      "swift": "AIRACZPP"
+    },
+    {
+      "code": "3060",
+      "name": "PKO BP S.A., Czech Branch",
+      "swift": "BPKOCZPP"
+    },
+    {
+      "code": "3500",
+      "name": "ING Bank N.V.",
+      "swift": "INGBCZPP"
+    },
+    {
+      "code": "4300",
+      "name": "Národní rozvojová banka, a.s.",
+      "swift": "NROZCZPP"
+    },
+    {
+      "code": "5500",
+      "name": "Raiffeisenbank a.s.",
+      "swift": "RZBCCZPP"
+    },
+    {
+      "code": "5800",
+      "name": "J&T BANKA, a.s.",
+      "swift": "JTBPCZPP"
+    },
+    {
+      "code": "6000",
+      "name": "PPF banka a.s.",
+      "swift": "PMBPCZPP"
+    },
+    {
+      "code": "6200",
+      "name": "COMMERZBANK Aktiengesellschaft, pobočka Praha",
+      "swift": "COBACZPX"
+    },
+    {
+      "code": "6210",
+      "name": "mBank S.A., organizační složka",
+      "swift": "BREXCZPP"
+    },
+    {
+      "code": "6300",
+      "name": "BNP Paribas S.A., pobočka Česká republika",
+      "swift": "GEBACZPP"
+    },
+    {
+      "code": "6363",
+      "name": "Partners Banka, a.s.",
+      "swift": "PTBNCZPP"
+    },
+    {
+      "code": "6600",
+      "name": "Banking Circle S.A., Czech Republic",
+      "swift": ""
+    },
+    {
+      "code": "6700",
+      "name": "Všeobecná úverová banka a.s., pobočka Praha",
+      "swift": "SUBACZPP"
+    },
+    {
+      "code": "6800",
+      "name": "Sberbank CZ, a.s. v likvidaci",
+      "swift": "VBOECZ2X"
+    },
+    {
+      "code": "7910",
+      "name": "Deutsche Bank Aktiengesellschaft Filiale Prag, organizační složka",
+      "swift": "DEUTCZPX"
+    },
+    {
+      "code": "7950",
+      "name": "Raiffeisen stavební spořitelna a.s.",
+      "swift": ""
+    },
+    {
+      "code": "7960",
+      "name": "ČSOB Stavební spořitelna, a.s.",
+      "swift": ""
+    },
+    {
+      "code": "7970",
+      "name": "MONETA Stavební Spořitelna, a.s.",
+      "swift": ""
+    },
+    {
+      "code": "7990",
+      "name": "Modrá pyramida stavební spořitelna, a.s.",
+      "swift": ""
+    },
+    {
+      "code": "8030",
+      "name": "Volksbank Raiffeisenbank Nordoberpfalz eG pobočka Cheb",
+      "swift": "GENOCZ21"
+    },
+    {
+      "code": "8040",
+      "name": "Oberbank AG pobočka Česká republika",
+      "swift": "OBKLCZ2X"
+    },
+    {
+      "code": "8060",
+      "name": "Stavební spořitelna České spořitelny, a.s.",
+      "swift": ""
+    },
+    {
+      "code": "8090",
+      "name": "Česká exportní banka, a.s.",
+      "swift": "CZEECZPP"
+    },
+    {
+      "code": "8150",
+      "name": "HSBC Continental Europe, Czech Republic",
+      "swift": "MIDLCZPP"
+    },
+    {
+      "code": "8198",
+      "name": "FAS finance company s.r.o.",
+      "swift": "FFCSCZP1"
+    },
+    {
+      "code": "8220",
+      "name": "Payment execution s.r.o.",
+      "swift": "PAERCZP1"
+    },
+    {
+      "code": "8250",
+      "name": "Bank of China (CEE) Ltd. Prague Branch",
+      "swift": "BKCHCZPP"
+    },
+    {
+      "code": "8255",
+      "name": "Bank of Communications Co., Ltd., Prague Branch odštěpný závod",
+      "swift": "COMMCZPP"
+    },
+    {
+      "code": "8265",
+      "name": "Industrial and Commercial Bank of China Limited, Prague Branch, odštěpný závod",
+      "swift": "ICBKCZPP"
+    },
+    {
+      "code": "8500",
+      "name": "Multitude Bank p.l.c.",
+      "swift": ""
+    },
+    {
+      "code": "8610",
+      "name": "Devizová burza a.s.",
+      "swift": ""
+    },
+    {
+      "code": "8620",
+      "name": "Comgate a.s.",
+      "swift": ""
+    },
+    {
+      "code": "8660",
+      "name": "PAYMONT, UAB",
+      "swift": ""
+    }
+  ]
+}

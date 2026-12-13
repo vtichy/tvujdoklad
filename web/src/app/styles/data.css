@@ -1,0 +1,188 @@
+/* Vaše data: where the evidence is stored, backups and the cloud offer. */
+.data-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.data-storage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.data-storage > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.data-storage strong {
+  font-size: var(--text-md);
+}
+
+.data-storage p {
+  color: var(--fg-2);
+}
+
+.data-storage-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* The backup view is the same on the page and in the dialog. */
+.backup-view,
+.backup-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.backup-view > h2 {
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+.backup-step > p {
+  max-width: 62ch;
+  color: var(--fg-2);
+  line-height: 1.55;
+}
+
+.backup-step > .button.large {
+  align-self: flex-start;
+}
+
+.backup-step .recovery-key,
+.backup-step label {
+  max-width: 480px;
+}
+
+.backup-back,
+.backup-step > .text-button {
+  align-self: flex-start;
+}
+
+.backup-offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.backup-cloud-offer,
+.backup-archive-offer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.backup-cloud-offer {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.backup-offers h3 {
+  font-size: var(--text-lg);
+  letter-spacing: -0.015em;
+}
+
+.backup-offers p,
+.backup-offers li {
+  color: var(--fg-2);
+  line-height: 1.55;
+}
+
+.backup-cloud-offer ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
+}
+
+.backup-cloud-offer p,
+.backup-cloud-offer li {
+  color: color-mix(in oklch, var(--fg) 78%, var(--accent-text));
+}
+
+.backup-offer-price strong {
+  color: var(--fg);
+}
+
+.backup-offers .button {
+  margin-top: auto;
+}
+
+.backup-restore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.backup-restore > div {
+  flex: 1 1 280px;
+}
+
+.backup-restore h3 {
+  font-size: var(--text-md);
+}
+
+.backup-restore p {
+  color: var(--fg-2);
+}
+
+.backup-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+dialog.backup-dialog {
+  width: min(720px, calc(100vw - 32px));
+}
+
+/* The recovery key inside the app shell uses the same block as on the access screens. */
+.backup-step .button.large {
+  min-height: 44px;
+}
+
+@media (max-width: 640px) {
+  .backup-choices .button,
+  .backup-step > .button.large,
+  .backup-offers .button {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .backup-restore .button {
+    flex: 1 1 100%;
+  }
+}
+
+.main > .data-page {
+  max-width: 760px;
+}
+
+/* The page already says where the evidence is; the dialog needs the sentence. */
+.data-page .backup-lead {
+  display: none;
+}

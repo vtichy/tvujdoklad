@@ -1,0 +1,471 @@
+/*
+ * Access: unlocking or restoring the evidence, the cloud account and its payment. One task per
+ * screen in a single centred column.
+ */
+.vault-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--space-16) var(--space-4);
+  background: var(--bg);
+}
+
+.vault-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 560px;
+  padding: var(--space-8);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+.vault-brand {
+  align-self: flex-start;
+}
+
+.vault-card h1,
+.vault-card h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.vault-card h3 {
+  font-size: var(--text-md);
+}
+
+.vault-card label {
+  font-size: var(--text-base);
+}
+
+.vault-card input:not([type='checkbox']):not([type='radio']) {
+  min-height: 44px;
+  font-size: 1rem;
+}
+
+.vault-card .button.large {
+  min-height: 48px;
+  font-size: var(--text-md);
+}
+
+.vault-card .check {
+  font-size: var(--text-base);
+}
+
+.vault-card .notice {
+  font-size: var(--text-base);
+}
+
+.vault-card .text-button {
+  font-size: var(--text-base);
+}
+
+/* Every step is one column: heading, what it does, fields, the action, then quieter options. */
+.access-step,
+.access-form,
+.account-access,
+.cloud-setup,
+.cloud-settings,
+.cloud-renewal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.account-access,
+.cloud-settings {
+  gap: var(--space-5);
+}
+
+.access-lead {
+  color: var(--fg-2);
+}
+
+.access-lead strong {
+  color: var(--fg);
+}
+
+.access-note {
+  color: var(--fg-2);
+  font-size: var(--text-base);
+}
+
+.access-step > .button.large,
+.access-form > .button.large {
+  width: 100%;
+  margin-top: var(--space-1);
+}
+
+.access-step > .text-button {
+  align-self: flex-start;
+}
+
+.account-links,
+.access-actions,
+.cloud-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.account-links:empty {
+  display: none;
+}
+
+.access-actions {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.cloud-account-actions {
+  justify-content: space-between;
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.vault-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.vault-loading .skeleton {
+  height: 14px;
+}
+
+.vault-loading .skeleton:first-of-type {
+  width: 48%;
+  height: 28px;
+  margin-bottom: var(--space-2);
+}
+
+.vault-loading .skeleton:last-of-type {
+  width: 72%;
+}
+
+/* Choosing the archive to restore. */
+.archive-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+
+.archive-picker-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.archive-picker-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.archive-picker-file strong {
+  display: block;
+}
+
+.archive-picker-file p {
+  color: var(--fg-2);
+  font-size: var(--text-base);
+}
+
+/* A recovery key is shown once; it reads as something to keep, not as body text. */
+.recovery-key {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.recovery-secret {
+  display: block;
+  padding: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.recovery-key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.recovery-key-notice {
+  color: var(--fg-2);
+  font-size: var(--text-base);
+}
+
+/* Decisions that replace or discard data. */
+.archive-decision h2 {
+  margin-bottom: var(--space-2);
+}
+
+.archive-decision > p {
+  color: var(--fg-2);
+  line-height: 1.55;
+}
+
+.archive-decision .inline-controls {
+  justify-content: flex-end;
+}
+
+/* Account: status, subscription and password. */
+.cloud-account-email {
+  margin-top: calc(var(--space-4) * -1);
+  color: var(--fg-2);
+}
+
+.cloud-status {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--success-line);
+  border-radius: var(--radius);
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: var(--text-base);
+}
+
+.cloud-status-inactive {
+  border-color: var(--warning-line);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.cloud-subscription,
+.cloud-recovery,
+.cloud-renewal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.cloud-renewal {
+  align-items: stretch;
+}
+
+.vault-card .cloud-renewal h2,
+.vault-card .cloud-recovery h2 {
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+.cloud-subscription p,
+.cloud-recovery > p {
+  color: var(--fg-2);
+}
+
+.cloud-recovery .recovery-key {
+  align-self: stretch;
+}
+
+.cloud-password > p {
+  margin-bottom: var(--space-4);
+}
+
+.cloud-password form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--fg);
+}
+
+.cloud-password form .button {
+  align-self: flex-start;
+}
+
+.cloud-help {
+  align-self: flex-start;
+  color: var(--accent-text);
+  font-size: var(--text-base);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Plan choice: two radio rows, net price leading, then the amount to pay. */
+.cloud-plans {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cloud-plans legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--fg-2);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.cloud-plan-option {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--fg);
+  font-size: var(--text-md);
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--ease-out),
+    background-color 0.15s var(--ease-out);
+}
+
+.cloud-plan-option:hover {
+  border-color: var(--fg-3);
+}
+
+.cloud-plan-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.cloud-plan-option input {
+  width: 18px;
+  height: 18px;
+}
+
+.cloud-plan-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.cloud-plan-option strong {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.cloud-plan-option small {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.cloud-price {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.cloud-price > span {
+  color: var(--fg-2);
+  font-size: var(--text-base);
+}
+
+.cloud-price strong {
+  font-size: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cloud-price small {
+  color: var(--fg-2);
+  font-size: var(--text-base);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.cloud-price p,
+.cloud-plan-note {
+  color: var(--fg-2);
+  font-size: var(--text-base);
+}
+
+.cloud-pending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cloud-pending p {
+  color: var(--fg-2);
+}
+
+.cloud-pending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .vault-layout {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  /* On a phone the page itself is the surface. */
+  .vault-card {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .vault-card h1,
+  .vault-card h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .cloud-price strong {
+    font-size: var(--text-3xl);
+  }
+
+  .archive-picker .button,
+  .recovery-key-actions .button,
+  .cloud-pending-actions .button {
+    flex: 1 1 100%;
+  }
+
+  .archive-decision .inline-controls .button {
+    flex: 1 1 100%;
+  }
+}
+
+/* Access and backup decisions are often made on a phone: every control is a full touch target. */
+.vault-card button,
+.vault-card .button,
+.backup-dialog button,
+.backup-dialog .button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.vault-card .text-button,
+.backup-dialog .text-button {
+  margin-inline: 0;
+}

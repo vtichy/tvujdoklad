@@ -1,0 +1,48 @@
+{
+  "partner": {
+    "name": "Testovací Dodavatel",
+    "ico": "12345678",
+    "dic": "CZ12345678",
+    "street": "Národní 12/4",
+    "city": "Praha",
+    "zip": "110 00",
+    "country": "CZ"
+  },
+  "documentType": "invoice",
+  "originalInvoiceNumber": null,
+  "advanceTaxDocumentNumbers": [],
+  "vatRegime": "standard",
+  "reverseChargeVatRatePercent": null,
+  "totalWithoutVat": 41312.5,
+  "vatAmount": 8675.63,
+  "totalWithVat": 49988,
+  "number": "E2E-2026-001",
+  "issueDate": "2026-11-22",
+  "taxableDate": "2026-11-22",
+  "dueDate": "2026-11-28",
+  "currency": "CZK",
+  "lines": [
+    {
+      "description": "Konzultace",
+      "quantity": 6,
+      "unit": "hod",
+      "unitPriceWithoutVat": 6610,
+      "vatRatePercent": 21,
+      "totalWithoutVat": 39660,
+      "vatAmount": 8328.6,
+      "totalWithVat": 47988.6
+    },
+    {
+      "description": "Administrace",
+      "quantity": 1,
+      "unit": "ks",
+      "unitPriceWithoutVat": 1652.5,
+      "vatRatePercent": 21,
+      "totalWithoutVat": 1652.5,
+      "vatAmount": 347.03,
+      "totalWithVat": 1999.53
+    }
+  ],
+  "roundingDifference": -0.13,
+  "warnings": []
+}

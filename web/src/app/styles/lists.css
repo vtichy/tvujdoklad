@@ -1,0 +1,283 @@
+/* A list beside its editor. Wide screens show both; narrow ones show the list, then the detail. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.pane-list,
+.pane-editor {
+  min-width: 0;
+}
+
+.pane-list {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.pane-list-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pane-list-head {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.pane-list-head h3 {
+  font-size: var(--text-lg);
+  letter-spacing: -0.015em;
+}
+
+.list-count {
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.pane-actions {
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.pane-actions .btn-primary {
+  flex: 1 1 auto;
+}
+
+.document-import {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.document-import--active > .btn {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.list-search {
+  position: relative;
+  display: block;
+  margin: var(--space-2) var(--space-4) var(--space-3);
+  color: var(--fg-3);
+}
+
+.list-search svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.list-search input {
+  padding-left: 34px;
+}
+
+.list-rows {
+  border-top: 1px solid var(--line);
+}
+
+.list-rows > .list-empty {
+  margin: var(--space-4);
+  padding: var(--space-5) var(--space-4);
+}
+
+.list-empty p {
+  font-size: var(--text-sm);
+}
+
+.list-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background-color 0.12s var(--ease-out);
+}
+
+.list-item:last-child {
+  border-bottom: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.list-item:hover {
+  background: var(--surface-2);
+}
+
+.list-item:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.list-item.selected {
+  background: var(--accent-soft);
+}
+
+.list-item-main,
+.list-item-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.list-item-main strong,
+.list-item-main span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-item strong {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.list-item.selected .list-item-main strong {
+  color: var(--accent-text);
+}
+
+.list-item-main span {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.list-item-side {
+  align-items: flex-end;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.list-item-side span {
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.list-item-status {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: 2px;
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.list-item-status .chip {
+  min-height: 20px;
+}
+
+.list-item.selected .chip:not(.success, .warning, .danger) {
+  background: var(--surface);
+}
+
+.pane-list-toggle,
+.invoice-mobile-back {
+  display: none;
+}
+
+.editor-placeholder {
+  align-items: center;
+  padding: var(--space-16) var(--space-6);
+  text-align: center;
+}
+
+@media (min-width: 1200px) {
+  /* The saving status is sticky above the page; the list stops below it. */
+  .main {
+    --pane-top: var(--space-6);
+  }
+
+  .main:has(> .local-status:not([hidden])) {
+    --pane-top: 60px;
+  }
+
+  .pane-list {
+    position: sticky;
+    top: var(--pane-top);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--pane-top) - var(--space-6));
+  }
+
+  .pane-list-body {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .list-rows {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .pane-list-toggle {
+    width: var(--control-h-sm);
+    min-height: var(--control-h-sm);
+    border-color: transparent;
+    background: none;
+    color: var(--fg-3);
+  }
+
+  .pane-list-toggle--header {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  /* Collapsed: the list shrinks to a rail that only holds the button bringing it back. */
+  .split-invoices--editor-focus {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .split-invoices--editor-focus .pane-list {
+    align-items: center;
+    padding: var(--space-1) 0;
+  }
+
+  .split-invoices--editor-focus .pane-list-body {
+    display: none;
+  }
+
+  .split-invoices--editor-focus .pane-list-toggle--rail {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 1199px) {
+  .split {
+    display: block;
+  }
+
+  .split:not(.split-documents--detail-active) .pane-editor,
+  .split-documents--detail-active .pane-list {
+    display: none;
+  }
+
+  .list-item {
+    padding-block: var(--space-3);
+  }
+
+  .invoice-mobile-back {
+    display: inline-flex;
+    margin: var(--space-3) var(--space-4) 0;
+  }
+}

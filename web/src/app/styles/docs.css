@@ -1,0 +1,445 @@
+/* Reading pages: help, terms and privacy, and the help panel inside the application. */
+.docs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 720px);
+  justify-content: center;
+  gap: var(--space-16);
+  max-width: calc(var(--public-w) + 2 * var(--public-gutter));
+  margin-inline: auto;
+  padding: clamp(32px, 5vw, 64px) var(--public-gutter) clamp(64px, 8vw, 104px);
+}
+
+.legal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  margin-bottom: var(--space-10);
+  border-bottom: 1px solid var(--line);
+}
+
+.legal-nav a {
+  margin-bottom: -1px;
+  padding-block: var(--space-3);
+  border-bottom: 2px solid transparent;
+  color: var(--fg-2);
+  font-weight: 500;
+}
+
+.legal-nav a:hover {
+  color: var(--fg);
+}
+
+.legal-nav a[aria-current='page'] {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+}
+
+.legal-page h1 {
+  font-size: clamp(2rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.legal-version {
+  margin-top: var(--space-2);
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+}
+
+.legal-page > h2,
+.operator h2 {
+  margin: var(--space-12) 0 var(--space-3);
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+  scroll-margin-top: 84px;
+}
+
+.legal-page > h3 {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--text-md);
+}
+
+.legal-page > p,
+.legal-page > ul,
+.legal-page > ol,
+.operator p {
+  max-width: 70ch;
+  color: var(--fg-2);
+  font-size: var(--text-md);
+  line-height: 1.7;
+}
+
+.legal-page > h1 + p:not(.legal-version),
+.legal-version + p {
+  margin-top: var(--space-6);
+}
+
+.legal-page > p + p,
+.legal-page > p + ul,
+.legal-page > p + ol,
+.legal-page > ul + p,
+.operator p + p {
+  margin-top: var(--space-4);
+}
+
+.legal-page > ul,
+.legal-page > ol {
+  padding-left: var(--space-5);
+}
+
+.legal-page > ul li + li,
+.legal-page > ol li + li {
+  margin-top: var(--space-2);
+}
+
+.legal-page p[id] {
+  scroll-margin-top: 84px;
+}
+
+.legal-page :is(p, li) a,
+.help-link {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+}
+
+.legal-page :is(p, li) a:hover,
+.help-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.legal-page > .button {
+  margin-top: var(--space-5);
+}
+
+.operator {
+  margin-top: var(--space-12);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 84px;
+}
+
+/* Section navigation beside long legal text. */
+.legal-sections {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .docs-layout-sections {
+    grid-template-columns: minmax(0, 720px) 220px;
+    justify-content: space-between;
+  }
+
+  .legal-sections {
+    position: sticky;
+    top: 92px;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    gap: var(--space-1);
+    max-height: calc(100dvh - 120px);
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--line);
+    overflow-y: auto;
+  }
+
+  .legal-sections strong {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .legal-sections a {
+    padding-block: var(--space-1);
+    color: var(--fg-2);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+
+  .legal-sections a:hover {
+    color: var(--fg);
+  }
+}
+
+/* Help: search, topics that open in place, numbered steps. */
+.help-lead {
+  max-width: 60ch;
+  margin-block: var(--space-4) var(--space-8);
+  color: var(--fg-2);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+}
+
+.help-topics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.help-search {
+  position: relative;
+  color: var(--fg-3);
+}
+
+.help-search svg {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.help-search input {
+  min-height: 44px;
+  padding-left: var(--space-10);
+  font-size: var(--text-md);
+}
+
+.help-empty {
+  padding: var(--space-6);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--fg-2);
+}
+
+.help-group {
+  border-top: 1px solid var(--line);
+}
+
+.help-group-label {
+  padding-block: var(--space-4) var(--space-2);
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.help-group:has(.help-group-label) {
+  border-top: 0;
+}
+
+.help-group-label + .help-topic {
+  border-top: 1px solid var(--line);
+}
+
+.help-topic {
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 76px;
+}
+
+.help-topic h3 {
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+
+.help-topic h3 button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--space-4);
+  width: 100%;
+  padding: var(--space-4) var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+  width: calc(100% + 2 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  transition: background-color 0.15s var(--ease-out);
+}
+
+.help-topic h3 button:hover {
+  background: var(--surface-2);
+}
+
+.help-topic-title {
+  grid-column: 1;
+  color: var(--fg);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.help-topic-summary {
+  grid-column: 1;
+  color: var(--fg-2);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.help-topic h3 svg {
+  grid-area: 1 / 2 / span 2;
+  color: var(--fg-3);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.help-topic[data-open='true'] h3 svg {
+  transform: rotate(180deg);
+}
+
+.help-topic-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 68ch;
+  padding: var(--space-2) 0 var(--space-6);
+  color: var(--fg-2);
+  font-size: var(--text-md);
+  line-height: 1.65;
+  animation: help-open 0.22s var(--ease-out);
+}
+
+@keyframes help-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  counter-reset: help-step;
+}
+
+.help-steps li {
+  position: relative;
+  min-height: 26px;
+  padding-left: var(--space-10);
+  color: var(--fg);
+  counter-increment: help-step;
+}
+
+.help-steps li::before {
+  content: counter(help-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.help-blocks {
+  border-bottom: 1px solid var(--line);
+}
+
+.help-block > summary {
+  font-size: var(--text-md);
+}
+
+.help-block > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-left: 23px;
+}
+
+.help-block ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-4);
+}
+
+.help-link {
+  align-self: flex-start;
+  font-weight: 500;
+}
+
+.legal-page > .help-topics + .button {
+  margin-top: var(--space-8);
+}
+
+/* The panel inside the application: the same topics in a narrower column. */
+dialog.help-panel {
+  width: min(460px, 100vw);
+}
+
+.help-panel-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.help-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.help-panel-head h1 {
+  font-size: var(--text-lg);
+  letter-spacing: -0.015em;
+}
+
+.help-panel-head .btn-icon {
+  border-color: transparent;
+  background: none;
+}
+
+.help-panel-body {
+  flex: 1;
+  padding: var(--space-5) var(--space-6) var(--space-8);
+  overflow-y: auto;
+}
+
+.help-panel .help-topics {
+  gap: var(--space-3);
+}
+
+.help-panel .help-topic-title {
+  font-size: var(--text-md);
+}
+
+.help-panel .help-topic-summary {
+  font-size: var(--text-sm);
+}
+
+.help-panel .help-topic h3 button {
+  padding-block: var(--space-3);
+}
+
+.help-panel .help-topic-body,
+.help-panel .help-block > summary {
+  font-size: var(--text-base);
+}
+
+.help-panel .help-topic-body {
+  line-height: 1.6;
+}
+
+.help-panel-foot {
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.help-panel-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.help-panel-foot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,39 @@
+{
+  "name": "tvujdoklad",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "core",
+    "server",
+    "web",
+    "mcp"
+  ],
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "dev": "npm --workspace web run dev",
+    "build": "npm --workspace web run build",
+    "test": "npm --workspace web run test:run && node --test core/test/*.test.ts server/test/*.test.ts && npm --workspace mcp test",
+    "lint": "npm run format:check && npm --workspace web run lint && tsc -p server/tsconfig.json && tsc -p mcp/tsconfig.json",
+    "start": "node server/main.ts",
+    "mcp": "node mcp/main.ts",
+    "build:mcp": "npm --workspace mcp run build",
+    "verify:mcp": "node scripts/check-mcp-package.mjs",
+    "test:e2e": "playwright test",
+    "test:access": "playwright test --config playwright.access.config.ts",
+    "test:browser": "npm run test:e2e && npm run test:access",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.5"
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/sql.js": "^1.4.11",
+    "xmllint-wasm": "^5.3.0"
+  }
+}

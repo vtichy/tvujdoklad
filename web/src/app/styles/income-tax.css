@@ -1,0 +1,558 @@
+/* Daň z příjmů: a three step guide, its result and the insurance figures below it. */
+.income-tax {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.income-tax-head {
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.income-tax-head .text-button {
+  margin-inline: 0;
+}
+
+/* Stepper */
+.income-tax-steps ol {
+  display: flex;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.income-tax-steps li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3) 0 0;
+  border-top: 2px solid var(--line);
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.income-tax-steps li.done {
+  border-top-color: var(--accent-line);
+  color: var(--fg-2);
+}
+
+.income-tax-steps li[aria-current='step'] {
+  border-top-color: var(--accent);
+  color: var(--fg);
+}
+
+.income-tax-step-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.income-tax-steps li.done .income-tax-step-mark {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.income-tax-steps li[aria-current='step'] .income-tax-step-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Form */
+.income-tax-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.income-tax-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.income-tax-content > h3 {
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+.income-tax-scope {
+  max-width: 72ch;
+  color: var(--fg-2);
+}
+
+.income-tax-scope a,
+.income-tax-note a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.income-tax-note {
+  max-width: 72ch;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.income-tax-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.income-tax-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.income-tax-section > h4 {
+  display: flex;
+  align-items: center;
+  font-size: var(--text-md);
+}
+
+.income-tax-field-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+}
+
+.income-tax-field small,
+.income-tax-activity small {
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.income-tax-amount {
+  position: relative;
+  display: block;
+}
+
+.income-tax-amount input {
+  padding-right: var(--space-8);
+  text-align: right;
+}
+
+.income-tax-amount > span {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The spin buttons would sit under the unit. */
+.income-tax-amount input::-webkit-inner-spin-button,
+.income-tax-amount input::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.income-tax-amount input[type='number'] {
+  appearance: textfield;
+}
+
+.income-tax-check {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--fg);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.income-tax-check input {
+  margin-top: 2px;
+}
+
+.income-tax-grid > .income-tax-check {
+  align-self: end;
+  min-height: var(--control-h);
+  align-items: center;
+}
+
+.income-tax-receipts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--fg-2);
+}
+
+.income-tax-receipts strong {
+  color: var(--fg);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.income-tax-receipts-detail {
+  margin-top: calc(var(--space-4) * -1);
+  border-top: 0;
+}
+
+.income-tax-receipt-list {
+  max-height: 280px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.income-tax-receipt-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--line);
+  color: var(--fg);
+}
+
+.income-tax-receipt-list small {
+  margin-left: var(--space-2);
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+}
+
+.income-tax-receipt-list strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.income-tax-section > .income-tax-disclosure {
+  margin-top: calc(var(--space-4) * -1);
+}
+
+.income-tax-section > h4 + .income-tax-disclosure {
+  margin-top: 0;
+}
+
+.income-tax-disclosure[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.income-tax-disclosure > :not(summary) {
+  color: var(--fg);
+}
+
+.income-tax-disclosure[open] > :last-child {
+  margin-bottom: var(--space-2);
+}
+
+.income-tax-disclosure > .btn {
+  align-self: flex-start;
+}
+
+.income-tax-other {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.income-tax-other legend {
+  padding-inline: var(--space-2);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.income-tax-other > .btn {
+  align-self: flex-start;
+}
+
+/* Result */
+.income-tax-summary {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.income-tax-summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+}
+
+.income-tax-summary > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.income-tax-summary dt {
+  color: var(--fg-2);
+}
+
+.income-tax-summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.income-tax-summary > .income-tax-total {
+  order: -1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface-2);
+}
+
+.income-tax-summary > .income-tax-total + div {
+  border-top: 0;
+}
+
+.income-tax-total dt {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.income-tax-total dd {
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.income-tax-person {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.income-tax-person small {
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+}
+
+.income-tax-confirm {
+  padding: var(--space-4);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.income-tax-confirm:has(input:disabled) {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--fg-2);
+  cursor: not-allowed;
+}
+
+/* CZ-NACE search */
+.income-tax-activity {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+
+.income-tax-activity-results {
+  position: absolute;
+  top: calc(20px + 6px + var(--control-h) + 4px);
+  right: 0;
+  left: 0;
+  z-index: 10;
+  max-height: 280px;
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.income-tax-activity-results li {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.income-tax-activity-results li:hover,
+.income-tax-activity-results li[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Actions */
+.income-tax-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.income-tax-form > .income-tax-actions {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.income-tax-actions-gap {
+  flex: 1;
+}
+
+.income-tax-save-state {
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+}
+
+.income-tax-save-state[data-dirty] {
+  color: var(--warning);
+}
+
+/* Insurance figures */
+.insurance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.insurance > h3 {
+  font-size: var(--text-lg);
+  letter-spacing: -0.015em;
+}
+
+.insurance .income-tax-total dd {
+  font-size: var(--text-2xl);
+}
+
+.insurance-status:empty {
+  display: none;
+}
+
+.insurance-status {
+  color: var(--success);
+  font-size: var(--text-sm);
+}
+
+.insurance-filing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.insurance-filing > p {
+  max-width: 72ch;
+  color: var(--fg-2);
+}
+
+.insurance-destinations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.insurance-destination {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.insurance-destination h4 {
+  font-size: var(--text-base);
+}
+
+.insurance-destination label {
+  width: 100%;
+}
+
+.insurance-destination a {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.insurance-filing > small {
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 640px) {
+  .income-tax-form,
+  .insurance {
+    padding: var(--space-4);
+  }
+
+  .income-tax-steps li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    font-size: var(--text-xs);
+  }
+
+  .income-tax-total dd {
+    font-size: var(--text-2xl);
+  }
+
+  .income-tax-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .income-tax-actions-gap {
+    display: none;
+  }
+}
+
+div.income-tax-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

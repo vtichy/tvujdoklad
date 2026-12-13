@@ -1,0 +1,48 @@
+Tvůj Doklad is derived from Real Pohoda.
+The project is distributed under AGPL-3.0-or-later; see LICENSE.
+
+Third-party dependencies retain their respective licenses. Distributed builds
+include THIRD_PARTY_NOTICES.txt for their bundled dependencies. Dependency
+versions are recorded in the accompanying npm lockfile. Font files, when
+included, carry their own license files. This notice does not relicense
+third-party dependencies.
+
+The article photographs in web/public/clanky (including resized versions)
+are licensed separately under the Unsplash License, https://unsplash.com/license.
+The original photographers and sources are listed below.
+
+faktura-online-zdarma · Blake Wisz
+https://unsplash.com/photos/macbook-pro-beside-white-ceramic-mug-on-white-table-DFPbNJw-zgc
+
+vzor-faktury · Mariah Krafft
+https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-desk-next-to-a-cup-of-coffee-ApkLrKZPFtE
+
+nalezitosti-faktury · Vooglam Eyewear
+https://unsplash.com/photos/desk-with-laptop-blueprints-and-tools-0dhIl78b__o
+
+faktura-neplatce-dph · Anita Austvika
+https://unsplash.com/photos/a-bouquet-of-flowers-sitting-on-top-of-a-table-SyGl9XbSLW8
+
+qr-platba-na-fakture · Kelly Sikkema
+https://unsplash.com/photos/a-cell-phone-sitting-on-top-of-a-notebook-next-to-a-keyboard-CnCbM9g8TcU
+
+dobropis · Giorgio Trovato
+https://unsplash.com/photos/open-cardboard-box-with-flaps-on-a-light-surface-HSxsGeMLlO4
+
+fakturacni-program-zdarma-pro-osvc · Kawê Rodrigues
+https://unsplash.com/photos/a-camera-a-pen-and-a-laptop-on-a-desk-nN9np8OEgcU
+
+kontrolni-hlaseni · Camilo Rueda López
+https://unsplash.com/photos/a-close-up-of-a-stack-of-papers-3CLPBgNuX40
+
+priznani-k-dph · Mediamodifier
+https://unsplash.com/photos/black-calculator-beside-black-pen-on-white-printer-paper-I3HPUolh5hA
+
+kdy-se-stat-platcem-dph · Anton Savinov
+https://unsplash.com/photos/a-bunch-of-tools-hanging-up-on-a-wall-OTM6L4U-nTs
+
+vydajovy-pausal · Albert Klein
+https://unsplash.com/photos/a-workbench-with-tools-and-tools-on-it-vM1KfzSAaCk
+
+prehledy-osvc · Declan Sun
+https://unsplash.com/photos/white-juki-sewing-machine-with-fabric-0FvSD5W6lS0

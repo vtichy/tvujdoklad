@@ -1,0 +1,10 @@
+export { AudienceSection } from './components/AudienceSection';
+export { FeatureSection } from './components/FeatureSection';
+export { LandingHero } from './components/LandingHero';
+export { LandingNav } from './components/LandingNav';
+export { LastCallToAction } from './components/LastCallToAction';
+export { OwnershipSection } from './components/OwnershipSection';
+export { PricingSection } from './components/PricingSection';
+export { landingFeatures } from './model/landingFeatures';
+export { landingQuestions } from './model/landingQuestions';
+export { QuestionSection } from './components/QuestionSection';

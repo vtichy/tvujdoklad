@@ -264,23 +264,6 @@ html:has(.landing, .docs) {
   font-weight: 500;
 }
 
-/* Who it is for */
-.landing main > .audience {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(24px, 5vw, 72px);
-}
-
-.audience-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  max-width: 62ch;
-  color: var(--fg-2);
-  font-size: var(--text-lg);
-  line-height: 1.65;
-}
-
 /* What you do in the application, in the order the year brings it. */
 .landing main > .features {
   padding-top: 0;
@@ -692,8 +675,7 @@ html:has(.landing, .docs) {
     display: none;
   }
 
-  .landing main > .hero,
-  .landing main > .audience {
+  .landing main > .hero {
     grid-template-columns: minmax(0, 1fr);
   }
 

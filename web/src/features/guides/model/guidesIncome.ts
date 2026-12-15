@@ -20,14 +20,9 @@ export const incomeGuides: Guide[] = [
       },
       {
         heading: 'Co s paušálem evidujete',
-        link: {
-          label: 'Jak spočítat daň z příjmů v aplikaci Tvůj Doklad',
-          href: '/docs/dan-z-prijmu',
-        },
         paragraphs: [
           'Vedete záznamy o příjmech a evidenci pohledávek, tedy vystavených a dosud nezaplacených faktur. Účtenky za výdaje pro daň z příjmů nepotřebujete. Plátce DPH je uchovává dál kvůli odpočtu.',
           'V paušálu jsou zahrnuté všechny výdaje. Zaplacené pojistné ani jiné náklady k němu už přičíst nelze.',
-          'Průvodce daní z příjmů v aplikaci Tvůj Doklad sečte přijaté úhrady za rok, uplatní zvolenou sazbu paušálu a spočítá daň. Počítá s jednou sazbou paušálu. Přiznání dokončíte a podáte na portálu MOJE daně.',
         ],
       },
       {
@@ -35,6 +30,13 @@ export const incomeGuides: Guide[] = [
         paragraphs: [
           'Výdajový paušál je způsob, jak určit výdaje v daňovém přiznání. Paušální daň je jiný režim: jedna měsíční platba, která nahrazuje daň i pojistné. Kdo podmínky režimu splní po celý rok, nepodává přiznání ani přehledy.',
         ],
+      },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'Průvodce v aplikaci Tvůj Doklad spočítá daň z příjmů s výdajovým paušálem z vašich přijatých úhrad.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [
@@ -65,14 +67,9 @@ export const incomeGuides: Guide[] = [
     sections: [
       {
         heading: 'Z čeho se pojistné počítá',
-        link: {
-          label: 'Kde v aplikaci najdete podklady pro přehledy',
-          href: '/docs/prehledy-osvc',
-        },
         paragraphs: [
           'Oba přehledy vycházejí z daňového základu z podnikání, tedy z příjmů po odečtení výdajů. Vyměřovacím základem je 55 % daňového základu pro sociální pojištění a 50 % pro zdravotní pojištění. Pojistné se zpravidla platí nejméně z minimálního vyměřovacího základu; výjimky platí například při souběhu se zaměstnáním.',
           'Z přehledu vyjde doplatek nebo přeplatek za uplynulý rok a nová výše měsíčních záloh.',
-          'Tvůj Doklad připraví daňový základ ze stejného výpočtu jako daň z příjmů. V posledním kroku průvodce zvolíte Kopírovat daňový základ nebo Stáhnout podklady a údaje přenesete do formulářů ČSSZ a pojišťovny. Pojistné aplikace nepočítá a přehledy nepodává.',
         ],
       },
       {
@@ -81,6 +78,13 @@ export const incomeGuides: Guide[] = [
           'Přehledy se podávají do jednoho měsíce po uplynutí lhůty pro podání daňového přiznání. Kdo přiznání nepodává, podává přehled zdravotní pojišťovně do 8. dubna. Přesná data pro daný rok zveřejňuje ČSSZ a každá zdravotní pojišťovna. Doplatek je splatný do 8 dnů po dni, kdy jste přehled podali nebo měli podat.',
           'Zdravotní pojišťovně se přehled podává jen elektronicky, přes její portál nebo datovou schránkou. ČSSZ přijímá přehled přes ePortál nebo datovou schránkou.',
         ],
+      },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'Tvůj Doklad připraví daňový základ pro oba přehledy ze stejného výpočtu jako daň z příjmů.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [

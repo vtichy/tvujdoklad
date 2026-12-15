@@ -30,7 +30,7 @@ export const landingFeatures = (aiAvailable: boolean): LandingFeature[] => [
   },
   {
     cadence: 'Jednou ročně',
-    title: 'Spočítáte daň z příjmů a připravíte podklady pro přehledy',
+    title: 'Spočítáte daň z příjmů',
     description:
       'Průvodce s vámi projde výpočet daně z přijatých úhrad a výdajového paušálu a připraví částky do přehledů pro OSSZ a zdravotní pojišťovnu. Samotné přiznání dokončíte na portálu MOJE daně.',
     scopeUrl: '/docs/dan-z-prijmu',

@@ -24,7 +24,7 @@ export const landingQuestions = (selfHosted: boolean): LandingQuestion[] => [
   {
     question: 'Hodí se aplikace pro neplátce DPH?',
     answer:
-      'Ano. Neplátce v ní vystavuje faktury, zapisuje úhrady a počítá daň z příjmů. Části pro DPH se mu nezobrazují.',
+      'Ano. Neplátce v ní vystavuje faktury, zapisuje úhrady a počítá daň z příjmů. Části pro DPH se mu nezobrazují a na přehledu může hlídat, zda se obrat neblíží limitu pro registraci k DPH.',
   },
   {
     question: 'Podá aplikace přiznání za mě?',

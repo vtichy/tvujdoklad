@@ -1,4 +1,3 @@
-export { AudienceSection } from './components/AudienceSection';
 export { FeatureSection } from './components/FeatureSection';
 export { LandingHero } from './components/LandingHero';
 export { LandingNav } from './components/LandingNav';

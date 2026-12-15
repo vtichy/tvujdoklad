@@ -60,6 +60,7 @@ export function copyInvoiceDraft(
     vatRegime: vatPayer ? source.vatRegime : 'standard',
     currency: !vatPayer && isIssuedEuService(source) ? 'CZK' : source.currency,
     number: '',
+    orderNumber: '',
     partner: null,
     issuer: null,
     issueDate: date,

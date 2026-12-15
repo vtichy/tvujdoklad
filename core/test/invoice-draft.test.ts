@@ -113,11 +113,16 @@ test('copying a received document keeps its supplier variable symbol and current
   assert.equal(copy.totalWithVat, received.totalWithVat);
 });
 
-test('copying an issued invoice and creating a credit note preserve orderNumber', () => {
+test('a copy starts without the order number of its source', () => {
   const { invoice, profile } = sourceInvoice();
   const withOrder = { ...invoice, orderNumber: 'PO-2026-99' };
   const copy = copyInvoiceDraft(withOrder, 'local:order-copy', profile, '2027-01-10');
+  assert.equal(copy.orderNumber, '');
+});
+
+test('a credit note keeps the order number of the corrected invoice', () => {
+  const { invoice } = sourceInvoice();
+  const withOrder = { ...invoice, orderNumber: 'PO-2026-99' };
   const credit = createCreditNoteDraft(withOrder, 'local:order-credit', '2026-11-15');
-  assert.equal(copy.orderNumber, 'PO-2026-99');
   assert.equal(credit.orderNumber, 'PO-2026-99');
 });

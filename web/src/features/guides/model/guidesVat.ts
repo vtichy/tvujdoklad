@@ -141,7 +141,7 @@ export const vatGuides: Guide[] = [
       {
         heading: 'Přihláška k registraci',
         paragraphs: [
-          'Přihlášku podejte elektronicky do 10 pracovních dnů ode dne, kdy jste limit překročili. Do obratu se počítají úplaty bez daně za plnění s místem plnění v tuzemsku. Prodej dlouhodobého majetku se nepočítá, pokud není součástí vaší obvyklé činnosti.',
+          'Přihlášku podejte elektronicky do 10 pracovních dnů ode dne, kdy jste limit překročili. Do obratu se počítají úplaty bez daně za plnění s místem plnění v tuzemsku. Sčítají se za všechny vaše ekonomické činnosti, nejen za živnost, tedy například i za pronájem. Prodej dlouhodobého majetku se nepočítá, pokud není součástí vaší obvyklé činnosti.',
         ],
       },
       {

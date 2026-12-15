@@ -243,7 +243,7 @@ export const invoiceGuides: Guide[] = [
           href: '/navody/kdy-se-stat-platcem-dph',
         },
         paragraphs: [
-          'Když obrat za kalendářní rok přesáhne 2 000 000 Kč, stáváte se plátcem DPH od 1. ledna následujícího roku. Přesáhne-li 2 536 500 Kč, jste plátcem už ode dne následujícího po překročení. Přihlášku k registraci podáváte do 10 pracovních dnů od překročení limitu, obrat proto sledujte průběžně.',
+          'Když obrat za kalendářní rok přesáhne 2 000 000 Kč, stáváte se plátcem DPH od 1. ledna následujícího roku. Přesáhne-li 2 536 500 Kč, jste plátcem už ode dne následujícího po překročení. Do obratu se sčítají všechny vaše ekonomické činnosti, nejen faktury ze živnosti, tedy například i pronájem. Přihlášku k registraci podáváte do 10 pracovních dnů od překročení limitu, obrat proto sledujte průběžně.',
           'Identifikovanou osobou se stanete i s nižším obratem, typicky když přijmete službu od dodavatele, který nemá sídlo v Česku, například reklamu nebo software. Daň z takové služby pak přiznáváte, přestože v tuzemsku dál fakturujete bez DPH.',
         ],
       },
@@ -330,7 +330,7 @@ export const invoiceGuides: Guide[] = [
     title: 'Dobropis: jak opravit vystavenou fakturu',
     description:
       'Kdy vystavit dobropis (opravný daňový doklad), co musí obsahovat, do kdy ho vystavit a jak se vykazuje v kontrolním hlášení.',
-    lead: 'Vystavenou fakturu nepřepisujte. Chybnou částku, slevu nebo vrácené zboží opravíte dobropisem: dokladem se zápornou částkou, který odkazuje na původní fakturu. Plátce DPH ho vystavuje jako opravný daňový doklad do 15 dnů ode dne, kdy zjistil důvod opravy.',
+    lead: 'Vystavenou fakturu nepřepisujte. Chybnou částku, slevu nebo vrácené zboží opravíte dobropisem: dokladem se zápornou částkou, který odkazuje na původní fakturu. Plátce DPH ho vystavuje jako opravný daňový doklad do 15 dnů ode dne, kdy důvod opravy nastal.',
     sections: [
       {
         heading: 'Kdy se dobropis vystavuje',

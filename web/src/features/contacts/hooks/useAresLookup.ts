@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Contact } from '@tvujdoklad/core/types';
 import type { EditorController } from '../../../shared/editor/useEditorController';
 import { apiLookupAresByIco, normalizeIco } from '../../../shared/api/ares';
-import { aresContactPatch } from '../model/contacts';
+import { aresContactPatch } from '../../../shared/ledger/drafts';
 
 export interface AresStatus {
   text: string;

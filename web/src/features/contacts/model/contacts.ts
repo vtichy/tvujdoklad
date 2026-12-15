@@ -1,7 +1,5 @@
 import type { Contact, LedgerInvoice } from '@tvujdoklad/core/types';
-import { formatCzechZip } from '../../../shared/lib/address';
 import { isLocalDraftId } from '../../../shared/editor/useEditorController';
-import type { AresCompany } from '../../../shared/api/ares';
 
 interface ContactListSource {
   contacts: Contact[];
@@ -55,17 +53,4 @@ export function isContactDeleteBlocked(draft: Contact | null, invoices: LedgerIn
     !isLocalDraftId(draft.id) &&
     invoices.some((invoice) => invoice.partnerId === draft.id)
   );
-}
-
-/** ARES fills what it knows and keeps the user's values where it has none. */
-export function aresContactPatch(contact: Contact, company: AresCompany): Partial<Contact> {
-  return {
-    ico: company.ico,
-    companyName: company.companyName || contact.companyName,
-    dic: company.dic || contact.dic,
-    street: company.street || contact.street,
-    zip: formatCzechZip(company.zip || contact.zip),
-    city: company.city || contact.city,
-    country: company.country || contact.country,
-  };
 }

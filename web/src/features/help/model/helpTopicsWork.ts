@@ -21,7 +21,7 @@ export const workTopics = (installation: HelpInstallation): HelpTopic[] => [
     steps: [
       'Otevřete aplikaci. Evidence vznikne automaticky v prohlížeči, bez hesla a registrace.',
       'Na Přehledu se najděte v rejstříku ARES podle jména, adresy nebo IČO a vyberte se ze seznamu. Zkontrolujte jméno a adresu. Pokud jste plátce DPH, doplní se DIČ a bankovní účet zveřejněný v registru plátců DPH; zkontrolujte, zda podáváte přiznání měsíčně, nebo čtvrtletně. Jako neplátce doplňte bankovní účet ručně. Potvrďte, že jsou údaje vaše, a zvolte Uložit údaje.',
-      'Zvolte Vystavit první fakturu. Další faktury založíte tlačítkem Nová faktura v menu. Vyplňte odběratele a položky.',
+      'Zvolte Vystavit první fakturu. Další faktury založíte tlačítkem Nová faktura v menu. Do pole Odběratel napište název firmy, jméno nebo IČO a vyberte odběratele z vašich kontaktů nebo z rejstříku ARES. Pokud v ARES není, zvolte Vyplnit ručně. Nový odběratel se uloží do Kontaktů spolu s fakturou. Pak vyplňte položky.',
       'Fakturu uložte a zvolte Stáhnout PDF. Až odběratel zaplatí, zapište úhradu. Zaznamenat můžete i částečné zaplacení.',
     ],
     notes: [

@@ -92,6 +92,99 @@
   font-size: var(--text-sm);
 }
 
+/* The partner of a document: the chosen contact, the search, or a new partner to check. */
+.partner-search {
+  max-width: none;
+}
+
+.partner-search li.partner-search-group {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: default;
+}
+
+.partner-search li.partner-search-group:hover {
+  background: none;
+}
+
+.partner-search-help {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.partner-chosen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.partner-chosen-label {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.partner-chosen-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.partner-chosen-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.partner-chosen-card b {
+  font-weight: 500;
+}
+
+.partner-chosen-card span {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.partner-new {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.partner-new > .form-grid {
+  align-self: stretch;
+}
+
+.partner-new legend {
+  padding: 0 var(--space-1);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.partner-new-note {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
 .editor-section {
   padding: var(--space-5) var(--space-6);
   border-top: 1px solid var(--line);

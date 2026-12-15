@@ -111,7 +111,6 @@ export function Workspace() {
     vatPayer,
     resolvedId: invoiceList.resolvedId,
     select: invoiceList.select,
-    createContact: contacts.createPlaceholder,
     onScreen: setScreen,
     refreshLedger,
     onMessage: setMessage,
@@ -176,7 +175,7 @@ export function Workspace() {
   const handleCreateInvoice = () => {
     if (!trySetScreen('issued')) return;
     const { kind, documentType } = listDocumentKind('issued');
-    void invoiceEditor.create(kind, documentType);
+    invoiceEditor.create(kind, documentType);
   };
 
   const closeCommandThen = (action: () => void) => () => {

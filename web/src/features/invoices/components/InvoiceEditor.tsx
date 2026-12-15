@@ -87,10 +87,9 @@ export function InvoiceEditor({
 
       <InvoiceDetailsFields
         invoice={invoice}
-        contacts={data.contacts}
+        data={data}
         issuer={editor.issuer}
-        defaultVatRatePercent={defaults.defaultVatRatePercent}
-        defaultTextBeforeLines={defaults.invoiceTextBeforeLines}
+        defaults={defaults}
         onChange={editor.patch}
         onLinkContact={editor.linkContact}
       />

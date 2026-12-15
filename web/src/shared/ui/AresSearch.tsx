@@ -1,40 +1,12 @@
 import { useId, useState, type KeyboardEvent } from 'react';
 import type { AresCompany } from '../api/ares';
-import { useAresSearch, type AresSearchState } from '../lib/useAresSearch';
+import { aresAddressLine, aresMatchesOf, aresNoteOf, useAresSearch } from '../lib/useAresSearch';
 import { Icon } from './Icon';
 
 interface AresSearchProps {
   label: string;
   placeholder: string;
   onSelect: (company: AresCompany) => void;
-}
-
-const addressLine = (company: AresCompany) =>
-  [company.street || company.city, `${company.zip} ${company.city}`.trim()]
-    .filter(Boolean)
-    .join(', ');
-
-function matchesOf(state: AresSearchState): AresCompany[] {
-  return state.phase === 'answered' && state.outcome.kind === 'found'
-    ? state.outcome.companies
-    : [];
-}
-
-/** What to tell the user about the search, or nothing while the matches speak for themselves. */
-function noteOf(state: AresSearchState): string {
-  if (state.phase === 'failed') return state.message;
-  if (state.phase !== 'answered') return '';
-
-  const { outcome } = state;
-  if (outcome.kind === 'unsearchable')
-    return 'Podle tohoto čísla ARES nehledá. Zadejte osmimístné IČO, jméno nebo adresu.';
-  if (outcome.kind === 'tooMany') return 'Shod je příliš mnoho. Připište obec, ulici nebo IČO.';
-  if (outcome.kind !== 'found') return '';
-  if (outcome.companies.length === 0)
-    return 'V ARES nic neodpovídá. Pište celá slova, třeba jméno s obcí nebo ulicí.';
-  if (outcome.total > outcome.companies.length)
-    return `Zobrazeno prvních ${outcome.companies.length} z ${outcome.total}. Pokud hledaný chybí, připište obec nebo ulici.`;
-  return '';
 }
 
 /**
@@ -47,8 +19,8 @@ export function AresSearch({ label, placeholder, onSelect }: AresSearchProps) {
   const { query, setQuery, state, clear } = useAresSearch();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const matches = matchesOf(state);
-  const note = noteOf(state);
+  const matches = aresMatchesOf(state);
+  const note = aresNoteOf(state);
   const active = matches[Math.min(activeIndex, matches.length - 1)];
 
   const handleChange = (value: string) => {
@@ -118,7 +90,7 @@ export function AresSearch({ label, placeholder, onSelect }: AresSearchProps) {
           >
             <b>{company.companyName || 'Bez názvu'}</b>
             <span>
-              IČO {company.ico} · {addressLine(company)}
+              IČO {company.ico} · {aresAddressLine(company)}
             </span>
           </li>
         ))}

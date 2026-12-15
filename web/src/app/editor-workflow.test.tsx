@@ -288,6 +288,7 @@ it('issues and reloads a nonpayer invoice with a long description, a second line
   );
   fireEvent.click(await screen.findByRole('button', { name: 'Vydané faktury' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Vystavit fakturu' }));
+  await enterNewCustomer('Synthetic Customer s.r.o.');
   const description = 'Konzultace účetních procesů 🧾 '.repeat(60);
   fireEvent.change(await screen.findByLabelText('Popis', { exact: true }), {
     target: { value: description },
@@ -310,6 +311,63 @@ it('issues and reloads a nonpayer invoice with a long description, a second line
   });
   fireEvent.click(screen.getByRole('button', { name: 'Uložit' }));
   await waitFor(async () => expect((await vaultSession.read()).payments[0].amount).toBe(500));
+});
+
+/** Types a customer that is neither a saved contact nor looked up in ARES. */
+async function enterNewCustomer(name: string) {
+  fireEvent.click(await screen.findByRole('button', { name: 'Vyplnit ručně' }));
+  fireEvent.change(screen.getByLabelText('Název nebo jméno'), { target: { value: name } });
+}
+
+async function openNewInvoiceInEmptyLedger() {
+  await vaultSession.create(password, emptyLedger());
+  vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline test'));
+  render(
+    <VaultGate>
+      <Workspace />
+    </VaultGate>,
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Vydané faktury' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Vystavit fakturu' }));
+}
+
+it('saves a customer typed into the first invoice as a contact of that invoice', async () => {
+  await openNewInvoiceInEmptyLedger();
+  await enterNewCustomer('Nová Firma s.r.o.');
+  fireEvent.change(screen.getByLabelText('Město'), { target: { value: 'Brno' } });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Uložit' }));
+
+  await waitFor(async () => expect((await vaultSession.read()).invoices).toHaveLength(1));
+  const { contacts, invoices } = await vaultSession.read();
+  expect(contacts).toEqual([
+    expect.objectContaining({ companyName: 'Nová Firma s.r.o.', city: 'Brno' }),
+  ]);
+  expect(invoices[0]).toMatchObject({
+    partnerId: contacts[0].id,
+    partnerName: 'Nová Firma s.r.o.',
+  });
+  expect(await screen.findByText('Nová Firma s.r.o.', { selector: 'b' })).toBeVisible();
+});
+
+it('keeps contacts empty when a new invoice with a typed customer is discarded', async () => {
+  await openNewInvoiceInEmptyLedger();
+  await enterNewCustomer('Discarded Customer s.r.o.');
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Zrušit úpravy' }));
+
+  await waitFor(() => expect(screen.queryByLabelText('Název nebo jméno')).not.toBeInTheDocument());
+  expect((await vaultSession.read()).contacts).toEqual([]);
+});
+
+it('asks for a customer before saving a new invoice', async () => {
+  await openNewInvoiceInEmptyLedger();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Uložit' }));
+
+  expect(await screen.findByText(/Vyberte odběratele\./)).toBeVisible();
+  expect((await vaultSession.read()).invoices).toEqual([]);
 });
 
 it('shows the saved profile after reload when the recovered profile draft predates that save', async () => {

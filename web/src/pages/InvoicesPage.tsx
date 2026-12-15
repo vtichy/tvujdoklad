@@ -50,7 +50,7 @@ export function InvoicesPage({
         list={list}
         invoices={invoices}
         data={data}
-        onCreate={() => void editor.create(kind, documentType)}
+        onCreate={() => editor.create(kind, documentType)}
         importAction={
           <DocumentImport
             kind={kind}

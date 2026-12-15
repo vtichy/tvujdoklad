@@ -19,11 +19,13 @@ import {
   type WorkingRecord,
 } from '../../../shared/editor/useEditorController';
 import { emptyInvoice, emptyInvoiceLine } from '../../../shared/ledger/drafts';
-import { apiDeleteInvoice, apiPutInvoice } from '../../../shared/ledger/store';
+import { apiDeleteInvoice, apiPutContact, apiPutInvoice } from '../../../shared/ledger/store';
+import { formatCzechZip } from '../../../shared/lib/address';
 import { calendarDateToIsoStorage, isoDateAfterDays } from '../../../shared/lib/dates';
 import {
   invoiceSavePayload,
   newDocumentDescription,
+  newPartnerOf,
   partnerPatch,
   settlementPayment,
 } from '../model/invoiceEditor';
@@ -39,8 +41,6 @@ interface InvoiceEditorOptions {
   /** The document shown in the editor, as resolved by the list. */
   resolvedId: string;
   select: (id: string) => boolean;
-  /** Saves a placeholder partner for the first document of an empty ledger. */
-  createContact: (companyName: string) => Promise<Contact>;
   onScreen: (screen: DocumentList | 'payments') => void;
   refreshLedger: () => Promise<void>;
   onMessage: (message: string) => void;
@@ -57,7 +57,6 @@ export function useInvoiceEditor({
   vatPayer,
   resolvedId,
   select,
-  createContact,
   onScreen,
   refreshLedger,
   onMessage,
@@ -66,15 +65,22 @@ export function useInvoiceEditor({
   const [saving, setSaving] = useState(false);
   const saveBusy = useRef(false);
 
-  const persist = async (invoice: LedgerInvoice) => {
-    const normalized = normalizeInvoice(invoice);
-    const problems = validateLedgerInvoice(normalized);
-    if (problems.length > 0) {
-      throw new Error(problems.join(' '));
-    }
-    const saved = await apiPutInvoice(normalized);
+  const validate = (invoice: LedgerInvoice) => {
+    const problems = validateLedgerInvoice(normalizeInvoice(invoice));
+    if (problems.length > 0) throw new Error(problems.join(' '));
+  };
+
+  /** A new partner is saved as a contact first, so the document can refer to it. */
+  const linkNewPartner = async (invoice: LedgerInvoice): Promise<LedgerInvoice> => {
+    const partner = newPartnerOf(invoice);
+    if (!partner) return invoice;
+    const contact = await apiPutContact({ ...partner, zip: formatCzechZip(partner.zip) });
     await refreshLedger();
-    return saved;
+    const linked = { ...invoice, ...partnerPatch(contact) };
+    if (editors.current.invoice.value?.id !== invoice.id) return linked;
+    // The editor holds the link too, so a failed document save retries without another contact.
+    editors.edit('invoice', partnerPatch(contact));
+    return editors.current.invoice.value ?? linked;
   };
 
   const patch = (change: Partial<LedgerInvoice>) => editors.edit('invoice', change);
@@ -93,8 +99,12 @@ export function useInvoiceEditor({
     saveBusy.current = true;
     setSaving(true);
     try {
-      const saved = await persist(invoiceSavePayload(current));
-      editors.saved('invoice', current, normalizeInvoice(saved));
+      validate(current);
+      const submitted = await linkNewPartner(current);
+      validate(submitted);
+      const saved = await apiPutInvoice(normalizeInvoice(invoiceSavePayload(submitted)));
+      await refreshLedger();
+      editors.saved('invoice', submitted, normalizeInvoice(saved));
       onMessage('Uloženo.');
     } catch (e) {
       onMessage(
@@ -136,7 +146,7 @@ export function useInvoiceEditor({
     patch({ ...partnerPatch(contact), ...terms });
   };
 
-  const create = async (kind: LedgerInvoice['kind'], documentType: DocumentType = 'invoice') => {
+  const create = (kind: LedgerInvoice['kind'], documentType: DocumentType = 'invoice') => {
     const current = editors.current.invoice.value;
     if (editors.current.invoice.dirty) {
       if (current && isLocalDraftId(current.id)) {
@@ -153,10 +163,6 @@ export function useInvoiceEditor({
       if (!window.confirm('Zahodit neuložený doklad a začít nový?')) return;
     }
 
-    // With contacts to choose from the partner starts empty, so no document goes to a wrong one.
-    const contact = data.contacts.length
-      ? null
-      : await createContact(kind === 'issued' ? 'Nový odběratel' : 'Nový dodavatel');
     const defaults = {
       ...profile.defaults,
       defaultVatRatePercent: vatPayer ? profile.defaults.defaultVatRatePercent : 0,
@@ -168,7 +174,6 @@ export function useInvoiceEditor({
       id: makeLocalDraftId(),
       documentType,
       description: newDocumentDescription(kind, documentType),
-      ...(contact ? partnerPatch(contact) : {}),
       lines: [emptyInvoiceLine(1, defaults)],
     });
     editors.start('invoice', invoice);

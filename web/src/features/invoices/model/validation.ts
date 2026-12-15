@@ -9,6 +9,7 @@ import {
   moneyAmountsEqual,
   VAT_RATE_CHOICES,
 } from '@tvujdoklad/core/money';
+import { newPartnerOf, partnerRole } from './invoiceEditor';
 
 function isBlank(s: string | undefined | null): boolean {
   return s === undefined || s === null || String(s).trim() === '';
@@ -77,7 +78,10 @@ export function validateLedgerInvoice(inv: LedgerInvoice): string[] {
   if (inv.kind === 'received' && inv.documentType !== 'receipt' && isBlank(inv.number))
     errors.push('Vyplňte číslo faktury podle dokladu od dodavatele.');
   if (isBlank(inv.description)) errors.push('Vyplňte popis dokladu.');
-  if (!inv.partnerId?.trim()) errors.push('Vyberte odběratele nebo dodavatele.');
+  const partner = partnerRole(inv.kind).object;
+  const newPartner = newPartnerOf(inv);
+  if (!inv.partnerId.trim() && !newPartner) errors.push(`Vyberte ${partner}.`);
+  if (newPartner && isBlank(newPartner.companyName)) errors.push(`Vyplňte název ${partner}.`);
   if (isBlank(inv.issueDate)) errors.push('Vyplňte datum vystavení.');
   if (inv.vatPayer && isBlank(inv.taxableDate)) errors.push('Vyplňte datum plnění (DUZP).');
   if (inv.kind === 'received' && isBlank(inv.receivedDate)) {

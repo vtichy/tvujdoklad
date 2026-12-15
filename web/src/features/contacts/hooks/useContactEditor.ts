@@ -9,9 +9,8 @@ import {
 import { formatCzechZip } from '../../../shared/lib/address';
 import { apiDeleteContact, apiPutContact } from '../../../shared/ledger/store';
 import { normalizeIco, type AresCompany } from '../../../shared/api/ares';
-import { emptyContact } from '../model/drafts';
+import { aresContactPatch, emptyContact } from '../../../shared/ledger/drafts';
 import {
-  aresContactPatch,
   invoiceCountsByContact,
   isContactDeleteBlocked,
   resolveContactId,
@@ -59,13 +58,6 @@ export function useContactEditor({
     const saved = await apiPutContact({ ...contact, zip: formatCzechZip(contact.zip) });
     await refreshLedger();
     return saved;
-  };
-
-  /** A named contact saved and selected at once, for a document that needs a partner. */
-  const createPlaceholder = async (companyName: string) => {
-    const contact = await persist({ ...emptyContact(defaults), companyName });
-    editors.select('contact', contact.id, contact);
-    return contact;
   };
 
   const select = (id: string) => {
@@ -171,7 +163,6 @@ export function useContactEditor({
     resolvedId,
     deleteBlocked,
     ares,
-    createPlaceholder,
     select,
     create,
     patch,

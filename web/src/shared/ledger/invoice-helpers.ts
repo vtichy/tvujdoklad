@@ -1,5 +1,5 @@
 import { attachmentUrl } from '../vault/downloads';
-import type { Contact, LedgerInvoice } from '@tvujdoklad/core/types';
+import type { LedgerInvoice } from '@tvujdoklad/core/types';
 
 export function openStoredAttachment(inv: LedgerInvoice, attachmentId: string) {
   void attachmentUrl(inv.id, attachmentId)
@@ -28,14 +28,4 @@ export function parseOptionalNumber(raw: string): number | null {
   if (text === '') return null;
   const parsed = Number(text.replace(',', '.'));
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-export function formatContactOptionLabel(contact: Contact, showVat = true): string {
-  const name = contact.companyName?.trim() || '-';
-  const bits: string[] = [];
-  const ico = contact.ico?.trim();
-  const dic = contact.dic?.trim();
-  if (ico) bits.push(`IČO ${ico}`);
-  if (showVat && dic) bits.push(`DIČ ${dic}`);
-  return bits.length ? `${name} · ${bits.join(' · ')}` : name;
 }

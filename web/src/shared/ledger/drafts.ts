@@ -1,5 +1,12 @@
 import { computeLineMoneyFromInputs } from '@tvujdoklad/core/money';
-import type { AppLedgerDefaults, InvoiceLine, LedgerInvoice } from '@tvujdoklad/core/types';
+import type {
+  AppLedgerDefaults,
+  Contact,
+  InvoiceLine,
+  LedgerInvoice,
+} from '@tvujdoklad/core/types';
+import type { AresCompany } from '../api/ares';
+import { formatCzechZip } from '../lib/address';
 import { calendarDateToIsoStorage, isoDateAfterDays } from '../lib/dates';
 
 export const emptyInvoiceLine = (order: number, defaults?: AppLedgerDefaults): InvoiceLine => {
@@ -71,3 +78,36 @@ export const emptyInvoice = (
     lines: [],
   };
 };
+
+export const emptyContact = (defaults?: AppLedgerDefaults): Contact => ({
+  id: '',
+  localRevision: null,
+  companyName: '',
+  ico: '',
+  dic: '',
+  street: '',
+  zip: '',
+  city: '',
+  country: defaults?.contactCountry ?? 'Česká republika',
+  email: '',
+  phone: '',
+  website: '',
+  accountNumber: '',
+  bankCode: '',
+  iban: '',
+  swift: '',
+  dueDays: defaults?.dueDays ?? 14,
+});
+
+/** ARES fills what it knows and keeps the user's values where it has none. */
+export function aresContactPatch(contact: Contact, company: AresCompany): Partial<Contact> {
+  return {
+    ico: company.ico,
+    companyName: company.companyName || contact.companyName,
+    dic: company.dic || contact.dic,
+    street: company.street || contact.street,
+    zip: formatCzechZip(company.zip || contact.zip),
+    city: company.city || contact.city,
+    country: company.country || contact.country,
+  };
+}

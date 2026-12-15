@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Contact, LedgerInvoice } from '@tvujdoklad/core/types';
-import { emptyContact } from './drafts';
+import { aresContactPatch, emptyContact } from '../../../shared/ledger/drafts';
 import {
-  aresContactPatch,
   invoiceCountsByContact,
   isContactDeleteBlocked,
   linkedDokladCountLabel,

@@ -51,6 +51,39 @@ export function partnerPatch(contact: Contact): Partial<LedgerInvoice> {
   };
 }
 
+/**
+ * A partner found in ARES or typed by hand. The document holds it until it is saved, when it
+ * becomes a contact; discarding the document leaves the contacts untouched.
+ */
+export function newPartnerPatch(partner: Contact): Partial<LedgerInvoice> {
+  return {
+    partnerId: '',
+    partnerName: partner.companyName,
+    partnerIco: partner.ico,
+    partnerDic: partner.dic,
+    partner,
+  };
+}
+
+/** No partner chosen yet: the document waits for a contact or a new partner. */
+export const withoutPartner: Partial<LedgerInvoice> = {
+  partnerId: '',
+  partnerName: '',
+  partnerIco: '',
+  partnerDic: '',
+  partner: null,
+};
+
+/** The partner the document brings as a new contact, or null when it refers to a saved one. */
+export const newPartnerOf = (invoice: LedgerInvoice): Contact | null =>
+  invoice.partnerId ? null : invoice.partner;
+
+/** How the editor names the other party: the customer of an issued document, else the supplier. */
+export const partnerRole = (kind: LedgerInvoice['kind']) =>
+  kind === 'issued'
+    ? { title: 'Odběratel', object: 'odběratele' }
+    : { title: 'Dodavatel', object: 'dodavatele' };
+
 /** The partner a document holds, on one line. */
 export const printedPartner = (partner: Contact) =>
   [

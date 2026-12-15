@@ -1,13 +1,14 @@
 import { isIssuedEuService } from '@tvujdoklad/core/ledger';
 import type {
   AppIssuerProfile,
+  AppLedgerDefaults,
   Contact,
   DocumentType,
   InvoiceCurrency,
   InvoiceLanguage,
+  LedgerData,
   LedgerInvoice,
 } from '@tvujdoklad/core/types';
-import { formatContactOptionLabel } from '../../../shared/ledger/invoice-helpers';
 import { CzechDateInput } from '../../../shared/ui/CzechDateInput';
 import {
   documentTypePatch,
@@ -19,15 +20,15 @@ import {
 import { HintedField } from './HintedField';
 import { InvoiceExtraFields } from './InvoiceExtraFields';
 import { InvoiceVatFields } from './InvoiceVatFields';
+import { PartnerField } from './PartnerField';
 
 interface InvoiceDetailsFieldsProps {
   invoice: LedgerInvoice;
-  contacts: Contact[];
+  data: LedgerData;
   /** The owner's current details, which a saved invoice may no longer match. */
   issuer: AppIssuerProfile;
-  defaultVatRatePercent: number;
-  /** The profile text above the lines; an own text opens the rarely used fields. */
-  defaultTextBeforeLines: string;
+  /** The profile defaults; an own text above the lines opens the rarely used fields. */
+  defaults: AppLedgerDefaults;
   onChange: (patch: Partial<LedgerInvoice>) => void;
   onLinkContact: (contact: Contact) => void;
 }
@@ -35,18 +36,18 @@ interface InvoiceDetailsFieldsProps {
 /** The document itself, its dates and payment data; rarely used fields sit in a disclosure. */
 export function InvoiceDetailsFields({
   invoice: inv,
-  contacts,
+  data,
   issuer,
-  defaultVatRatePercent,
-  defaultTextBeforeLines,
+  defaults,
   onChange,
   onLinkContact,
 }: InvoiceDetailsFieldsProps) {
+  const { defaultVatRatePercent, invoiceTextBeforeLines: defaultTextBeforeLines } = defaults;
   const showVat = inv.vatPayer;
   const isReceipt = inv.documentType === 'receipt';
   const isCreditNote = inv.documentType === 'creditNote';
   // A saved document keeps the partner and supplier it was saved with until told otherwise.
-  const contact = contacts.find((item) => item.id === inv.partnerId);
+  const contact = data.contacts.find((item) => item.id === inv.partnerId);
   const partnerChanged =
     inv.partner && contact && printedPartner(inv.partner) !== printedPartner(contact);
   const issuerChanged =
@@ -83,25 +84,16 @@ export function InvoiceDetailsFields({
               onChange={(e) => onChange({ number: e.target.value })}
             />
           </label>
-          <label className="full">
-            {inv.kind === 'issued' ? 'Odběratel' : 'Dodavatel'}
-            <select
-              value={inv.partnerId}
-              onChange={(e) => {
-                const contact = contacts.find((item) => item.id === e.target.value);
-                if (contact) onLinkContact(contact);
-              }}
-            >
-              {!inv.partnerId && <option value="">Vyberte kontakt</option>}
-              {[...contacts]
-                .sort((a, b) => a.companyName.localeCompare(b.companyName, 'cs'))
-                .map((contact) => (
-                  <option key={contact.id} value={contact.id}>
-                    {formatContactOptionLabel(contact, showVat)}
-                  </option>
-                ))}
-            </select>
-          </label>
+          <PartnerField
+            key={inv.id}
+            invoice={inv}
+            contacts={data.contacts}
+            invoices={data.invoices}
+            defaults={defaults}
+            showVat={showVat}
+            onChange={onChange}
+            onLinkContact={onLinkContact}
+          />
           {partnerChanged && (
             <p className="full invoice-related-note">
               Na dokladu je: {printedPartner(inv.partner!)}. Kontakt má novější údaje.{' '}

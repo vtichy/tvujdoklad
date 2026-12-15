@@ -20,7 +20,7 @@ export async function requestExtraction({
   options,
   signal,
   ensureSameSession,
-}: ExtractionRequest): Promise<{ document: unknown }> {
+}: ExtractionRequest): Promise<{ documents: unknown }> {
   const response = await fetch('/api/ai/extract', {
     method: 'POST',
     credentials: 'same-origin',

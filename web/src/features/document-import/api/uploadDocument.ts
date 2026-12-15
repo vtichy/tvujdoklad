@@ -1,19 +1,14 @@
 import { MAX_ATTACHMENT_BYTES } from '@tvujdoklad/core/limits';
 import { getAccountContext } from '../../../shared/account/context';
 import { documentMimeType } from '@tvujdoklad/core/extraction';
-import { sha256, toBase64 } from '@tvujdoklad/core/crypto';
-import {
-  importDocument,
-  importedInvoice,
-  type ImportOptions,
-  type ImportResult,
-} from '@tvujdoklad/core/import';
+import { toBase64 } from '@tvujdoklad/core/crypto';
+import { importDocuments, type ImportOptions, type ImportResult } from '@tvujdoklad/core/import';
 import { getSessionLifecycle, vaultSession } from '../../../shared/vault/session';
 import { localMessage } from '../../../shared/api/messages';
 import { pdfPageImages } from './pdfPages';
 import { requestExtraction } from './extract';
 
-/** Imports one selected document through paid AI extraction; a known original returns its existing document. */
+/** Imports one selected file through paid AI extraction; one file may yield multiple documents. */
 export async function uploadDocument(
   file: File,
   options: ImportOptions,
@@ -25,9 +20,7 @@ export async function uploadDocument(
     throw new Error('Vyberte PDF, JPEG, PNG nebo WebP do 20 MB.');
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const { data, envelope } = await vaultSession.snapshot();
-  const duplicate = importedInvoice(data, await sha256(bytes));
-  if (duplicate) return { invoice: duplicate, duplicate: true, warnings: [] };
+  const { envelope } = await vaultSession.snapshot();
 
   const access = getAccountContext();
   const accountId = access.accountId;
@@ -61,7 +54,7 @@ export async function uploadDocument(
   if (signal.aborted) throw new DOMException('Import cancelled.', 'AbortError');
 
   try {
-    return await importDocument(vaultSession, result.document, file, options, vaultId);
+    return await importDocuments(vaultSession, result, file, options, vaultId);
   } catch (cause) {
     throw new Error(localMessage(cause));
   }

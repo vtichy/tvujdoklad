@@ -3,6 +3,7 @@ import { getAccountContext, subscribeAccount } from '../../../shared/account/con
 import { aiRecipient } from '../../../shared/lib/aiRecipient';
 import type { LedgerInvoice } from '@tvujdoklad/core/types';
 import { uploadDocument } from '../api/uploadDocument';
+import { localMessage } from '../../../shared/api/messages';
 import { Icon } from '../../../shared/ui/Icon';
 import { CzechDateInput } from '../../../shared/ui/CzechDateInput';
 import { calendarDateToIsoStorage, parseDateStringToCalendarDate } from '../../../shared/lib/dates';
@@ -32,7 +33,8 @@ export function DocumentImport({
   const [files, setFiles] = useState<File[]>([]),
     [results, setResults] = useState<Result[]>([]);
   const [busy, setBusy] = useState(false),
-    [current, setCurrent] = useState('');
+    [current, setCurrent] = useState(''),
+    [processed, setProcessed] = useState(0);
   const [dateMode, setDateMode] = useState<'document' | 'custom'>('document');
   const [date, setDate] = useState(calendarDateToIsoStorage(new Date()));
   const [drop, setDrop] = useState(false);
@@ -47,6 +49,7 @@ export function DocumentImport({
       return;
     }
     setResults([]);
+    setProcessed(0);
     if (incoming.length > 20) {
       setSelectionError('Najednou lze vybrat nejvýše 20 souborů.');
       return;
@@ -59,6 +62,7 @@ export function DocumentImport({
     abort.current = controller;
     setBusy(true);
     setResults([]);
+    setProcessed(0);
     for (const file of files) {
       if (controller.signal.aborted) break;
       setCurrent(file.name);
@@ -68,16 +72,26 @@ export function DocumentImport({
           { kind, documentType, receivedDate: dateMode === 'custom' ? date : null },
           controller.signal,
         );
-        await onImported(result.invoice);
-        setResults((previous) => [
-          ...previous,
-          {
+        const shown = result.documents.find((item) => !item.duplicate) ?? result.documents[0];
+        await onImported(shown.invoice);
+        const entries: Result[] = [
+          ...result.documents.map((item) => ({
             name: file.name,
             message:
-              `${result.duplicate ? 'Doklad už existuje' : 'Uloženo'}: ${result.invoice.number} · ${result.invoice.partnerName}. ${result.duplicate ? '' : 'Načtené údaje porovnejte s originálem. '}${result.warnings.join(' ')}`.trim(),
+              `${item.duplicate ? 'Doklad už existuje' : 'Uloženo'}: ${item.invoice.number} · ${item.invoice.partnerName}. ${item.duplicate ? '' : 'Načtené údaje porovnejte s originálem. '}${item.warnings.join(' ')}`.trim(),
             error: false,
-          },
-        ]);
+          })),
+          ...result.failed.map((item) => {
+            const label = [item.number, item.partnerName].filter(Boolean).join(' · ');
+            const prefix = label ? `${label}: ` : `Doklad ${item.index + 1}: `;
+            return {
+              name: file.name,
+              message: `${prefix}${localMessage(new Error(item.code))}`,
+              error: true,
+            };
+          }),
+        ];
+        setResults((previous) => [...previous, ...entries]);
       } catch (cause) {
         setResults((previous) => [
           ...previous,
@@ -93,6 +107,7 @@ export function DocumentImport({
           },
         ]);
       }
+      setProcessed((count) => count + 1);
     }
     setCurrent('');
     setBusy(false);
@@ -161,8 +176,8 @@ export function DocumentImport({
                 z nich rozpoznají údaje. Ostatní doklady ani klíč k evidenci se neodesílají.
               </p>
               <p>
-                Rozpoznaný doklad se i s originálem uloží do evidence. Údaje potom porovnejte s
-                originálem.{' '}
+                Rozpoznané doklady se i s originálem uloží do evidence; z jednoho souboru může
+                vzniknout více dokladů. Údaje potom porovnejte s originálem.{' '}
                 <a href="/privacy#ai-import" target="_blank" rel="noreferrer">
                   Co se odesílá při AI importu
                 </a>
@@ -206,7 +221,7 @@ export function DocumentImport({
               </ul>
               {busy && (
                 <p role="status">
-                  Zpracovávám {current} · hotovo {results.length} z {files.length}
+                  Zpracovávám {current} · hotovo {processed} z {files.length}
                 </p>
               )}
               {results.map((result, index) => (

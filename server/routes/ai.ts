@@ -5,7 +5,7 @@ import { reject } from '../auth.ts';
 import {
   aiEntitled,
   extractionReady,
-  extractDocument,
+  extractDocuments,
   type ExtractionInput,
 } from '../extraction.ts';
 import { maxBlob } from '../validation.ts';
@@ -72,7 +72,7 @@ export function aiRoutes({ config, store, provider }: ServerContext) {
       });
       try {
         return json(response, 200, {
-          document: await extractDocument(
+          documents: await extractDocuments(
             config,
             input,
             provider,

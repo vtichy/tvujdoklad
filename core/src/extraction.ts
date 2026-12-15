@@ -43,7 +43,7 @@ const object = (properties: Record<string, unknown>) => ({
   required: Object.keys(properties),
   properties,
 });
-export const extractionSchema = object({
+const documentSchema = object({
   partner: object({
     name: text,
     ico: text,
@@ -98,8 +98,16 @@ export const extractionSchema = object({
   },
   warnings: { type: 'array', items: { type: 'string' } },
 });
+export const extractionSchema = object({
+  documents: {
+    type: 'array',
+    items: documentSchema,
+    description:
+      'One or more distinct invoices, receipts or credit notes found in the file, in order of appearance. Do not split a single multi-page document into multiple items.',
+  },
+});
 /** The structured-output contract is checked independently of provider/model promises. */
-export function parseExtraction(value: unknown): ExtractedDocument {
+export function parseExtraction(value: unknown): ExtractedDocument[] {
   function check(schema: Record<string, unknown>, data: unknown): boolean {
     if (Array.isArray(schema.enum)) return schema.enum.includes(data);
     const types = Array.isArray(schema.type) ? schema.type : [schema.type];
@@ -125,7 +133,9 @@ export function parseExtraction(value: unknown): ExtractedDocument {
     return false;
   }
   if (!check(extractionSchema, value)) throw new Error('INVALID_EXTRACTION');
-  return value as ExtractedDocument;
+  const { documents } = value as { documents: ExtractedDocument[] };
+  if (!documents.length) throw new Error('INVALID_EXTRACTION');
+  return documents;
 }
 
 export function documentMimeType(file: Pick<File, 'name' | 'type'>): string | null {

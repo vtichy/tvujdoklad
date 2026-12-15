@@ -184,7 +184,9 @@ it('imports a paid PDF directly into the normal editor with its original', async
     expect(Object.keys(body).sort()).toEqual(['documentType', 'kind', 'name', 'pages']);
     expect(body.kind).toBe('received');
     expect(body.pages).toEqual([{ mimeType: 'image/png', base64: 'cGFnZQ==' }]);
-    return Response.json({ document: extracted });
+    return Response.json({
+      documents: [extracted, { ...extracted, number: 'SYN-2026-002' }],
+    });
   });
   try {
     await vaultSession.create(password);
@@ -209,12 +211,14 @@ it('imports a paid PDF directly into the normal editor with its original', async
       { timeout: 5000 },
     );
     const data = await vaultSession.read();
-    expect(data.invoices).toHaveLength(1);
+    expect(data.invoices).toHaveLength(2);
     expect(data.contacts).toHaveLength(1);
+    expect(data.attachments).toHaveLength(2);
     expect(new TextDecoder().decode(await vaultSession.attachment(data.attachments[0].id))).toBe(
       '%PDF-ui-synthetic',
     );
-    await screen.findByText(/original.pdf: Uloženo/);
+    await screen.findByText(/original.pdf: Uloženo: SYN-2026-001/);
+    await screen.findByText(/original.pdf: Uloženo: SYN-2026-002/);
     expect(network).toHaveBeenCalledTimes(1);
   } finally {
     await act(async () => setAccountAccess(null, null));

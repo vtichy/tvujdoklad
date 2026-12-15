@@ -54,6 +54,7 @@ export function visibleInvoices({ invoices, localDrafts, draft, search, list }: 
     const lineText = (invoice.lines ?? []).map((line) => line.description).join(' ');
     return [
       invoice.number,
+      invoice.orderNumber,
       invoice.description,
       invoice.textBeforeLines,
       invoice.partnerName,

@@ -303,3 +303,28 @@ test('a contact validates Czech and EU VAT IDs at save while allowing non-EU tax
     assert.equal(current.dic, dic);
   }
 });
+
+test('orderNumber is stored on issued invoices and refused when too long or set on received documents', () => {
+  const { data, invoice } = ledger();
+  const saved = putInvoice(data, { ...invoice, orderNumber: 'PO-2026-0042' });
+  assert.equal(saved.orderNumber, 'PO-2026-0042');
+  const updated = putInvoice(data, {
+    ...saved,
+    orderNumber: undefined,
+    description: 'Updated description',
+  });
+  assert.equal(updated.orderNumber, 'PO-2026-0042');
+  assert.throws(() => putInvoice(data, { ...updated, orderNumber: 'X'.repeat(61) }), /BAD_REQUEST/);
+  assert.throws(
+    () =>
+      putInvoice(data, {
+        ...updated,
+        id: '',
+        localRevision: null,
+        kind: 'received',
+        number: 'FP-99',
+        orderNumber: 'PO-1',
+      }),
+    /BAD_REQUEST/,
+  );
+});

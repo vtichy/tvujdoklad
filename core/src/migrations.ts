@@ -9,7 +9,7 @@
  * history mixes records saved by different versions.
  */
 export const oldestLedgerVersion = 2;
-export const ledgerVersion = 4;
+export const ledgerVersion = 5;
 
 // Older shapes are described only by the fields a step touches.
 type Evidence = {
@@ -22,6 +22,7 @@ type Evidence = {
     partner?: object | null;
     issuer?: object | null;
     language?: string;
+    orderNumber?: string;
   }[];
 };
 
@@ -40,6 +41,12 @@ const steps: Record<number, (data: Evidence) => void> = {
   3: (data) => {
     for (const invoice of data.invoices) {
       invoice.language ??= 'cs';
+    }
+  },
+  // 5: issued invoices carry an optional customer order number; older documents default to empty.
+  4: (data) => {
+    for (const invoice of data.invoices) {
+      invoice.orderNumber ??= '';
     }
   },
 };

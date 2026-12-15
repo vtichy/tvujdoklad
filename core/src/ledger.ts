@@ -132,6 +132,7 @@ export function putInvoice(data: LocalLedger, input: LedgerInvoiceWritePayload):
         }),
     localRevision: crypto.randomUUID(),
     language: input.language ?? old?.language ?? 'cs',
+    orderNumber: input.kind === 'issued' ? (input.orderNumber ?? old?.orderNumber ?? '') : '',
     reverseChargeVatRatePercent:
       input.vatRegime === 'standard' || input.kind === 'issued'
         ? 21
@@ -179,6 +180,9 @@ function validateInvoiceFields(input: LedgerInvoiceWritePayload) {
     !['CZK', 'EUR', 'PLN', 'USD'].includes(input.currency) ||
     (input.language !== undefined && !['cs', 'en'].includes(input.language)) ||
     (input.kind === 'received' && input.language === 'en') ||
+    (input.orderNumber !== undefined &&
+      (typeof input.orderNumber !== 'string' || input.orderNumber.length > 60)) ||
+    (input.kind === 'received' && Boolean(input.orderNumber?.trim())) ||
     (input.kind === 'issued' && !['standard', 'euService'].includes(input.vatRegime)) ||
     !['standard', 'euService', 'euGoods', 'nonEuService'].includes(input.vatRegime)
   )

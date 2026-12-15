@@ -212,6 +212,7 @@ export function hasExtraDetails(invoice: LedgerInvoice, defaultTextBeforeLines: 
     invoice.note?.trim() ||
     invoice.constantSymbol?.trim() ||
     invoice.specificSymbol?.trim() ||
+    (invoice.kind === 'issued' && invoice.orderNumber?.trim()) ||
     (invoice.kind === 'issued' && text && text !== expected),
   );
 }

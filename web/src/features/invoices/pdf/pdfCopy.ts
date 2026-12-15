@@ -24,6 +24,7 @@ export interface PdfCopy {
   issueDate: string;
   taxPointDate: string;
   dueDate: string;
+  orderNumber: string;
   correctedInvoice: string;
   correctionReason: string;
   bankAccount: string;
@@ -78,6 +79,7 @@ const cs: PdfCopy = {
   issueDate: 'Datum vystavení:',
   taxPointDate: 'Datum plnění:',
   dueDate: 'Datum splatnosti:',
+  orderNumber: 'Číslo objednávky:',
   correctedInvoice: 'Opravovaný doklad:',
   correctionReason: 'Důvod opravy:',
   bankAccount: 'Bankovní účet',
@@ -132,6 +134,7 @@ const en: PdfCopy = {
   issueDate: 'Issue date:',
   taxPointDate: 'Tax point date:',
   dueDate: 'Due date:',
+  orderNumber: 'Order number:',
   correctedInvoice: 'Corrected invoice:',
   correctionReason: 'Reason for correction:',
   bankAccount: 'Bank account',

@@ -212,3 +212,44 @@ it.each(['classic', 'minimal', 'modern', 'elegant', 'compact', 'bold'] as const)
     expect(words.every((word) => Number(word[1]) >= 35 && Number(word[3]) <= 561)).toBe(true);
   },
 );
+
+it('prints the customer order number on Czech and English PDFs only when filled', async () => {
+  await mkdir('../output/pdf', { recursive: true });
+  const czechWithOrder = await createIssuedInvoicePdfBuffer(
+    { ...fixture.invoice, orderNumber: 'OBJ-2026-105' } as LedgerInvoice,
+    fixture.contact as Contact,
+    fixture.profile.issuer,
+    'cs-CZ',
+    { invoiceDesign: 'classic' },
+  );
+  const csPath = '../output/pdf/order-number-cs.pdf';
+  await writeFile(csPath, czechWithOrder);
+  const csText = execFileSync('pdftotext', [csPath, '-'], { encoding: 'utf8' });
+  expect(csText).toContain('Číslo objednávky:');
+  expect(csText).toContain('OBJ-2026-105');
+
+  const czechWithoutOrder = await createIssuedInvoicePdfBuffer(
+    { ...fixture.invoice, orderNumber: '' } as LedgerInvoice,
+    fixture.contact as Contact,
+    fixture.profile.issuer,
+    'cs-CZ',
+    { invoiceDesign: 'classic' },
+  );
+  const csEmptyPath = '../output/pdf/order-number-empty.pdf';
+  await writeFile(csEmptyPath, czechWithoutOrder);
+  const csEmptyText = execFileSync('pdftotext', [csEmptyPath, '-'], { encoding: 'utf8' });
+  expect(csEmptyText).not.toContain('Číslo objednávky');
+
+  const englishWithOrder = await createIssuedInvoicePdfBuffer(
+    { ...fixture.invoice, language: 'en', orderNumber: 'PO-99881' } as LedgerInvoice,
+    fixture.contact as Contact,
+    fixture.profile.issuer,
+    'cs-CZ',
+    { invoiceDesign: 'classic' },
+  );
+  const enPath = '../output/pdf/order-number-en.pdf';
+  await writeFile(enPath, englishWithOrder);
+  const enText = execFileSync('pdftotext', [enPath, '-'], { encoding: 'utf8' });
+  expect(enText).toContain('Order number:');
+  expect(enText).toContain('PO-99881');
+});

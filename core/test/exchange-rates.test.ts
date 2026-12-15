@@ -24,6 +24,7 @@ function foreignLedger() {
       ...invoice,
       currency: 'EUR',
       language: 'cs',
+      orderNumber: '',
       issueDate: '2026-10-02',
       taxableDate: '2026-10-02',
       receivedDate: '2026-10-02',

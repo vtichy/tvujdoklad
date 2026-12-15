@@ -106,6 +106,7 @@ export const invoice = z
     correctionDate: date.nullable(),
     correctionReason: text,
     number: text.min(1),
+    orderNumber: text.optional(),
     description: text,
     partnerId: id,
     // null prints the current contact or Profile again; omitted keeps the saved details.

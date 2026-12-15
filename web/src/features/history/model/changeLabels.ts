@@ -22,6 +22,7 @@ export const fieldLabels: Record<string, string> = {
   registerEntry: 'Zápis v rejstříku',
   dueDays: 'Splatnost ve dnech',
   number: 'Číslo dokladu',
+  orderNumber: 'Číslo objednávky',
   description: 'Popis',
   partnerName: 'Partner',
   partnerIco: 'IČO partnera',

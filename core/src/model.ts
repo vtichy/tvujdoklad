@@ -212,6 +212,8 @@ export function assertLedger(value: unknown): asserts value is LocalLedger {
       !['CZK', 'EUR', 'PLN', 'USD'].includes(invoice.currency) ||
       !['cs', 'en'].includes(invoice.language) ||
       (invoice.kind === 'received' && invoice.language !== 'cs') ||
+      !text(invoice.orderNumber, 60) ||
+      (invoice.kind === 'received' && invoice.orderNumber !== '') ||
       !['standard', 'euService', 'euGoods', 'nonEuService'].includes(invoice.vatRegime) ||
       ![
         invoice.number,

@@ -28,6 +28,7 @@ function savedInVersion2() {
     delete invoice.partner;
     delete invoice.issuer;
     delete invoice.language;
+    delete invoice.orderNumber;
   }
   return { old, contact, issuer: data.profile.issuer };
 }
@@ -43,9 +44,11 @@ test('evidence saved in format version 2 opens with every document holding its p
   assert.deepEqual(issued.partner, contact);
   assert.deepEqual(issued.issuer, issuer);
   assert.equal(issued.language, 'cs');
+  assert.equal(issued.orderNumber, '');
   assert.deepEqual(received.partner, contact);
   assert.equal(received.issuer, null);
   assert.equal(received.language, 'cs');
+  assert.equal(received.orderNumber, '');
   assert.equal('currency' in old.profile.defaults, false);
 });
 
@@ -65,6 +68,24 @@ test('evidence saved in format version 3 defaults missing invoice language to Cz
   assertLedger(v3);
   assert.equal(v3.invoices[0].language, 'cs');
   assert.equal(v3.invoices[1].language, 'cs');
+});
+
+test('evidence saved in format version 4 defaults missing orderNumber to empty while keeping existing values', () => {
+  const { old } = savedInVersion2();
+  migrateLedger(old);
+  const v4 = structuredClone(old) as unknown as {
+    version: number;
+    invoices: Record<string, unknown>[];
+  };
+  v4.version = 4;
+  v4.invoices[0].orderNumber = 'OBJ-2026-42';
+  delete v4.invoices[1].orderNumber;
+
+  migrateLedger(v4);
+
+  assertLedger(v4);
+  assert.equal(v4.invoices[0].orderNumber, 'OBJ-2026-42');
+  assert.equal(v4.invoices[1].orderNumber, '');
 });
 
 test('a document restored from history into current evidence is upgraded as well', () => {

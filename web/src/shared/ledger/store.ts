@@ -79,6 +79,7 @@ function invoiceWritePayload(invoice: LedgerInvoice): LedgerInvoiceWritePayload 
     correctionDate: invoice.correctionDate,
     correctionReason: invoice.correctionReason,
     number: invoice.number,
+    orderNumber: invoice.orderNumber,
     description: invoice.description,
     partnerId: invoice.partnerId,
     // null asks core to take the current contact and Profile details again.

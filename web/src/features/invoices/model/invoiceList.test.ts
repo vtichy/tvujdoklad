@@ -72,9 +72,10 @@ describe('visible documents', () => {
     expect(visibleInvoices(source).map((row) => row.id)).toEqual(['i2']);
   });
 
-  it('finds documents by partner, number or line description', () => {
+  it('finds documents by partner, number, order number or line description', () => {
     const withLine = invoice({
       id: 'i5',
+      orderNumber: 'OBJ-2026-77',
       partnerName: 'Beta a.s.',
       lines: [{ ...emptyInvoiceLine(1), description: 'Hosting serveru' }],
     });
@@ -87,6 +88,7 @@ describe('visible documents', () => {
       }).map((row) => row.id);
     expect(search('  BETA ')).toEqual(['i5']);
     expect(search('2026001')).toEqual(['i1', 'i5']);
+    expect(search('obj-2026-77')).toEqual(['i5']);
     expect(search('hosting')).toEqual(['i5']);
     expect(search('nic')).toEqual([]);
   });

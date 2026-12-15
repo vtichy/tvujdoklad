@@ -151,6 +151,8 @@ export interface LedgerInvoice {
   correctionDate: string | null;
   correctionReason: string;
   number: string;
+  /** Volitelné číslo objednávky odběratele (jen vydané doklady). */
+  orderNumber: string;
   description: string;
   partnerId: string;
   partnerName: string;
@@ -212,9 +214,11 @@ export type LedgerInvoiceWritePayload = Omit<
   | 'attachments'
   | 'roundingDifference'
   | 'language'
+  | 'orderNumber'
 > & {
   roundingDifference?: number;
   language?: InvoiceLanguage;
+  orderNumber?: string;
   partner?: Contact | null;
   issuer?: AppIssuerProfile | null;
 };

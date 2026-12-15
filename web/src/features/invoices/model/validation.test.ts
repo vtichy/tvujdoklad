@@ -13,6 +13,7 @@ function validInvoice(overrides: Partial<LedgerInvoice> = {}): LedgerInvoice {
     correctionDate: null,
     correctionReason: '',
     number: '',
+    orderNumber: '',
     description: 'Receipt',
     partnerId: 'partner-1',
     partnerName: '',

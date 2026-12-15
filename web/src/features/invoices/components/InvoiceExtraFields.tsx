@@ -26,10 +26,20 @@ export function InvoiceExtraFields({
         {isReceipt
           ? 'Poznámka'
           : inv.kind === 'issued'
-            ? 'Další údaje: symboly, poznámka a text nad položkami'
+            ? 'Další údaje: objednávka, symboly, poznámka a text nad položkami'
             : 'Další údaje: symboly a poznámka'}
       </summary>
       <div className="form-grid form-grid--compact">
+        {inv.kind === 'issued' && (
+          <label>
+            Číslo objednávky
+            <input
+              maxLength={60}
+              value={inv.orderNumber ?? ''}
+              onChange={(e) => onChange({ orderNumber: e.target.value })}
+            />
+          </label>
+        )}
         {!isReceipt && (
           <label>
             Konstantní symbol

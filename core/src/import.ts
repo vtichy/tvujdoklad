@@ -219,6 +219,7 @@ export async function importDocument(
         correctionDate: type === 'creditNote' ? (document.taxableDate ?? document.issueDate) : null,
         correctionReason: type === 'creditNote' ? 'Oprava podle původního dokladu' : '',
         number,
+        orderNumber: '',
         description: document.lines[0]?.description ?? file.name,
         partnerId: contact.id,
         constantSymbol: '',

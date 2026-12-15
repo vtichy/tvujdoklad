@@ -35,6 +35,7 @@ export const emptyInvoice = (
     correctionDate: null,
     correctionReason: '',
     number: '',
+    orderNumber: '',
     description: '',
     partnerId: '',
     partnerName: '',

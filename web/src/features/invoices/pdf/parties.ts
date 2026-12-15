@@ -104,6 +104,9 @@ const customerStack = (
       : []),
     labelMuted(copy.dueDate),
     bodyText(formatPdfDate(invoice.dueDate, language) || '-'),
+    ...(invoice.orderNumber?.trim()
+      ? [labelMuted(copy.orderNumber), bodyText(escPdf(invoice.orderNumber.trim()))]
+      : []),
   ];
 };
 

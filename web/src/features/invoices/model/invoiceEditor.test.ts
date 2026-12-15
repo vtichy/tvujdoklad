@@ -162,7 +162,13 @@ describe('editor labels', () => {
 });
 
 describe('rarely used fields', () => {
-  const plain = invoice({ note: '', constantSymbol: '', specificSymbol: '', textBeforeLines: '' });
+  const plain = invoice({
+    note: '',
+    constantSymbol: '',
+    specificSymbol: '',
+    orderNumber: '',
+    textBeforeLines: '',
+  });
 
   it('stay closed while they hold nothing or only the default text above the lines', () => {
     expect(hasExtraDetails(plain, 'Fakturujeme Vám:')).toBe(false);
@@ -171,17 +177,21 @@ describe('rarely used fields', () => {
     ).toBe(false);
   });
 
-  it('open for a note, a symbol or an own text above the lines', () => {
+  it('open for a note, a symbol, an order number or an own text above the lines', () => {
     expect(hasExtraDetails({ ...plain, note: 'Sleva' }, '')).toBe(true);
     expect(hasExtraDetails({ ...plain, constantSymbol: '0308' }, '')).toBe(true);
     expect(hasExtraDetails({ ...plain, specificSymbol: '7' }, '')).toBe(true);
+    expect(hasExtraDetails({ ...plain, orderNumber: 'PO-2026-1' }, '')).toBe(true);
     expect(hasExtraDetails({ ...plain, textBeforeLines: 'Za říjen' }, 'Fakturujeme Vám:')).toBe(
       true,
     );
   });
 
-  it('ignore the text above the lines on a received document, which does not print it', () => {
+  it('ignore issued-only extra fields on a received document', () => {
     expect(hasExtraDetails({ ...plain, kind: 'received', textBeforeLines: 'Za říjen' }, '')).toBe(
+      false,
+    );
+    expect(hasExtraDetails({ ...plain, kind: 'received', orderNumber: 'PO-2026-1' }, '')).toBe(
       false,
     );
   });

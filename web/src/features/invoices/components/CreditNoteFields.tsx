@@ -24,6 +24,7 @@ export function CreditNoteFields({ invoice, invoices, onChange }: CreditNoteFiel
       vatRegime: source.vatRegime,
       reverseChargeVatRatePercent: source.reverseChargeVatRatePercent,
       vatDeductionRatio: source.vatDeductionRatio,
+      orderNumber: source.orderNumber,
       textBeforeLines: `Oprava dokladu ${source.number}`,
     });
   };

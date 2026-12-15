@@ -31,6 +31,7 @@ describe('local application boundary', () => {
           (item) => item.kind === 'issued' && item.totalWithVat > 1000,
         )!,
         language: 'cs' as const,
+        orderNumber: '',
       } as LedgerInvoice;
       const invoice = await vaultSession.mutate((data) =>
         putInvoice(data, {

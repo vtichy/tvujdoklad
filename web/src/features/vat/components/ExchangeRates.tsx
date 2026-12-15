@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { vaultSession } from '../../../shared/vault/session';
 import { rateRequirements, ensureRates, setRate } from '@tvujdoklad/core/exchange-rates';
 import { localMessage } from '../../../shared/api/messages';
+import { NumberInput } from '../../../shared/ui/NumberInput';
 
 export function ExchangeRates({ period, onChange }: { period: TaxPeriod; onChange: () => void }) {
   const year = period.year;
@@ -108,12 +109,12 @@ export function ExchangeRates({ period, onChange }: { period: TaxPeriod; onChang
               <label>
                 {Number(date.slice(8, 10))}. {Number(date.slice(5, 7))}. {date.slice(0, 4)} ·{' '}
                 {currency}
-                <input
-                  type="number"
-                  step="any"
+                <NumberInput
                   required
-                  value={rates[key] ?? ''}
-                  onChange={(event) => setRates({ ...rates, [key]: event.target.value })}
+                  value={rates[key] ? Number(rates[key]) : null}
+                  onChange={(rate) =>
+                    setRates({ ...rates, [key]: rate === null ? '' : String(rate) })
+                  }
                 />
               </label>
               <span>Kč / 1 {currency}</span>

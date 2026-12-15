@@ -1,4 +1,5 @@
 import { otherIncomeKinds, type OtherIncome } from '@tvujdoklad/core/income-tax';
+import { NumberInput } from '../../../shared/ui/NumberInput';
 
 export function OtherIncomeFields({
   value,
@@ -42,13 +43,9 @@ export function OtherIncomeFields({
             {(['income', 'expenses'] as const).map((field) => (
               <label key={field}>
                 {field === 'income' ? 'Příjmy' : 'Prokazatelné výdaje'}
-                <input
-                  type="number"
-                  min="0"
-                  max="999999999"
-                  step="0.01"
+                <NumberInput
                   value={row[field]}
-                  onChange={(event) => update(row.id, { [field]: Number(event.target.value) })}
+                  onChange={(amount) => update(row.id, { [field]: amount ?? 0 })}
                 />
               </label>
             ))}

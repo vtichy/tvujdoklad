@@ -285,6 +285,17 @@ test('the profile refuses identifiers that would print wrongly on invoices', () 
   assert.deepEqual(saveProfile(data, { ...data.profile, issuer: valid }).issuer, valid);
 });
 
+test('the profile refuses a default payment term that is not a whole number of days', () => {
+  const { data } = ledger();
+  for (const dueDays of [Number.NaN, 1.5, -1, 366])
+    assert.throws(
+      () => saveProfile(data, { ...data.profile, defaults: { ...data.profile.defaults, dueDays } }),
+      /BAD_REQUEST/,
+    );
+  const defaults = { ...data.profile.defaults, dueDays: 30 };
+  assert.equal(saveProfile(data, { ...data.profile, defaults }).defaults.dueDays, 30);
+});
+
 test('a contact refuses an invalid e-mail', () => {
   const { data, contact } = ledger();
   assert.throws(

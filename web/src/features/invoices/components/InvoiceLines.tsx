@@ -58,24 +58,20 @@ export function InvoiceLines({
         className={`invoice-lines${showVat ? '' : ' invoice-lines--nonpayer'}`}
         aria-label="Položky faktury"
       >
-        {invoice.lines.map((line, index) => {
-          const lineKey = invoiceLineKey(invoice.id, line, index);
-          return (
-            <InvoiceLineRow
-              key={lineKey}
-              line={line}
-              index={index}
-              lineKey={lineKey}
-              currency={invoice.currency}
-              showVat={showVat}
-              zeroRate={invoice.kind === 'received'}
-              priceMode={priceMode}
-              defaultVatRatePercent={defaults.defaultVatRatePercent}
-              onPatch={(patch) => onChange(patchInvoiceLine(invoice, index, patch))}
-              onRemove={() => onChange(removeInvoiceLine(invoice, index))}
-            />
-          );
-        })}
+        {invoice.lines.map((line, index) => (
+          <InvoiceLineRow
+            key={invoiceLineKey(invoice.id, line, index)}
+            line={line}
+            index={index}
+            currency={invoice.currency}
+            showVat={showVat}
+            zeroRate={invoice.kind === 'received'}
+            priceMode={priceMode}
+            defaultVatRatePercent={defaults.defaultVatRatePercent}
+            onPatch={(patch) => onChange(patchInvoiceLine(invoice, index, patch))}
+            onRemove={() => onChange(removeInvoiceLine(invoice, index))}
+          />
+        ))}
       </ol>
       <div className="line-items-foot">
         <button

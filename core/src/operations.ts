@@ -13,8 +13,11 @@ export function saveProfile(data: LocalLedger, profile: AppProfile): AppProfile 
   )
     fail('BAD_REQUEST');
   if (
-    profile.defaults.invoiceDesign !== undefined &&
-    !invoiceDesignIds.includes(profile.defaults.invoiceDesign)
+    (profile.defaults.invoiceDesign !== undefined &&
+      !invoiceDesignIds.includes(profile.defaults.invoiceDesign)) ||
+    !Number.isInteger(profile.defaults.dueDays) ||
+    profile.defaults.dueDays < 0 ||
+    profile.defaults.dueDays > 365
   )
     fail('BAD_REQUEST');
   // A payer's tax documents and filings carry the DIČ; the synthetic test identity has none.

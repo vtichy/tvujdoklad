@@ -157,25 +157,15 @@
   text-align: right;
 }
 
-.income-tax-amount > span {
+.income-tax-amount-unit {
   position: absolute;
-  top: 50%;
+  top: calc(var(--control-h) / 2);
   right: var(--space-3);
   color: var(--fg-3);
   font-size: var(--text-sm);
   font-weight: 400;
   transform: translateY(-50%);
   pointer-events: none;
-}
-
-/* The spin buttons would sit under the unit. */
-.income-tax-amount input::-webkit-inner-spin-button,
-.income-tax-amount input::-webkit-outer-spin-button {
-  appearance: none;
-}
-
-.income-tax-amount input[type='number'] {
-  appearance: textfield;
 }
 
 .income-tax-check {

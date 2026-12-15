@@ -36,7 +36,7 @@ it('lets the owner identify and edit profile fields by their visible labels and 
     ...profile,
     issuer: { ...profile.issuer, city: 'Brno' },
   });
-  expect(screen.getByRole('spinbutton', { name: 'Splatnost (dny)' })).toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: 'Splatnost (dny)' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Uložit profil' }));
   expect(onSave).toHaveBeenCalledOnce();
 });

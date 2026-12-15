@@ -17,15 +17,3 @@ export function openStoredAttachment(inv: LedgerInvoice, attachmentId: string) {
 /** Only issued documents are settled by payments; the ledger view marks them paid. */
 export const invoiceIsPaid = (invoice: LedgerInvoice) =>
   invoice.kind === 'issued' && invoice.status === 'paid';
-
-export function optionalNumField(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(Number(value))) return '';
-  return String(value).replace('.', ',');
-}
-
-export function parseOptionalNumber(raw: string): number | null {
-  const text = raw.trim();
-  if (text === '') return null;
-  const parsed = Number(text.replace(',', '.'));
-  return Number.isFinite(parsed) ? parsed : null;
-}

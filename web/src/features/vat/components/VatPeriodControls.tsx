@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AppProfile } from '@tvujdoklad/core/types';
 import { Icon } from '../../../shared/ui/Icon';
+import { NumberInput } from '../../../shared/ui/NumberInput';
 import { shiftVatPeriod, vatPeriodOptions } from '../model/vatReport';
 
 export function VatPeriodControls({
@@ -23,9 +24,12 @@ export function VatPeriodControls({
   onPeriodChange: (period: number) => void;
   onCalculate: () => void;
 }) {
-  const [yearInput, setYearInput] = useState<string | null>(null);
+  const [yearUnusable, setYearUnusable] = useState(false);
+  // Shifting the period replaces whatever year was typed, even within the same year.
+  const [yearFieldKey, setYearFieldKey] = useState(0);
   const handleShift = (delta: number) => {
-    setYearInput(null);
+    setYearUnusable(false);
+    setYearFieldKey((key) => key + 1);
     const next = shiftVatPeriod(vatPeriod, year, period, delta);
     onYearChange(next.year);
     onPeriodChange(next.period);
@@ -60,18 +64,16 @@ export function VatPeriodControls({
         </label>
         <label>
           <span className="visually-hidden">Rok</span>
-          <input
+          <NumberInput
+            key={yearFieldKey}
+            integer
             aria-label="Rok přiznání"
-            type="number"
-            min={2024}
-            max={2099}
-            value={yearInput ?? String(year)}
-            onChange={(e) => {
-              const raw = e.target.value;
-              setYearInput(raw);
-              if (/^\d{4}$/.test(raw.trim())) onYearChange(Number(raw.trim()));
+            value={year}
+            onChange={(typed) => {
+              const usable = typed !== null && typed >= 1000 && typed <= 9999;
+              setYearUnusable(!usable);
+              if (usable) onYearChange(typed);
             }}
-            onBlur={() => setYearInput(null)}
           />
         </label>
         <button
@@ -85,7 +87,7 @@ export function VatPeriodControls({
         <button
           type="button"
           className="btn"
-          disabled={loading || calculationBlocked}
+          disabled={loading || calculationBlocked || yearUnusable}
           onClick={onCalculate}
         >
           {loading ? 'Počítám…' : 'Vypočítat DPH a KH'}

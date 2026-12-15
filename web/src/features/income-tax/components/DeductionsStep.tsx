@@ -1,5 +1,6 @@
 import type { IncomeTaxDraft } from '@tvujdoklad/core/income-tax';
 import { Hint } from '../../../shared/ui/Hint';
+import { NumberInput } from '../../../shared/ui/NumberInput';
 import { AmountField } from './AmountField';
 
 interface DeductionsStepProps {
@@ -38,13 +39,10 @@ export function DeductionsStep({ draft, onPatch }: DeductionsStepProps) {
           <div className="income-tax-grid">
             <label>
               Počet měsíců placení úroků
-              <input
-                type="number"
-                min="1"
-                max="12"
-                step="1"
+              <NumberInput
+                integer
                 value={draft.mortgageMonths}
-                onChange={(event) => onPatch({ mortgageMonths: Number(event.target.value) })}
+                onChange={(months) => onPatch({ mortgageMonths: months ?? Number.NaN })}
               />
             </label>
             <label className="income-tax-check">

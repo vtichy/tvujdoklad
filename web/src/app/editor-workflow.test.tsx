@@ -412,3 +412,36 @@ it('shows the saved profile after reload when the recovered profile draft predat
     screen.queryByText('Obnoveny rozepsané změny. Nejprve je zkontrolujte a uložte.'),
   ).toBeNull();
 }, 15000);
+
+it('keeps a mistyped quantity visible and saves the invoice only after it is corrected', async () => {
+  const data = emptyLedger();
+  data.profile.vatPeriod = null;
+  await vaultSession.create(password, data);
+  vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline test'));
+  render(
+    <VaultGate>
+      <Workspace />
+    </VaultGate>,
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Vydané faktury' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Vystavit fakturu' }));
+  await enterNewCustomer('Synthetic Customer s.r.o.');
+  fireEvent.change(await screen.findByLabelText('Popis', { exact: true }), {
+    target: { value: 'Konzultace' },
+  });
+  fireEvent.change(screen.getByLabelText('Cena položky 1'), { target: { value: '1000' } });
+  const quantity = screen.getByLabelText('Množství položky 1');
+
+  fireEvent.change(quantity, { target: { value: '2x' } });
+  fireEvent.blur(quantity);
+  expect(quantity).toHaveValue('2x');
+  expect(quantity).toHaveAttribute('aria-invalid', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Uložit' }));
+  expect(await screen.findByText(/zadejte nenulové množství/)).toBeInTheDocument();
+  expect((await vaultSession.read()).invoices).toHaveLength(0);
+
+  fireEvent.change(quantity, { target: { value: '2' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Uložit' }));
+  await waitFor(async () => expect((await vaultSession.read()).invoices).toHaveLength(1));
+  expect((await vaultSession.read()).invoices[0].totalWithVat).toBe(2000);
+});

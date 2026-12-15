@@ -1,6 +1,7 @@
 import { isLocalDraftId } from '../../../shared/editor/useEditorController';
 import { formatDateForUi } from '../../../shared/lib/dates';
 import { CzechDateInput } from '../../../shared/ui/CzechDateInput';
+import { NumberInput } from '../../../shared/ui/NumberInput';
 import { IconArrowLeft, IconSave, IconTrash, IconUndo } from '../../../shared/ui/editorIcons';
 import { Icon } from '../../../shared/ui/Icon';
 import { formatMoney } from '../../../shared/lib/money';
@@ -112,16 +113,10 @@ export function PaymentEditor({ payments, vatPayer }: PaymentEditorProps) {
             </label>
             <label>
               Částka úhrady
-              <input
-                type="number"
-                step="0.01"
-                value={draft.amount === 0 ? '' : draft.amount}
+              <NumberInput
+                value={draft.amount === 0 ? null : draft.amount}
                 placeholder="Částka v měně dokladu"
-                onChange={(event) =>
-                  payments.patch({
-                    amount: event.target.value === '' ? 0 : Number(event.target.value),
-                  })
-                }
+                onChange={(amount) => payments.patch({ amount: amount ?? 0 })}
               />
             </label>
             <label className="full">

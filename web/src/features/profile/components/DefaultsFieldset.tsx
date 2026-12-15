@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import type { AppProfile } from '@tvujdoklad/core/types';
+import { NumberInput } from '../../../shared/ui/NumberInput';
 import { ProfileField } from './ProfileField';
 import { ProfileSection } from './ProfileSection';
 
@@ -10,7 +10,6 @@ interface DefaultsFieldsetProps {
 }
 
 export function DefaultsFieldset({ defaults, vatPayer, onChange }: DefaultsFieldsetProps) {
-  const [dueDaysInput, setDueDaysInput] = useState<string | null>(null);
   return (
     <ProfileSection title="Výchozí hodnoty" description="Předvyplní se v nových dokladech.">
       <ProfileField label="Země u nového kontaktu">
@@ -22,17 +21,10 @@ export function DefaultsFieldset({ defaults, vatPayer, onChange }: DefaultsField
         />
       </ProfileField>
       <ProfileField label="Splatnost (dny)">
-        <input
-          type="number"
-          min={0}
-          max={365}
-          value={dueDaysInput ?? String(defaults.dueDays)}
-          onChange={(e) => {
-            const raw = e.target.value;
-            setDueDaysInput(raw);
-            if (/^\d+$/.test(raw.trim())) onChange({ dueDays: Number.parseInt(raw.trim(), 10) });
-          }}
-          onBlur={() => setDueDaysInput(null)}
+        <NumberInput
+          integer
+          value={defaults.dueDays}
+          onChange={(dueDays) => onChange({ dueDays: dueDays ?? Number.NaN })}
         />
       </ProfileField>
       {vatPayer && (

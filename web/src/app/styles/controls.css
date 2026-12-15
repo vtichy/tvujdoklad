@@ -272,7 +272,8 @@ input[type='file'] {
   padding: var(--space-2);
 }
 
-input[type='number'] {
+input[inputmode='decimal'],
+input[inputmode='numeric'] {
   font-variant-numeric: tabular-nums;
 }
 
@@ -310,6 +311,52 @@ input[type='number'] {
   color: var(--danger);
   font-size: var(--text-sm);
   font-weight: 400;
+}
+
+/* A typed date with a calendar button inside the field's trailing edge. */
+.date-field {
+  position: relative;
+  display: block;
+}
+
+.date-field > input[type='text'] {
+  padding-right: calc(var(--control-h) + var(--space-1));
+  font-variant-numeric: tabular-nums;
+}
+
+.date-field-calendar {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  width: var(--control-h);
+  height: calc(var(--control-h) - 2px);
+  padding: 0;
+  border: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+
+.date-field-calendar:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+/* The browser's picker opens from this input, so it sits invisibly under the button. */
+.date-field-native {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--control-h);
+  min-height: 0;
+  height: var(--control-h);
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* The registry search: one field, its matches listed underneath. */

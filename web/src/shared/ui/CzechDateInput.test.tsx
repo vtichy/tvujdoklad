@@ -3,7 +3,20 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CzechDateInput } from './CzechDateInput';
 
-afterEach(cleanup);
+// jsdom has no date picker; the field offers its calendar wherever the browser has one.
+const showPicker = vi.hoisted(() => {
+  const open = vi.fn();
+  Object.defineProperty(HTMLInputElement.prototype, 'showPicker', {
+    configurable: true,
+    value: open,
+  });
+  return open;
+});
+
+afterEach(() => {
+  cleanup();
+  showPicker.mockClear();
+});
 
 function Editor({ initial = '2026-09-30' }) {
   const [value, setValue] = useState(initial);
@@ -130,5 +143,29 @@ describe('CzechDateInput with nullable API dates', () => {
     expect(input.value).toBe('31.2.2026');
     expect(onChange).toHaveBeenLastCalledWith('31.2.2026');
     expect(screen.queryByRole('alert')).not.toBeNull();
+  });
+});
+
+describe('CzechDateInput calendar', () => {
+  const calendarInput = () => document.querySelector('input[type="date"]') as HTMLInputElement;
+
+  it('opens the calendar from the button and from Alt+ArrowDown', () => {
+    render(<Editor />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vybrat datum v kalendáři' }));
+    fireEvent.keyDown(input(), { key: 'ArrowDown', altKey: true });
+    expect(showPicker).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts the calendar at the typed date', () => {
+    render(<Editor />);
+    type('5.1.2027');
+    expect(calendarInput().value).toBe('2027-01-05');
+  });
+
+  it('writes the picked date into the field in Czech format', () => {
+    render(<Editor />);
+    fireEvent.change(calendarInput(), { target: { value: '2026-12-24' } });
+    expect(input().value).toBe('24.12.2026');
+    expect(screen.getByTestId('stored').textContent).toBe('2026-12-24');
   });
 });

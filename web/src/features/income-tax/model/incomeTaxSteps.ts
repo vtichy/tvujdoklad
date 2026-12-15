@@ -23,8 +23,8 @@ export type AmountField =
   | 'advances';
 
 /** An empty business income means "use the receipts"; every other empty amount is zero. */
-export const amountFieldValue = (field: AmountField, input: string): number | null =>
-  input === '' && field === 'businessIncome' ? null : Number(input);
+export const amountFieldValue = (field: AmountField, amount: number | null): number | null =>
+  amount === null && field !== 'businessIncome' ? 0 : amount;
 
 /** The calculation, or the failure that stops it while the draft is incomplete. */
 export const tryCalculateIncomeTax = (

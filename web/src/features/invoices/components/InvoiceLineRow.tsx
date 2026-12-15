@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import type { InvoiceCurrency, InvoiceLine } from '@tvujdoklad/core/types';
 import { normalizeVatRatePercent } from '@tvujdoklad/core/money';
 import { grossLineTotalPatch, grossUnitPricePatch } from '@tvujdoklad/core/invoice-draft';
 import { formatMoney } from '../../../shared/lib/money';
-import { optionalNumField, parseOptionalNumber } from '../../../shared/ledger/invoice-helpers';
+import { NumberInput } from '../../../shared/ui/NumberInput';
 import { IconTrash } from '../../../shared/ui/editorIcons';
 import {
   isUnsupportedVatRate,
@@ -12,24 +11,17 @@ import {
   type UnitPriceInputMode,
 } from '../model/invoiceLines';
 
-type LineNumberField = 'quantity' | 'unitPriceWithoutVat';
 type GrossPatch = (line: InvoiceLine, value: number) => Partial<InvoiceLine>;
 
-/** Writes the committed number back to the input, so a blank or invalid entry shows its fallback. */
-function commitDecimalInput(
-  input: HTMLInputElement,
-  fallbackValue: number,
-  apply: (value: number) => void,
-) {
-  const parsedValue = parseOptionalNumber(input.value) ?? fallbackValue;
-  input.value = optionalNumField(parsedValue);
-  apply(parsedValue);
-}
+const isNumber = (value: number | null): value is number =>
+  value !== null && Number.isFinite(value);
+
+// A price that is not a number leaves the line without amounts, so validation stops the save.
+const missingPrice: Partial<InvoiceLine> = { unitPriceWithoutVat: null };
 
 export function InvoiceLineRow({
   line,
   index,
-  lineKey,
   currency,
   showVat,
   zeroRate,
@@ -40,7 +32,6 @@ export function InvoiceLineRow({
 }: {
   line: InvoiceLine;
   index: number;
-  lineKey: string;
   currency: InvoiceCurrency;
   showVat: boolean;
   /** Sales at 0 % are not supported in the VAT return, so only purchases offer the rate. */
@@ -50,34 +41,22 @@ export function InvoiceLineRow({
   onPatch: (patch: Partial<InvoiceLine>) => void;
   onRemove: () => void;
 }) {
-  const [editingGrossTotal, setEditingGrossTotal] = useState(false);
   const position = index + 1;
 
   // A price entered with VAT stays the agreed price when the quantity changes.
-  const decimalPatch = (field: LineNumberField, value: number): Partial<InvoiceLine> =>
-    field === 'quantity' && priceMode === 'withVat'
-      ? {
-          quantity: value,
-          ...grossUnitPricePatch({ ...line, quantity: value }, lineUnitPriceWithVat(line)),
-        }
-      : { [field]: value };
-
-  const handleDecimalChange = (field: LineNumberField, text: string) => {
-    const parsedValue = parseOptionalNumber(text);
-    if (parsedValue !== null) onPatch(decimalPatch(field, parsedValue));
+  const changeQuantity = (value: number | null) => {
+    const quantity = value ?? Number.NaN;
+    onPatch(
+      priceMode === 'withVat'
+        ? { quantity, ...grossUnitPricePatch({ ...line, quantity }, lineUnitPriceWithVat(line)) }
+        : { quantity },
+    );
   };
-  const handleDecimalBlur = (
-    field: LineNumberField,
-    input: HTMLInputElement,
-    fallbackValue: number,
-  ) => commitDecimalInput(input, fallbackValue, (value) => onPatch(decimalPatch(field, value)));
-
-  const handleGrossChange = (text: string, toPatch: GrossPatch) => {
-    const parsedValue = parseOptionalNumber(text);
-    if (parsedValue !== null) onPatch(toPatch(line, parsedValue));
-  };
-  const handleGrossBlur = (input: HTMLInputElement, fallbackValue: number, toPatch: GrossPatch) =>
-    commitDecimalInput(input, fallbackValue, (value) => onPatch(toPatch(line, value)));
+  const changeNetPrice = (value: number | null) =>
+    onPatch(isNumber(value) ? { unitPriceWithoutVat: value } : missingPrice);
+  const changeGross = (value: number | null, toPatch: GrossPatch) =>
+    onPatch(isNumber(value) ? toPatch(line, value) : missingPrice);
+  const priceWithVat = line.unitPriceWithoutVat === null ? null : lineUnitPriceWithVat(line);
 
   return (
     <li className="invoice-line">
@@ -93,14 +72,11 @@ export function InvoiceLineRow({
       </label>
       <label className="invoice-line-field">
         <span className="invoice-line-label">Množství</span>
-        <input
-          key={`${lineKey}:quantity`}
+        <NumberInput
           className="narrow"
-          inputMode="decimal"
           aria-label={`Množství položky ${position}`}
-          defaultValue={optionalNumField(line.quantity)}
-          onChange={(event) => handleDecimalChange('quantity', event.target.value)}
-          onBlur={(event) => handleDecimalBlur('quantity', event.currentTarget, 1)}
+          value={line.quantity}
+          onChange={changeQuantity}
         />
       </label>
       <label className="invoice-line-field">
@@ -118,26 +94,18 @@ export function InvoiceLineRow({
           {unitPriceLabel(priceMode, showVat)}
         </span>
         {priceMode === 'withVat' ? (
-          <input
-            key={`${lineKey}:unitPriceWithVat:${line.vatRatePercent}`}
+          <NumberInput
             className="money"
-            inputMode="decimal"
             aria-label={`Cena s DPH položky ${position}`}
-            defaultValue={optionalNumField(lineUnitPriceWithVat(line))}
-            onChange={(event) => handleGrossChange(event.target.value, grossUnitPricePatch)}
-            onBlur={(event) =>
-              handleGrossBlur(event.currentTarget, lineUnitPriceWithVat(line), grossUnitPricePatch)
-            }
+            value={priceWithVat}
+            onChange={(value) => changeGross(value, grossUnitPricePatch)}
           />
         ) : (
-          <input
-            key={`${lineKey}:unitPriceWithoutVat:${line.vatRatePercent}`}
+          <NumberInput
             className="money"
-            inputMode="decimal"
             aria-label={`${showVat ? 'Cena bez DPH' : 'Cena'} položky ${position}`}
-            defaultValue={optionalNumField(line.unitPriceWithoutVat)}
-            onChange={(event) => handleDecimalChange('unitPriceWithoutVat', event.target.value)}
-            onBlur={(event) => handleDecimalBlur('unitPriceWithoutVat', event.currentTarget, 0)}
+            value={line.unitPriceWithoutVat}
+            onChange={changeNetPrice}
           />
         )}
       </label>
@@ -184,26 +152,11 @@ export function InvoiceLineRow({
           <span className="invoice-line-label">{showVat ? 'Celkem s DPH' : 'Celkem'}</span>
           <div className="invoice-line-amount">
             {priceMode === 'withVat' ? (
-              <input
-                key={
-                  editingGrossTotal
-                    ? `${lineKey}:lineTotalWithVat:editing`
-                    : `${lineKey}:lineTotalWithVat:${line.quantity}:${line.unitPriceWithoutVat}:${line.vatRatePercent}`
-                }
+              <NumberInput
                 className="money"
-                inputMode="decimal"
                 aria-label={`Celkem s DPH položky ${position}`}
-                defaultValue={optionalNumField(line.lineTotalWithVat)}
-                onFocus={() => setEditingGrossTotal(true)}
-                onChange={(event) => handleGrossChange(event.target.value, grossLineTotalPatch)}
-                onBlur={(event) => {
-                  handleGrossBlur(
-                    event.currentTarget,
-                    Number(line.lineTotalWithVat) || 0,
-                    grossLineTotalPatch,
-                  );
-                  setEditingGrossTotal(false);
-                }}
+                value={line.lineTotalWithVat}
+                onChange={(value) => changeGross(value, grossLineTotalPatch)}
               />
             ) : line.lineTotalWithVat === null ? (
               '-'

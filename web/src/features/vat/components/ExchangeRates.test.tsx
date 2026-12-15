@@ -44,7 +44,7 @@ it('normalizes a manual exchange rate through core and preserves the evidence af
   const changed = vi.fn();
   render(<ExchangeRates period={{ year: 2026, type: 'month', month: 1 }} onChange={changed} />);
   fireEvent.click(await screen.findByText('Použité kurzy a ruční úprava'));
-  const input = screen.getByRole('spinbutton');
+  const input = screen.getByRole('textbox');
   fireEvent.change(input, { target: { value: '25.1700' } });
   fireEvent.submit(input.closest('form')!);
   await screen.findByText('Kurz je uložený.');
@@ -124,7 +124,7 @@ it('keeps the exchange-rate disclosure open and confirmation visible after VAT r
   fireEvent.click(summary);
   details.open = true;
 
-  const rateInput = screen.getByRole('spinbutton', { name: /EUR/ });
+  const rateInput = screen.getByRole('textbox', { name: /EUR/ });
   fireEvent.change(rateInput, { target: { value: '24.4' } });
   fireEvent.submit(rateInput.closest('form')!);
 

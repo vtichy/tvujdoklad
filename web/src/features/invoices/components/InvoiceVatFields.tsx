@@ -1,4 +1,5 @@
 import type { LedgerInvoice } from '@tvujdoklad/core/types';
+import { NumberInput } from '../../../shared/ui/NumberInput';
 import { HintedField } from './HintedField';
 
 interface InvoiceVatFieldsProps {
@@ -54,14 +55,10 @@ export function InvoiceVatFields({ invoice: inv, onChange }: InvoiceVatFieldsPro
       >
         <label>
           Poměrný odpočet DPH (%)
-          <input
-            type="number"
+          <NumberInput
             aria-label="Poměrný odpočet DPH"
-            min={0}
-            max={100}
-            step={1}
             value={Number((inv.vatDeductionRatio * 100).toFixed(8))}
-            onChange={(event) => onChange({ vatDeductionRatio: Number(event.target.value) / 100 })}
+            onChange={(percent) => onChange({ vatDeductionRatio: (percent ?? Number.NaN) / 100 })}
           />
         </label>
       </HintedField>

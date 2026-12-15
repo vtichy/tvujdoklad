@@ -71,6 +71,7 @@ export function paymentDraftProblem(draft: LedgerPayment, invoiceById: InvoicesB
   if (!draft.invoiceId.trim()) return 'Vyberte fakturu.';
   if (!parseDateStringToCalendarDate(draft.paymentDate))
     return 'Vyplňte datum úhrady ve tvaru dd.mm.rrrr.';
+  if (!Number.isFinite(draft.amount)) return 'Vyplňte částku úhrady.';
   const invoice = invoiceById.get(draft.invoiceId.trim());
   if (!invoice || invoice.kind !== 'issued') return 'Vyberte doklad, ke kterému úhrada patří.';
   return null;

@@ -1,4 +1,5 @@
 import type { IncomeTaxDraft } from '@tvujdoklad/core/income-tax';
+import { NumberInput } from '../../../shared/ui/NumberInput';
 import { amountFieldValue, type AmountField as Field } from '../model/incomeTaxSteps';
 
 interface AmountFieldProps {
@@ -14,17 +15,15 @@ export function AmountField({ field, label, hint, draft, onPatch }: AmountFieldP
     <label className="income-tax-field">
       <span id={`income-tax-${field}-label`}>{label}</span>
       <span className="income-tax-amount">
-        <input
+        <NumberInput
           aria-labelledby={`income-tax-${field}-label`}
           aria-describedby={hint ? `income-tax-${field}-hint` : undefined}
-          type="number"
-          min="0"
-          max="999999999"
-          step="0.01"
-          value={draft[field] ?? ''}
-          onChange={(event) => onPatch({ [field]: amountFieldValue(field, event.target.value) })}
+          value={draft[field]}
+          onChange={(amount) => onPatch({ [field]: amountFieldValue(field, amount) })}
         />
-        <span aria-hidden="true">Kč</span>
+        <span className="income-tax-amount-unit" aria-hidden="true">
+          Kč
+        </span>
       </span>
       {hint && <small id={`income-tax-${field}-hint`}>{hint}</small>}
     </label>

@@ -123,6 +123,12 @@ describe('new payment', () => {
     );
   });
 
+  it('refuses an amount that is not a number', () => {
+    expect(paymentDraftProblem(payment({ amount: Number.NaN }), invoiceById)).toBe(
+      'Vyplňte částku úhrady.',
+    );
+  });
+
   it('flags a positive payment dated before DUZP on a VAT-payer issued invoice', () => {
     const vatInvoice = invoice({
       id: 'vat1',

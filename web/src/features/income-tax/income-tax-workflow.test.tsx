@@ -95,7 +95,7 @@ it('takes a nonpayer through all steps and recovers the 2026 calculation and can
   first.unmount();
   render(<IncomeTaxPanel />);
   expect(await screen.findByLabelText('Celkové příjmy z podnikání (nepovinné)')).toHaveValue(
-    1000000,
+    '1000000',
   );
   expect(network).not.toHaveBeenCalled();
 });
@@ -108,7 +108,7 @@ it('keeps entered deductions when the annual limit fails and saves corrected val
   fill('Dlouhodobý investiční produkt (DIP) (odpočet)', '10000');
   await click('Pokračovat: kontrola a stažení');
   expect(screen.getByRole('alert')).toHaveTextContent('48 000 Kč');
-  expect(screen.getByLabelText('Penzijní produkty (odpočet)')).toHaveValue(40000);
+  expect(screen.getByLabelText('Penzijní produkty (odpočet)')).toHaveValue('40000');
   fill('Dlouhodobý investiční produkt (DIP) (odpočet)', '8000');
   await click('Pokračovat: kontrola a stažení');
   expect(screen.getByRole('heading', { name: 'Kontrola a stažení' })).toBeVisible();
@@ -138,13 +138,13 @@ it('keeps unsaved values on refresh and refuses to overwrite a newer saved retur
   await waitFor(() =>
     expect(screen.getByLabelText('Zdanitelné příjmy ze zaměstnání')).toBeEnabled(),
   );
-  expect(screen.getByLabelText('Zdanitelné příjmy ze zaměstnání')).toHaveValue(200000);
+  expect(screen.getByLabelText('Zdanitelné příjmy ze zaměstnání')).toHaveValue('200000');
   await click('Uložit rozpracované');
   expect(screen.getByRole('alert')).toHaveTextContent(/jiném zařízení|novější|změnil/);
   expect((await vaultSession.read()).incomeTaxDrafts[2026].employment).toBe(300000);
   panel.unmount();
   render(<IncomeTaxPanel />);
-  expect(await screen.findByLabelText('Zdanitelné příjmy ze zaměstnání')).toHaveValue(300000);
+  expect(await screen.findByLabelText('Zdanitelné příjmy ze zaměstnání')).toHaveValue('300000');
   await act(async () => {
     await vaultSession.mutate((data) =>
       saveIncomeTaxDraft(data, {
@@ -155,6 +155,6 @@ it('keeps unsaved values on refresh and refuses to overwrite a newer saved retur
     window.dispatchEvent(new Event('dock:refresh'));
   });
   await waitFor(() =>
-    expect(screen.getByLabelText('Zdanitelné příjmy ze zaměstnání')).toHaveValue(400000),
+    expect(screen.getByLabelText('Zdanitelné příjmy ze zaměstnání')).toHaveValue('400000'),
   );
 });

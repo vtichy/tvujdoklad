@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { parseIsdoc } from '@tvujdoklad/core/isdoc';
 import { createIssuedInvoicePdfBuffer } from './invoicePdf';
 import fixture from '../../../test-fixtures/pdf-invoice.json';
 import type { Contact, LedgerInvoice } from '@tvujdoklad/core/types';
@@ -23,6 +24,50 @@ describe('issued invoice PDF', () => {
     await mkdir('../output/pdf', { recursive: true });
     await writeFile('../output/pdf/invoice-qa.pdf', bytes);
   });
+});
+
+async function isdocAttachments(bytes: Uint8Array) {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const loading = pdfjs.getDocument({ data: new Uint8Array(bytes) });
+  const pdf = await loading.promise;
+  const attachments = [...((await pdf.getAttachments()) ?? [])];
+  const contents = await Promise.all(
+    attachments.map(async ([name]) =>
+      new TextDecoder().decode((await pdf.getAttachmentContent(name)) ?? undefined),
+    ),
+  );
+  await loading.destroy();
+  return { names: attachments.map(([, file]) => file.filename), contents };
+}
+
+it('carries the invoice as an ISDOC attachment that accounting software can import', async () => {
+  const bytes = await createIssuedInvoicePdfBuffer(
+    fixture.invoice as LedgerInvoice,
+    fixture.contact as Contact,
+    fixture.profile.issuer,
+    'cs-CZ',
+    fixture.profile.defaults,
+  );
+
+  const { names, contents } = await isdocAttachments(bytes);
+
+  expect(names).toEqual(['invoice.isdoc']);
+  const read = parseIsdoc(contents[0], 'issued');
+  expect(read.number).toBe(fixture.invoice.number);
+  expect(read.totalWithVat).toBe(fixture.invoice.totalWithVat);
+  expect(Buffer.from(bytes).toString('latin1')).toContain('/AFRelationship /Alternative');
+});
+
+it('prints an invoice in another currency without an ISDOC attachment', async () => {
+  const bytes = await createIssuedInvoicePdfBuffer(
+    { ...fixture.invoice, currency: 'EUR' } as LedgerInvoice,
+    fixture.contact as Contact,
+    fixture.profile.issuer,
+    'cs-CZ',
+    fixture.profile.defaults,
+  );
+
+  expect((await isdocAttachments(bytes)).names).toEqual([]);
 });
 
 it.each(['classic', 'minimal', 'modern', 'elegant', 'compact', 'bold'] as const)(

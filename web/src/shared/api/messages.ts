@@ -298,6 +298,10 @@ const messages = new Map<string, string>([
     'INVALID_EXTRACTION',
     'Rozpoznané údaje si odporují, proto se doklad neuložil. Zadejte ho ručně.',
   ],
+  [
+    'ISDOC_UNSUPPORTED',
+    'Tento ISDOC aplikace načíst neumí. Načte faktury, dobropisy a\u00a0zjednodušené daňové doklady v\u00a0Kč od tuzemských dodavatelů, které nejsou v\u00a0režimu přenesení daňové povinnosti.',
+  ],
   ['HISTORY_VERSION_NOT_FOUND', 'Tato verze už v historii není.'],
   [
     'HISTORY_ATTACHMENT_CONFLICT',

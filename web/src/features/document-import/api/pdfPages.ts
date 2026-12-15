@@ -9,6 +9,26 @@ export interface PageImage {
 const dotsPerInch = 200;
 const longestSidePixels = 2400;
 
+/** The ISDOC attached to an ISDOC.PDF, or null when the PDF carries none or cannot be opened. */
+export async function embeddedIsdoc(bytes: Uint8Array): Promise<string | null> {
+  const pdfjs = await import('pdfjs-dist');
+  pdfjs.GlobalWorkerOptions.workerSrc = (
+    await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
+  ).default;
+  const loading = pdfjs.getDocument({ data: bytes.slice() });
+  try {
+    const pdf = await loading.promise;
+    const attachments = [...((await pdf.getAttachments()) ?? [])];
+    const isdoc = attachments.find(([, file]) => file.filename.toLowerCase().endsWith('.isdoc'));
+    if (!isdoc) return null;
+    return new TextDecoder().decode((await pdf.getAttachmentContent(isdoc[0])) ?? undefined);
+  } catch {
+    return null;
+  } finally {
+    await loading.destroy();
+  }
+}
+
 /** Renders each PDF page in the browser, so the server and the AI provider receive images only. */
 export async function pdfPageImages(bytes: Uint8Array): Promise<PageImage[]> {
   const pdfjs = await import('pdfjs-dist');

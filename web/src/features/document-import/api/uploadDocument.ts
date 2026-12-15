@@ -1,33 +1,64 @@
 import { MAX_ATTACHMENT_BYTES } from '@tvujdoklad/core/limits';
 import { getAccountContext } from '../../../shared/account/context';
 import { documentMimeType } from '@tvujdoklad/core/extraction';
+import { parseIsdoc } from '@tvujdoklad/core/isdoc';
 import { toBase64 } from '@tvujdoklad/core/crypto';
 import { importDocuments, type ImportOptions, type ImportResult } from '@tvujdoklad/core/import';
 import { getSessionLifecycle, vaultSession } from '../../../shared/vault/session';
 import { localMessage } from '../../../shared/api/messages';
-import { pdfPageImages } from './pdfPages';
+import { embeddedIsdoc, pdfPageImages } from './pdfPages';
 import { requestExtraction } from './extract';
 
-/** Imports one selected file through paid AI extraction; one file may yield multiple documents. */
+function readableIsdoc(xml: string, kind: ImportOptions['kind']) {
+  try {
+    return parseIsdoc(xml, kind);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Imports one selected file. An ISDOC, alone or attached to a PDF, is read in the browser without
+ * an account. Other files go through paid AI extraction, which may find several documents in one
+ * file; so does a PDF whose attached ISDOC the application cannot read.
+ */
 export async function uploadDocument(
   file: File,
   options: ImportOptions,
   signal: AbortSignal,
 ): Promise<ImportResult> {
   const lifecycle = getSessionLifecycle();
-  const mimeType = documentMimeType(file);
+  const isdocFile = file.name.toLowerCase().endsWith('.isdoc');
+  const mimeType = isdocFile ? 'text/xml' : documentMimeType(file);
   if (!mimeType || !file.size || file.size > MAX_ATTACHMENT_BYTES)
-    throw new Error('Vyberte PDF, JPEG, PNG nebo WebP do 20 MB.');
+    throw new Error('Vyberte ISDOC, PDF, JPEG, PNG nebo WebP do 20 MB.');
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const { envelope } = await vaultSession.snapshot();
+  const vaultId = (await vaultSession.snapshot()).envelope.id;
+  const save = async (extraction: unknown) => {
+    try {
+      return await importDocuments(vaultSession, extraction, file, options, vaultId);
+    } catch (cause) {
+      throw new Error(localMessage(cause));
+    }
+  };
+
+  const isdoc = isdocFile
+    ? new TextDecoder().decode(bytes)
+    : mimeType === 'application/pdf'
+      ? await embeddedIsdoc(bytes)
+      : null;
+  const document = isdoc === null ? null : readableIsdoc(isdoc, options.kind);
+  if (document) return save({ documents: [document] });
+  if (isdocFile) throw new Error(localMessage(new Error('ISDOC_UNSUPPORTED')));
+  const unreadIsdoc = isdoc === null ? '' : 'Vložený ISDOC aplikace načíst neumí. ';
 
   const access = getAccountContext();
   const accountId = access.accountId;
-  if (!accountId) throw new Error('AI import je dostupný po přihlášení k účtu.');
-  if (!access.aiAvailable) throw new Error(localMessage(new Error('SUBSCRIPTION_REQUIRED')));
+  if (!accountId) throw new Error(`${unreadIsdoc}AI import je dostupný po přihlášení k účtu.`);
+  if (!access.aiAvailable)
+    throw new Error(`${unreadIsdoc}${localMessage(new Error('SUBSCRIPTION_REQUIRED'))}`);
 
-  const vaultId = envelope.id;
   const pages = await (
     mimeType === 'application/pdf'
       ? pdfPageImages(bytes)
@@ -53,9 +84,9 @@ export async function uploadDocument(
   ensureSameSession();
   if (signal.aborted) throw new DOMException('Import cancelled.', 'AbortError');
 
-  try {
-    return await importDocuments(vaultSession, result, file, options, vaultId);
-  } catch (cause) {
-    throw new Error(localMessage(cause));
-  }
+  const imported = await save(result);
+  if (unreadIsdoc)
+    for (const item of imported.documents)
+      item.warnings.unshift(`${unreadIsdoc}Údaje proto rozpoznala AI z tištěné podoby.`);
+  return imported;
 }

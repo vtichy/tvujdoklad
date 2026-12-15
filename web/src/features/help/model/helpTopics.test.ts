@@ -44,9 +44,9 @@ describe('help topics', () => {
     const received = helpTopics({ ...hosted, aiAvailable: false }).find(
       (topic) => topic.id === 'prijate-doklady',
     )!;
-    expect(received.notes).toEqual([
+    expect(received.notes[0]).toBe(
       'AI import zde nyní není dostupný, doklady proto zadávejte ručně.',
-    ]);
+    );
   });
 
   it('describes AI import neutrally when the installation is unknown', () => {

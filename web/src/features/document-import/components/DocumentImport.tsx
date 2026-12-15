@@ -44,10 +44,6 @@ export function DocumentImport({
   }, [files.length]);
   useEffect(() => () => abort.current?.abort(), []);
   function select(incoming: File[]) {
-    if (!enabled) {
-      onCloud();
-      return;
-    }
     setResults([]);
     setProcessed(0);
     if (incoming.length > 20) {
@@ -129,20 +125,16 @@ export function DocumentImport({
         select(Array.from(event.dataTransfer.files));
       }}
     >
-      <button
-        type="button"
-        className="btn"
-        onClick={() => (enabled ? picker.current?.click() : onCloud())}
-      >
+      <button type="button" className="btn" onClick={() => picker.current?.click()}>
         <Icon name="sparkle" size={16} />
-        AI import
+        Importovat doklad
       </button>
       <input
         ref={picker}
         type="file"
         multiple
         hidden
-        accept="application/pdf,image/jpeg,image/png,image/webp"
+        accept=".isdoc,application/pdf,image/jpeg,image/png,image/webp"
         aria-label="Doklady k importu"
         onChange={(event) => {
           select(Array.from(event.target.files ?? []));
@@ -158,7 +150,7 @@ export function DocumentImport({
         <dialog
           ref={dialog}
           className="import-summary-dialog"
-          aria-label="AI import dokladů"
+          aria-label="Import dokladů"
           onCancel={(event) => {
             if (busy) event.preventDefault();
           }}
@@ -168,20 +160,42 @@ export function DocumentImport({
         >
           <div className="import-summary-dialog-inner">
             <header className="import-summary-head">
-              <h2>AI import dokladů</h2>
+              <h2>Import dokladů</h2>
             </header>
             <div className="import-summary-body">
               <p>
-                Vybrané soubory odejdou v čitelné podobě serveru provozovatele a {recipient}, kde se
-                z nich rozpoznají údaje. Ostatní doklady ani klíč k evidenci se neodesílají.
+                Soubory ISDOC a PDF s vloženým ISDOC se načtou v prohlížeči a nikam se neodesílají.
               </p>
-              <p>
-                Rozpoznané doklady se i s originálem uloží do evidence; z jednoho souboru může
-                vzniknout více dokladů. Údaje potom porovnejte s originálem.{' '}
-                <a href="/privacy#ai-import" target="_blank" rel="noreferrer">
-                  Co se odesílá při AI importu
-                </a>
-              </p>
+              {enabled ? (
+                <>
+                  <p>
+                    Ostatní vybrané soubory odejdou v čitelné podobě serveru provozovatele a{' '}
+                    {recipient}, kde se z nich rozpoznají údaje. Ostatní doklady ani klíč k evidenci
+                    se neodesílají.
+                  </p>
+                  <p>
+                    Rozpoznané doklady se i s originálem uloží do evidence; z jednoho souboru může
+                    vzniknout více dokladů. Údaje potom porovnejte s originálem.{' '}
+                    <a href="/privacy#ai-import" target="_blank" rel="noreferrer">
+                      Co se odesílá při AI importu
+                    </a>
+                  </p>
+                </>
+              ) : (
+                <p>
+                  Ostatní PDF a fotografie načte AI import, který je součástí předplatného.{' '}
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      dialog.current?.close();
+                      onCloud();
+                    }}
+                  >
+                    Zobrazit předplatné
+                  </button>
+                </p>
+              )}
               {kind === 'received' && (
                 <fieldset className="import-summary-dates" disabled={busy || results.length > 0}>
                   <legend>Datum přijetí dokladů</legend>
@@ -249,7 +263,7 @@ export function DocumentImport({
                   disabled={busy || (dateMode === 'custom' && !parseDateStringToCalendarDate(date))}
                   onClick={() => void run()}
                 >
-                  Odeslat a importovat
+                  {enabled ? 'Odeslat a importovat' : 'Importovat'}
                 </button>
               )}
             </div>

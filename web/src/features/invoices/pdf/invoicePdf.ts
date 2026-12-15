@@ -1,3 +1,4 @@
+import { isdocXml } from '@tvujdoklad/core/isdoc';
 import { isIssuedEuService } from '@tvujdoklad/core/ledger';
 import { invoiceDesign } from '../../../shared/lib/invoiceDesigns';
 import type {
@@ -8,6 +9,7 @@ import type {
 } from '@tvujdoklad/core/types';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
+import { embedIsdoc } from './embedIsdoc';
 import { headingSection } from './heading';
 import { issuerDisplayName } from './issuer';
 import { introSection, linesForPdf, linesSection } from './lines';
@@ -132,7 +134,13 @@ export const createIssuedInvoicePdfBuffer = async (
     },
   };
 
-  return new Promise<Uint8Array>((resolve) => pdf.createPdf(docDefinition).getBuffer(resolve));
+  const printed = await new Promise<Uint8Array>((resolve) =>
+    pdf.createPdf(docDefinition).getBuffer(resolve),
+  );
+  // Accounting software reads the attached ISDOC instead of the print. Only CZK is written:
+  // another currency would need the exchange rate and every amount converted to CZK.
+  if (testOutput || !contact || invoice.currency !== 'CZK') return printed;
+  return embedIsdoc(printed, isdocXml(invoice, contact, issuer, correctedDocumentNumber));
 };
 
 export async function prepareIssuedInvoicePdf(

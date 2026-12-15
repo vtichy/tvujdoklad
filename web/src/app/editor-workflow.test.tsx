@@ -21,6 +21,7 @@ import { Workspace } from './Workspace';
 
 vi.mock('../features/document-import/api/pdfPages', () => ({
   pdfPageImages: async () => [{ mimeType: 'image/png', base64: 'cGFnZQ==' }],
+  embeddedIsdoc: async () => null,
 }));
 import { emptyLedger } from '@tvujdoklad/core/model';
 import { putContact, putInvoice } from '@tvujdoklad/core/ledger';

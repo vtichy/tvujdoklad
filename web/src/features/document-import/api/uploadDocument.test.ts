@@ -9,6 +9,7 @@ import roundedDocument from '../../../../../test-fixtures/extracted-rounded-docu
 import issued from '../../../test-fixtures/pdf-invoice.json';
 import { isdocXml } from '@tvujdoklad/core/isdoc';
 import type { Contact, LedgerInvoice } from '@tvujdoklad/core/types';
+import { deleteEntity } from '@tvujdoklad/core/ledger';
 import { uploadDocument } from './uploadDocument';
 
 const attachedIsdoc = vi.fn<() => Promise<string | null>>(async () => null);
@@ -77,7 +78,7 @@ it.each([
   },
 );
 
-it('reads the same file again and reports its documents as already saved', async () => {
+it('reports a file whose documents are all saved without reading it again', async () => {
   vi.stubGlobal('crypto', webcrypto);
   vi.stubGlobal('File', NodeFile);
   vi.stubGlobal('indexedDB', new IDBFactory());
@@ -121,6 +122,18 @@ it('reads the same file again and reports its documents as already saved', async
   );
   expect(replay.documents).toHaveLength(2);
   expect(replay.documents.every((item) => item.duplicate)).toBe(true);
+  expect(network).toHaveBeenCalledTimes(1);
+
+  // A deleted document makes the file incomplete, so it is read again and only that one returns.
+  await vaultSession.mutate((ledger) =>
+    deleteEntity(ledger, 'invoices', first.documents[0].invoice.id),
+  );
+  const restored = await uploadDocument(
+    file,
+    { kind: 'received', documentType: 'receipt', receivedDate: '2026-10-05' },
+    new AbortController().signal,
+  );
+  expect(restored.documents.map((item) => item.duplicate)).toEqual([false, true]);
   expect((await vaultSession.read()).invoices).toHaveLength(2);
   expect(network).toHaveBeenCalledTimes(2);
 });

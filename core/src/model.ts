@@ -21,6 +21,8 @@ export interface LocalAttachment {
   createdAt: string;
   sizeBytes: number;
   sha256: string;
+  /** How many documents import found in the file, so a repeated upload need not read it again. */
+  documentsInFile?: number;
 }
 export interface LocalLedger {
   incomeTaxDrafts: Record<string, IncomeTaxDraft>;

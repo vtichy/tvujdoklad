@@ -36,6 +36,17 @@ export interface ImportResult {
   documents: ImportedDocumentResult[];
   failed: FailedDocumentImport[];
 }
+/**
+ * Documents saved from the file with this hash, when the ledger still holds all of them.
+ * An original stored before files could hold several documents stands for one.
+ */
+export function importedDocuments(data: LocalLedger, hash: string): LedgerInvoice[] {
+  const originals = data.attachments.filter(
+    (item) => item.sha256 === hash && item.invoiceId !== null,
+  );
+  if (!originals.length || originals.length < (originals[0].documentsInFile ?? 1)) return [];
+  return data.invoices.filter((invoice) => originals.some((item) => item.invoiceId === invoice.id));
+}
 export interface ImportOptions {
   kind: InvoiceKind;
   documentType: 'invoice' | 'receipt';
@@ -314,12 +325,13 @@ export async function importDocuments(
             lines,
           };
           const invoice = putInvoice(data, payload);
-          await storeAttachment(
+          const attachment = await storeAttachment(
             data,
             files,
             { name: file.name, type: mimeType, bytes },
             invoice.id,
           );
+          attachment.documentsInFile = extracted.length;
           created.push({ index, document, invoice, contactId: contact.id });
         } catch (error) {
           data.contacts = contactsBefore;

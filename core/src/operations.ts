@@ -3,7 +3,7 @@ import { MAX_ATTACHMENT_BYTES } from './limits.ts';
 import type { AppProfile } from './types.ts';
 import type { VaultFiles } from './vault.ts';
 import { fail } from './errors.ts';
-import type { LocalLedger } from './model.ts';
+import type { LocalAttachment, LocalLedger } from './model.ts';
 import { validEmail } from './ledger.ts';
 
 export function saveProfile(data: LocalLedger, profile: AppProfile): AppProfile {
@@ -60,7 +60,7 @@ export async function storeAttachment(
   if (invoiceId !== null && !invoice) fail('INVOICE_NOT_FOUND');
   if (!input.bytes.length || input.bytes.length > MAX_ATTACHMENT_BYTES) fail('INVALID_DOCUMENT');
   const id = crypto.randomUUID();
-  const attachment = {
+  const attachment: LocalAttachment = {
     id,
     invoiceId: invoice?.id ?? null,
     fileName: input.name,

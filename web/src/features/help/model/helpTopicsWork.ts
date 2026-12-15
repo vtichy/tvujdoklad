@@ -105,7 +105,7 @@ export const workTopics = (installation: HelpInstallation): HelpTopic[] => [
       'Jak spočítat měsíční nebo čtvrtletní přiznání k DPH a kontrolní hlášení, zkontrolovat doklady a stáhnout soubory XML k nahrání na portál EPO.',
     screens: ['vat', 'received', 'receipts'],
     steps: [
-      'V části DPH a KH vyberte období a zvolte Vypočítat DPH a KH.',
+      'V části DPH a KH vyberte období. Výpočet se spustí sám, znovu ho spustíte tlačítkem Vypočítat DPH a KH.',
       'Zkontrolujte doklady a opravte hlášené chyby.',
       'Zvolte Stáhnout přiznání k DPH a Stáhnout kontrolní hlášení. Pokud jste v období fakturovali službu do jiné země EU, zvolte také Stáhnout souhrnné hlášení.',
       'Stažené soubory načtěte do elektronických podání finanční správy (EPO), zkontrolujte je tam a podejte.',

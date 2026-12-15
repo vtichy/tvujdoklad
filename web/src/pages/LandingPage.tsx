@@ -1,5 +1,4 @@
 import {
-  AudienceSection,
   FeatureSection,
   LandingHero,
   LandingNav,
@@ -27,7 +26,6 @@ export function LandingPage({
       <LandingNav />
       <main>
         <LandingHero />
-        <AudienceSection />
         <FeatureSection aiAvailable={config.aiAvailable} />
         <OwnershipSection sourceUrl={config.sourceUrl} />
         <PricingSection config={config} configState={configState} onRetryConfig={retryConfig} />

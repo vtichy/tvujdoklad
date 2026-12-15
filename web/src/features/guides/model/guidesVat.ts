@@ -35,13 +35,8 @@ export const vatGuides: Guide[] = [
       },
       {
         heading: 'Termín a způsob podání',
-        link: {
-          label: 'Jak připravit kontrolní hlášení v aplikaci Tvůj Doklad',
-          href: '/docs/dph',
-        },
         paragraphs: [
-          'Jako OSVČ podejte hlášení do 25 dnů po skončení měsíce nebo čtvrtletí podle svého zdaňovacího období. Lhůtu nelze prodloužit. Připadne-li poslední den na víkend nebo svátek, posouvá se na nejbližší pracovní den. Hlášení se podává jen elektronicky jako soubor XML, obvykle spolu s přiznáním k DPH.',
-          'Tvůj Doklad sestaví kontrolní hlášení z dokladů, které už v evidenci máte, a rozdělí je do oddílů podle částky. Zvolíte Stáhnout kontrolní hlášení, soubor nahrajete do elektronických podání finanční správy, zkontrolujete ho tam a podáte.',
+          'Jako OSVČ podejte hlášení do 25 dnů po skončení měsíce nebo čtvrtletí podle svého zdaňovacího období. Lhůtu nelze prodloužit. Připadne-li poslední den na víkend nebo svátek, posouvá se na nejbližší pracovní den. Hlášení se podává jen elektronicky, obvykle spolu s přiznáním k DPH.',
         ],
       },
       {
@@ -50,6 +45,13 @@ export const vatGuides: Guide[] = [
           'Když finanční úřad vyzve ke změně, doplnění nebo potvrzení údajů, odpovídá se následným kontrolním hlášením do 17 dnů ode dne, kdy byla výzva dodána do datové schránky. Kdo datovou schránku nemá, odpovídá do 5 pracovních dnů od oznámení výzvy.',
           'Výše pokuty závisí na tom, zda hlášení podáte sami se zpožděním, až po výzvě, nebo vůbec. U fyzických osob se některé pokuty snižují na polovinu.',
         ],
+      },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'Tvůj Doklad sestaví kontrolní hlášení z vašich dokladů. Soubor pak zkontrolujete a podáte na portálu MOJE daně.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [
@@ -76,7 +78,7 @@ export const vatGuides: Guide[] = [
     slug: 'priznani-k-dph',
     title: 'Přiznání k DPH: termíny a podání',
     description:
-      'Přiznání k DPH pro živnostníky: měsíční a čtvrtletní období, termín podání a platby, sazby daně a elektronické podání souboru XML.',
+      'Přiznání k DPH pro živnostníky: měsíční a čtvrtletní období, termín podání a platby, sazby daně a elektronické podání.',
     lead: 'Plátce DPH podává přiznání elektronicky do 25 dnů po skončení měsíce nebo čtvrtletí, a to i za období, ve kterém mu žádná daň k přiznání nevznikla. Ve stejné lhůtě je daň splatná.',
     sections: [
       {
@@ -94,11 +96,16 @@ export const vatGuides: Guide[] = [
       },
       {
         heading: 'Jak se přiznání podává',
-        link: { label: 'Jak připravit přiznání k DPH v aplikaci Tvůj Doklad', href: '/docs/dph' },
         paragraphs: [
-          'Přiznání se podává jen elektronicky, přes portál MOJE daně nebo jako soubor XML datovou schránkou. E-mailem ho podat nelze. Spolu s ním se obvykle podává kontrolní hlášení.',
-          'V části DPH a KH aplikace Tvůj Doklad vyberete období a zvolíte Vypočítat DPH a KH. Aplikace upozorní na chyby v dokladech a po kontrole stáhnete přiznání k DPH jako soubor XML. Soubor načtěte do elektronických podání finanční správy, zkontrolujte a podejte.',
+          'Přiznání se podává jen elektronicky, přes portál MOJE daně nebo jako soubor datovou schránkou. E-mailem ho podat nelze. Spolu s ním se obvykle podává kontrolní hlášení. Pokud jste v období poskytli službu podnikateli v jiné zemi EU, podáváte také souhrnné hlášení.',
         ],
+      },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'Tvůj Doklad spočítá přiznání k DPH z vašich dokladů. Soubor pak zkontrolujete a podáte na portálu MOJE daně.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [
@@ -139,14 +146,16 @@ export const vatGuides: Guide[] = [
       },
       {
         heading: 'Co se změní na fakturách',
-        link: {
-          label: 'Co zahrnuje výpočet DPH v aplikaci Tvůj Doklad',
-          href: '/docs/danovy-rozsah',
-        },
         paragraphs: [
           'Na fakturách začnete uvádět DIČ, datum plnění, základ daně, sazbu a daň. Pravidelně podáváte přiznání k DPH a kontrolní hlášení a z přijatých dokladů uplatňujete odpočet.',
-          'V aplikaci Tvůj Doklad změníte režim DPH v Profilu. Od té chvíle faktury obsahují údaje daňového dokladu a zpřístupní se přijaté doklady, přiznání k DPH a kontrolní hlášení. Dříve uložené doklady se nemění.',
         ],
+      },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'Tvůj Doklad zvládne fakturaci před registrací i po ní, včetně přiznání k DPH a kontrolního hlášení.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [

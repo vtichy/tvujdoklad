@@ -20,8 +20,8 @@ export const invoiceGuides: Guide[] = [
         paragraphs: [],
         steps: [
           'Otevřete aplikaci. Evidence vznikne v prohlížeči sama, bez hesla a registrace.',
-          'Na Přehledu se najděte v rejstříku ARES podle jména nebo IČO. Jméno, adresa a údaj o zápisu v rejstříku se doplní. Plátcům DPH se doplní také DIČ a zveřejněný bankovní účet. Zkontrolujte údaje, případně doplňte číslo účtu. Potvrďte, že údaje patří vám, a zvolte Uložit údaje.',
-          'Zvolte Vystavit první fakturu, vyberte odběratele (i jeho najdete v ARES) a vyplňte položky.',
+          'Na Přehledu se najděte ve veřejném rejstříku podnikatelů podle jména nebo IČO. Jméno, adresa a údaj o zápisu v rejstříku se doplní. Plátcům DPH se doplní také DIČ a zveřejněný bankovní účet. Zkontrolujte údaje, případně doplňte číslo účtu. Potvrďte, že údaje patří vám, a zvolte Uložit údaje.',
+          'Zvolte Vystavit první fakturu, vyberte odběratele (i jeho najdete v rejstříku) a vyplňte položky.',
           'Fakturu uložte a zvolte Stáhnout PDF. PDF obsahuje QR kód pro platbu.',
         ],
       },
@@ -44,7 +44,7 @@ export const invoiceGuides: Guide[] = [
       {
         question: 'Mohu aplikaci používat jako neplátce DPH?',
         answer:
-          'Ano. Neplátce v aplikaci vidí faktury, úhrady a daň z příjmů. Přijaté doklady a výkazy k DPH se zobrazují jen plátcům.',
+          'Ano. Neplátce v ní vystavuje faktury, zapisuje úhrady a počítá daň z příjmů. Části pro DPH se mu nezobrazují a na přehledu může hlídat, zda se obrat neblíží limitu pro registraci k DPH.',
       },
     ],
     sources: [],
@@ -53,36 +53,40 @@ export const invoiceGuides: Guide[] = [
     slug: 'fakturacni-program-zdarma-pro-osvc',
     title: 'Fakturační program zdarma pro OSVČ: co hlídat při výběru',
     description:
-      'Na co se zaměřit při výběru bezplatného fakturačního programu pro živnostníky: limity odběratelů, registrace, export DPH do EPO a vlastnictví dat.',
+      'Na co se zaměřit při výběru bezplatného fakturačního programu pro živnostníky: limity odběratelů, registrace, příprava přiznání k DPH a vlastnictví dat.',
     lead: 'Bezplatné tarify fakturačních služeb se výrazně liší. Někde narazíte po několika odběratelích na placený tarif, jinde chybí podpora DPH nebo si doklady snadno neodnesete jinam.',
     sections: [
       {
         heading: 'Limity bezplatné verze',
         paragraphs: [
           'Řada služeb nabízí tarif zdarma jen pro omezený počet odběratelů nebo faktur za měsíc. Jakmile přibudou zákazníci, musíte přejít na předplatné. Pokud fakturujete pravidelně, zkontrolujte předem, zda bezplatná verze neomezuje počet kontaktů, faktur ani stažení PDF.',
-          'V aplikaci Tvůj Doklad není počet faktur, dobropisů, úhrad ani odběratelů omezený. Placený je pouze volitelný cloud pro přístup ze dvou a více zařízení.',
         ],
       },
       {
         heading: 'Plátci DPH a exporty pro finanční úřad',
         paragraphs: [
-          'Neplátci DPH obvykle vystačí s vystavením faktury, doplněním údajů z ARES, QR kódem pro platbu a evidencí úhrad. Plátci DPH navíc potřebují evidovat přijaté doklady a připravovat přiznání k DPH a kontrolní hlášení.',
-          'Zkontrolujte, zda nástroj exportuje oba výkazy ve formátu XML pro portál EPO a hlídá rozdělení dokladů podle částky a sazeb. V aplikaci Tvůj Doklad jsou tyto funkce součástí bezplatné verze.',
+          'Neplátci DPH obvykle vystačí s vystavením faktury, doplněním údajů z veřejného rejstříku podnikatelů, QR kódem pro platbu a evidencí úhrad. Plátci DPH navíc potřebují evidovat přijaté doklady a připravovat přiznání k DPH a kontrolní hlášení.',
+          'Zkontrolujte, zda nástroj připraví oba výkazy jako soubory k nahrání na portál MOJE daně a hlídá rozdělení dokladů podle částky a sazeb. Pokud fakturujete služby podnikatelům v jiných zemích EU, potřebujete také souhrnné hlášení.',
         ],
       },
       {
         heading: 'Kde jsou vaše data a jak zálohovat',
         paragraphs: [
           'Zjistěte, zda si můžete kdykoli stáhnout kompletní zálohu evidence včetně příloh a co se stane, když službu přestanete platit.',
-          'Tvůj Doklad ukládá evidenci zašifrovaně přímo v prohlížeči bez registrace. Kdykoli si stáhnete jeden šifrovaný archiv se všemi doklady, přílohami a historií. Zdrojový kód je veřejný pod licencí AGPL-3.0-or-later.',
         ],
       },
       {
-        heading: 'Kdy zvolit jiný nástroj',
-        link: { label: 'Které daňové situace pokrývá Tvůj Doklad', href: '/docs/danovy-rozsah' },
+        heading: 'Jednoduchý program nestačí na všechno',
         paragraphs: [
-          'Žádný jednoduchý program pro OSVČ nepokrývá všechny účetní situace. Tvůj Doklad se nehodí pro podvojné účetnictví, mzdy, zálohové faktury, tuzemské faktury v cizí měně, tuzemské přenesení daňové povinnosti ani režim OSS.',
+          'Programy pro živnostníky obvykle nepokrývají podvojné účetnictví, mzdy ani zvláštní daňové režimy. Pokud takové situace řešíte, ověřte si před výběrem, zda je nástroj zvládne, nebo počítejte s účetním.',
         ],
+      },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'Tvůj Doklad je zdarma, bez registrace a bez omezení počtu faktur i odběratelů. Plátcům DPH připraví i přiznání k DPH a kontrolní hlášení.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [],
@@ -117,17 +121,19 @@ export const invoiceGuides: Guide[] = [
         ],
         link: { label: 'Vytvořit QR kód k platbě', href: '/navody/qr-platba-na-fakture#generator' },
       },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'V aplikaci Tvůj Doklad se částky spočítají samy a PDF dostane QR kód pro platbu. Zdarma a bez registrace.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
+      },
     ],
     questions: [
       {
         question: 'Jak přidám další položky?',
         answer:
           'Ve Wordu klikněte do poslední buňky tabulky s položkami a stiskněte Tab. Přibude nový řádek. Ve vyplnitelném PDF se počet řádků změnit nedá.',
-      },
-      {
-        question: 'Mohu nechat částky spočítat automaticky?',
-        answer:
-          'Ano, pokud fakturu vystavíte v aplikaci Tvůj Doklad. Po zadání položek aplikace spočítá celkovou částku a připraví PDF s QR kódem.',
       },
     ],
     sources: [civilCode, vatAct],
@@ -140,8 +146,8 @@ export const invoiceGuides: Guide[] = [
     lead: 'Neplátce DPH uvádí na faktuře své jméno, sídlo, IČO a údaj o zápisu v rejstříku. Plátce DPH k tomu přidává údaje daňového dokladu: DIČ obou stran, datum plnění, základ daně, sazbu a výši daně.',
     sections: [
       {
-        heading: 'Faktura neplátce DPH',
-        paragraphs: ['Podnikatel musí na každé faktuře uvést údaje podle občanského zákoníku:'],
+        heading: 'Údaje, které uvádí každý podnikatel',
+        paragraphs: ['Plátce i neplátce DPH uvádí na faktuře podle občanského zákoníku:'],
         items: [
           'jméno a sídlo',
           'IČO, pokud mu bylo přiděleno',
@@ -149,9 +155,9 @@ export const invoiceGuides: Guide[] = [
         ],
       },
       {
-        heading: 'Co na faktuře v praxi nechybí',
+        heading: 'Další běžné údaje',
         paragraphs: [
-          'Aby odběratel věděl, co a jak má zaplatit, a aby faktura obstála jako doklad v jeho evidenci, uvádí se také:',
+          'Neplátci je zákon výslovně nepředepisuje, odběratel je ale potřebuje, aby fakturu zaplatil a zapsal:',
         ],
         items: [
           'označení odběratele',
@@ -163,7 +169,9 @@ export const invoiceGuides: Guide[] = [
       },
       {
         heading: 'Daňový doklad plátce DPH',
-        paragraphs: ['Zákon o DPH vyžaduje na běžném daňovém dokladu:'],
+        paragraphs: [
+          'Plátce DPH vystavuje fakturu jako daňový doklad. Zákon o DPH na něm vyžaduje:',
+        ],
         items: [
           'označení a DIČ dodavatele',
           'označení odběratele a jeho DIČ, pokud mu bylo přiděleno',
@@ -176,6 +184,12 @@ export const invoiceGuides: Guide[] = [
         ],
       },
       {
+        heading: 'Když daň přiznává odběratel',
+        paragraphs: [
+          'U služby pro podnikatele v jiné zemi EU přiznává daň odběratel. Faktura je bez DPH, uvádí DIČ odběratele a sdělení „daň odvede zákazník“.',
+        ],
+      },
+      {
         heading: 'Zjednodušený doklad, lhůty a uchování',
         paragraphs: [
           'Je-li celková částka včetně DPH nejvýše 10 000 Kč, může plátce vystavit zjednodušený daňový doklad. Nelze ho použít například u plnění, ze kterého přiznává daň odběratel, nebo u dodání zboží do jiného členského státu. Zjednodušený doklad nemusí obsahovat údaje o odběrateli, jednotkovou cenu, základ daně ani výši daně; uvádí se na něm částka celkem a sazba.',
@@ -183,14 +197,11 @@ export const invoiceGuides: Guide[] = [
         ],
       },
       {
-        heading: 'Kontrola údajů před vystavením',
+        heading: 'V aplikaci Tvůj Doklad',
         paragraphs: [
-          'V Profilu zkontrolujte údaj o zápisu v rejstříku a bankovní účet. U odběratele vyhledaného podle IČO v ARES ověřte název a sídlo.',
+          'V aplikaci Tvůj Doklad vystavíte fakturu zdarma a bez registrace. Vaše údaje i údaje odběratele se doplní z veřejného rejstříku podle IČO.',
         ],
-        link: {
-          label: 'Jak doplnit údaje do faktury v aplikaci Tvůj Doklad',
-          href: '/docs/prvni-faktura',
-        },
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [
@@ -202,7 +213,7 @@ export const invoiceGuides: Guide[] = [
       {
         question: 'Uvádí neplátce DPH na faktuře DIČ?',
         answer:
-          'Nemusí. DIČ je povinný údaj daňového dokladu, který vystavuje plátce DPH nebo identifikovaná osoba.',
+          'Nemusí. DIČ patří mezi povinné údaje daňového dokladu, který neplátce nevystavuje.',
       },
     ],
     sources: [civilCode, vatAct],
@@ -223,7 +234,6 @@ export const invoiceGuides: Guide[] = [
         paragraphs: [
           'Povinné jsou jméno, sídlo, IČO a údaj o zápisu v rejstříku. K nim patří označení odběratele, číslo faktury, datum vystavení, splatnost, popis plnění, cena a platební údaje.',
           'Neuvádí se sazba ani výše DPH a faktura se neoznačuje jako daňový doklad. Kdo jako neplátce na faktuře daň uvede, musí ji přiznat a zaplatit finančnímu úřadu.',
-          'Když v Profilu nejste plátce DPH, Tvůj Doklad na faktuře skryje pole k dani a doplní poznámku, že nejste plátce.',
         ],
       },
       {
@@ -233,9 +243,16 @@ export const invoiceGuides: Guide[] = [
           href: '/navody/kdy-se-stat-platcem-dph',
         },
         paragraphs: [
-          'Jakmile váš obrat v tuzemsku za kalendářní rok přesáhne 2 000 000 Kč, sledujte i druhou hranici 2 536 500 Kč. Na překročeném limitu závisí, od kdy budete fakturovat s DPH. Přihlášku k registraci podáváte do 10 pracovních dnů od překročení, sledujte proto obrat průběžně.',
-          'Identifikovanou osobou se stanete i s nižším obratem, typicky když přijmete službu od dodavatele, který nemá sídlo v Česku, například reklamu nebo software. Daň z takové služby pak přiznáváte, přestože v tuzemsku dál fakturujete bez DPH. Přiznání identifikované osoby aplikace nepřipraví.',
+          'Když obrat za kalendářní rok přesáhne 2 000 000 Kč, stáváte se plátcem DPH od 1. ledna následujícího roku. Přesáhne-li 2 536 500 Kč, jste plátcem už ode dne následujícího po překročení. Přihlášku k registraci podáváte do 10 pracovních dnů od překročení limitu, obrat proto sledujte průběžně.',
+          'Identifikovanou osobou se stanete i s nižším obratem, typicky když přijmete službu od dodavatele, který nemá sídlo v Česku, například reklamu nebo software. Daň z takové služby pak přiznáváte, přestože v tuzemsku dál fakturujete bez DPH.',
         ],
+      },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'Tvůj Doklad je zdarma i pro neplátce DPH a průběžně ukazuje obrat vůči limitům pro registraci.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [
@@ -276,7 +293,6 @@ export const invoiceGuides: Guide[] = [
         heading: 'Jak přidat QR kód na fakturu',
         paragraphs: [
           'Ve Wordu vložte stažený obrázek PNG vedle platebních údajů. Při změně částky nebo účtu vytvořte nový kód a obrázek nahraďte.',
-          'Tvůj Doklad přidá QR kód na PDF faktury, jakmile máte v Profilu vyplněné vlastní údaje a bankovní účet. Nic dalšího se nenastavuje.',
         ],
         link: { label: 'Stáhnout šablonu faktury pro Word', href: '/navody/vzor-faktury#sablony' },
       },
@@ -284,7 +300,15 @@ export const invoiceGuides: Guide[] = [
         heading: 'Kdy se QR kód nehodí',
         paragraphs: [
           'Kód platí pro konkrétní částku. U částečných úhrad nebo po vystavení dobropisu zadá odběratel částku ručně.',
+          'Formát je určený pro platby v korunách. U faktury v cizí měně uveďte platební údaje jen textem.',
         ],
+      },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'Tvůj Doklad přidá QR platbu na každou fakturu v korunách sám. Zdarma a bez registrace.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [
@@ -306,7 +330,7 @@ export const invoiceGuides: Guide[] = [
     title: 'Dobropis: jak opravit vystavenou fakturu',
     description:
       'Kdy vystavit dobropis (opravný daňový doklad), co musí obsahovat, do kdy ho vystavit a jak se vykazuje v kontrolním hlášení.',
-    lead: 'Vystavenou fakturu nepřepisujte. Chybnou částku, slevu nebo vrácené zboží opravíte dobropisem: dokladem se zápornou částkou, který odkazuje na původní fakturu. Plátce DPH ho vystavuje jako opravný daňový doklad do 15 dnů ode dne, kdy důvod opravy nastal.',
+    lead: 'Vystavenou fakturu nepřepisujte. Chybnou částku, slevu nebo vrácené zboží opravíte dobropisem: dokladem se zápornou částkou, který odkazuje na původní fakturu. Plátce DPH ho vystavuje jako opravný daňový doklad do 15 dnů ode dne, kdy zjistil důvod opravy.',
     sections: [
       {
         heading: 'Kdy se dobropis vystavuje',
@@ -319,10 +343,7 @@ export const invoiceGuides: Guide[] = [
       },
       {
         heading: 'Co musí opravný daňový doklad obsahovat',
-        paragraphs: [
-          'Neplátci DPH zákon o DPH lhůtu ani náležitosti dobropisu nepředepisuje. I on ale opravu dokládá samostatným dokladem s odkazem na původní fakturu.',
-          'Plátce DPH na opravném daňovém dokladu uvádí:',
-        ],
+        paragraphs: ['Plátce DPH na opravném daňovém dokladu uvádí:'],
         items: [
           'označení a DIČ dodavatele i odběratele',
           'evidenční číslo opravného dokladu a číslo původní faktury',
@@ -334,17 +355,17 @@ export const invoiceGuides: Guide[] = [
         ],
       },
       {
-        heading: 'Jak vystavit dobropis v aplikaci',
-        paragraphs: [
-          'V aplikaci Tvůj Doklad zvolíte na faktuře Vytvořit dobropis, vyplníte důvod a datum opravy a ponecháte jen vracené položky. Dobropis uvádí číslo opravované faktury a do přiznání k DPH i kontrolního hlášení se zařadí sám.',
-        ],
-        link: { label: 'Jak opravit fakturu v aplikaci Tvůj Doklad', href: '/docs/prvni-faktura' },
-      },
-      {
         heading: 'Dobropis v kontrolním hlášení',
         paragraphs: [
           'O zařazení dobropisu rozhoduje absolutní hodnota opravy. Dobropis do 10 000 Kč včetně DPH se vykazuje souhrnně, i když opravuje fakturu nad tuto částku.',
         ],
+      },
+      {
+        heading: 'V aplikaci Tvůj Doklad',
+        paragraphs: [
+          'V aplikaci Tvůj Doklad vytvoříte dobropis přímo z původní faktury, zdarma a bez registrace.',
+        ],
+        link: { label: 'Otevřít aplikaci Tvůj Doklad', href: '/app' },
       },
     ],
     questions: [
@@ -352,6 +373,11 @@ export const invoiceGuides: Guide[] = [
         question: 'Mohu místo dobropisu fakturu smazat a vystavit novou?',
         answer:
           'Fakturu, kterou už odběratel dostal, opravte dobropisem. Číselná řada tak zůstane úplná a oprava je doložená.',
+      },
+      {
+        question: 'Vystavuje dobropis i neplátce DPH?',
+        answer:
+          'Ano. Zákon o DPH mu lhůtu ani náležitosti dobropisu nepředepisuje, opravu ale také dokládá samostatným dokladem s odkazem na původní fakturu.',
       },
       {
         question: 'Jaký je rozdíl mezi dobropisem a opravným daňovým dokladem?',

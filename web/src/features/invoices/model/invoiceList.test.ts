@@ -93,6 +93,19 @@ describe('visible documents', () => {
     expect(search('nic')).toEqual([]);
   });
 
+  it('lists stored documents from the newest issue date, then by descending number', () => {
+    const rows = visibleInvoices({
+      ...source,
+      invoices: [
+        invoice({ id: 'older', issueDate: '2026-11-02', number: 'V-2026-0111' }),
+        invoice({ id: 'ninth', issueDate: '2026-11-30', number: 'V-2026-9' }),
+        invoice({ id: 'tenth', issueDate: '2026-11-30', number: 'V-2026-10' }),
+      ],
+      list: 'issued',
+    });
+    expect(rows.map((row) => row.id)).toEqual(['tenth', 'ninth', 'older']);
+  });
+
   it('lists unsaved drafts first and shows the edited draft in place of its row', () => {
     const local = invoice({ id: 'local:a', description: 'Koncept' });
     const edited = { ...local, description: 'Upravený koncept' };

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import demoLedger from '../web/public/demo-ledger.json' with { type: 'json' };
-import { openIssuedList } from './navigation';
+import { openIssuedList, openSection } from './navigation';
 
 async function openDemoLedger(page: Page) {
   await page.goto('/app');
@@ -70,4 +70,14 @@ test('keeps the English PDF language after saving', async ({ page }, testInfo) =
   const pdfPath = testInfo.outputPath('eu-invoice.pdf');
   await (await downloading).saveAs(pdfPath);
   expect(execFileSync('pdftotext', [pdfPath, '-'], { encoding: 'utf8' })).toContain('Tax Document');
+});
+
+test('shows a newly issued invoice at the top of a long list after reload', async ({ page }) => {
+  await openDemoLedger(page);
+
+  await issueEuServiceInvoice(page);
+  await page.reload();
+  await openSection(page, 'Vydané faktury');
+
+  await expect(page.getByRole('button', { name: /Berlin Design GmbH/ })).toBeVisible();
 });

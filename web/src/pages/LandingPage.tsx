@@ -6,6 +6,7 @@ import {
   OwnershipSection,
   PricingSection,
   QuestionSection,
+  VideoSection,
 } from '../features/landing';
 import type { DockConfig } from '../shared/api/client';
 import { useAddressedSection } from '../shared/lib/useAddressedSection';
@@ -26,6 +27,7 @@ export function LandingPage({
       <LandingNav />
       <main>
         <LandingHero />
+        <VideoSection />
         <FeatureSection aiAvailable={config.aiAvailable} />
         <OwnershipSection sourceUrl={config.sourceUrl} />
         <PricingSection config={config} configState={configState} onRetryConfig={retryConfig} />

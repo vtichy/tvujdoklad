@@ -11,6 +11,12 @@ import {
 import { helpTopicPath, helpTopics, unknownInstallation } from '../features/help';
 import { landingFeatures, landingQuestions } from '../features/landing';
 import type { DockConfig } from '../shared/api/client';
+import {
+  productVideo,
+  videoGuideSlugs,
+  videoWatchUrl,
+  youtubeChannelUrl,
+} from '../shared/lib/productVideo';
 import { publicPages, type PublicPage as PageText } from '../shared/lib/publicPages';
 import { PublicPage } from './PublicPage';
 import { pageText, publicPaths } from './publicRoutes';
@@ -68,6 +74,30 @@ const questionData = (questions: { question: string; answer: string }[]) => ({
 });
 
 const repositoryUrl = 'https://github.com/vtichy/tvujdoklad';
+const profiles = [repositoryUrl, youtubeChannelUrl];
+
+/** The walkthrough with its chapters, so search can show the video and jump to a chapter. */
+const videoData = (origin: string) => {
+  const { chapters, durationSeconds } = productVideo;
+  return {
+    '@type': 'VideoObject',
+    name: productVideo.title,
+    description: productVideo.description,
+    thumbnailUrl: origin + productVideo.thumbnail,
+    uploadDate: productVideo.uploaded,
+    duration: `PT${Math.floor(durationSeconds / 60)}M${durationSeconds % 60}S`,
+    embedUrl: `https://www.youtube.com/embed/${productVideo.youtubeId}`,
+    url: videoWatchUrl(),
+    inLanguage: 'cs',
+    hasPart: chapters.map((chapter, index) => ({
+      '@type': 'Clip',
+      name: chapter.title,
+      startOffset: chapter.startSeconds,
+      endOffset: chapters[index + 1]?.startSeconds ?? durationSeconds,
+      url: videoWatchUrl(chapter.startSeconds),
+    })),
+  };
+};
 
 /** What search engines should know about the product beyond the visible text. */
 const productData = (config: DockConfig, origin: string) => [
@@ -76,7 +106,7 @@ const productData = (config: DockConfig, origin: string) => [
     '@type': 'Organization',
     name: 'Tvůj Doklad',
     url: `${origin}/`,
-    sameAs: [repositoryUrl],
+    sameAs: profiles,
     ...(config.contactEmail ? { email: config.contactEmail } : {}),
   },
   {
@@ -90,12 +120,13 @@ const productData = (config: DockConfig, origin: string) => [
     inLanguage: 'cs',
     isAccessibleForFree: true,
     license: 'https://www.gnu.org/licenses/agpl-3.0.html',
-    sameAs: [repositoryUrl],
+    sameAs: profiles,
     softwareHelp: { '@type': 'WebPage', url: `${origin}/docs` },
     featureList: landingFeatures(config.aiAvailable).map((feature) => feature.title),
     offers: offers(config),
   },
   questionData(landingQuestions(config.selfHosted)),
+  videoData(origin),
 ];
 
 const guideData = (guide: GuideContent, url: string, origin: string) => [
@@ -122,6 +153,7 @@ const guideData = (guide: GuideContent, url: string, origin: string) => [
     ],
   },
   ...(guide.questions.length ? [questionData(guide.questions)] : []),
+  ...(videoGuideSlugs.includes(guide.slug) ? [videoData(origin)] : []),
 ];
 
 function collectionData(origin: string) {

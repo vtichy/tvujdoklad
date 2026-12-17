@@ -9,6 +9,8 @@ import {
   type Guide as GuideContent,
 } from '../model/guides';
 import { InvoiceTemplates } from './InvoiceTemplates';
+import { videoGuideSlugs } from '../../../shared/lib/productVideo';
+import { VideoPlayer } from '../../../shared/ui/VideoPlayer';
 
 const reviewed = new Date(guidesReviewed).toLocaleDateString('cs-CZ', { timeZone: 'UTC' });
 
@@ -63,7 +65,11 @@ export function Guide({ guide }: { guide: GuideContent }) {
       <div className="guide-body">
         {guide.slug === 'vzor-faktury' && <InvoiceTemplates />}
         {guide.slug === 'qr-platba-na-fakture' && <PaymentQr />}
-        <img className="guide-photo" src={guideImage(guide)} alt="" width="1200" height="800" />
+        {videoGuideSlugs.includes(guide.slug) ? (
+          <VideoPlayer />
+        ) : (
+          <img className="guide-photo" src={guideImage(guide)} alt="" width="1200" height="800" />
+        )}
         {sections.map((section) => (
           <section key={section.id} id={section.id}>
             <h2>{section.heading}</h2>

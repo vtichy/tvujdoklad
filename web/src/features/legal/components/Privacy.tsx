@@ -51,6 +51,11 @@ export function Privacy() {
           a jaké bankovní účty zveřejnil. Dotaz prochází serverem provozovatele, který ho neukládá.
         </li>
         <li>ČNB: datum požadovaného kurzu, nikoli částky ani doklady.</li>
+        <li>
+          Google Ireland Limited (YouTube): když na veřejných stránkách spustíte video, načte se
+          přehrávač YouTube a Google zpracovává údaje o vašem připojení a prohlížeči podle svých
+          pravidel. Do spuštění se z YouTube nic nenačítá.
+        </li>
       </ul>
       <h2 id="cookies">Prohlížeč a měření návštěvnosti</h2>
       <p>

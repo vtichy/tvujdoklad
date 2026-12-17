@@ -734,3 +734,73 @@ html:has(.landing, .docs) {
     display: none;
   }
 }
+
+/* The product video: a local picture until the reader starts it, then the YouTube player. */
+.landing main > .video-section {
+  padding-top: 0;
+}
+
+.video-section p {
+  max-width: 62ch;
+  margin-block: var(--space-4) var(--space-8);
+  color: var(--fg-2);
+}
+
+.video-player {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.video-player img,
+.video-player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+.landing section a.video-player {
+  text-decoration: none;
+}
+
+.video-play {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: rgb(11 17 32 / 0.86);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: background 0.15s var(--ease-out);
+}
+
+.video-player:hover .video-play,
+.video-player:focus-visible .video-play {
+  background: var(--accent);
+}
+
+.guide-body .video-player {
+  margin-bottom: var(--space-8);
+}
+
+@media (max-width: 600px) {
+  /* The thumbnail text fills the lower left on a narrow screen; the strip above the app is free. */
+  .video-play {
+    top: var(--space-2);
+    right: var(--space-2);
+    bottom: auto;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+  }
+}

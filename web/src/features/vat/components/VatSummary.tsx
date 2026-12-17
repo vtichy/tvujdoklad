@@ -94,12 +94,14 @@ export function VatSummary({
           </p>
         )}
         <p className="vat-filing-note">
-          Výpočet zahrnuje tuzemské korunové doklady se sazbami 12 a 21 %, služby pro podnikatele v
-          jiných zemích EU, samovyměření z EU a služby od dodavatelů mimo EU. Tuzemské přenesení
-          daňové povinnosti, prodej zboží do zahraničí a zálohy do něj nevstupují.{' '}
-          <a href="/docs#danovy-rozsah" target="_blank" rel="noreferrer">
-            Co výpočet nepokrývá
+          Výpočet počítá s{'\u00a0'}tuzemskými doklady v{'\u00a0'}korunách (sazby 12 a{'\u00a0'}21
+          {'\u00a0'}%), se{'\u00a0'}službami pro podnikatele z{'\u00a0'}jiných zemí EU a{'\u00a0'}s
+          {'\u00a0'}přijatými službami ze{'\u00a0'}zahraničí (včetně samovyměření z{'\u00a0'}EU).
+          Nezahrnuje tuzemské přenesení daňové povinnosti, prodej zboží do zahraničí ani zálohy.{' '}
+          <a href="/docs/danovy-rozsah" target="_blank" rel="noreferrer">
+            Podrobný přehled v{'\u00a0'}nápovědě
           </a>
+          .
         </p>
         <p className="vat-filing-note">
           Soubory jsou řádná podání fyzické osoby za zvolené období. Opravné, dodatečné nebo

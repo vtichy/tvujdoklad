@@ -320,7 +320,7 @@ it('prints the register entry in English on an English invoice', async () => {
     'register-entry-default-en',
   );
 
-  expect(text).toContain('Natural person registered in the Trade Licensing Register.');
+  expect(text).toContain('Sole trader registered in the Czech Trade Licensing Register.');
   expect(text).not.toContain('živnostenském');
 });
 

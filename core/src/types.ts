@@ -47,7 +47,8 @@ export const DEFAULT_INVOICE_TEXT_BEFORE_LINES_EN =
 
 /** Údaj o zápisu, který aplikace doplní živnostníkovi nalezenému v ARES. */
 export const TRADE_REGISTER_ENTRY = 'Fyzická osoba zapsaná v živnostenském rejstříku.';
-export const TRADE_REGISTER_ENTRY_EN = 'Natural person registered in the Trade Licensing Register.';
+export const TRADE_REGISTER_ENTRY_EN =
+  'Sole trader registered in the Czech Trade Licensing Register.';
 
 export interface AppIssuerProfile {
   firstName: string;

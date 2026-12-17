@@ -26,7 +26,10 @@ test('a reader without JavaScript receives the landing page with prices and the 
     assert.match(page, /Synthetic Operator/);
     assert.match(page, /support@example.test/);
     assert.match(page, /"@type":"Organization"/);
-    assert.match(page, /"sameAs":\["https:\/\/github\.com\/vtichy\/tvujdoklad"\]/);
+    assert.match(
+      page,
+      /"sameAs":\["https:\/\/github\.com\/vtichy\/tvujdoklad","https:\/\/www\.youtube\.com\/@tvujdoklad"\]/,
+    );
     assert.match(page, new RegExp(`<link rel="canonical" href="${runtime.origin}/" />`));
   } finally {
     await runtime.close();
@@ -56,6 +59,45 @@ test('a guide and a help topic each answer on an address of their own', async ()
     assert.match(topic, /<h1>Zálohovat a\u00a0načíst zálohu<\/h1>/);
     assert.match(topic, /"@type":"BreadcrumbList"/);
     assert.match(topic, /Stažený soubor uložte mimo zařízení/);
+  } finally {
+    await runtime.close();
+  }
+});
+
+test('the landing page and the VAT guides offer the product video with its chapters', async () => {
+  const runtime = await running(hosted);
+  try {
+    for (const path of ['/', '/navody/priznani-k-dph', '/navody/kontrolni-hlaseni']) {
+      const response = await fetch(runtime.origin + path);
+      const page = await response.text();
+
+      assert.match(page, /"@type":"VideoObject"/);
+      assert.match(
+        page,
+        /"@type":"Clip","name":"Přiznání k DPH a kontrolní hlášení","startOffset":53/,
+      );
+      assert.match(page, /href="https:\/\/www\.youtube\.com\/watch\?v=91xaIZyyuAs"/);
+      assert.match(
+        response.headers.get('content-security-policy') ?? '',
+        /frame-src https:\/\/www\.youtube-nocookie\.com;/,
+      );
+      const thumbnail = page.match(/"thumbnailUrl":"([^"]+)"/);
+      assert.ok(thumbnail);
+      assert.equal((await fetch(thumbnail[1])).headers.get('content-type'), 'image/webp');
+    }
+    const otherGuide = await (await fetch(runtime.origin + '/navody/vzor-faktury')).text();
+    assert.doesNotMatch(otherGuide, /VideoObject/);
+  } finally {
+    await runtime.close();
+  }
+});
+
+test('the application allows no embedded players', async () => {
+  const runtime = await running(hosted);
+  try {
+    const application = await fetch(runtime.origin + '/app');
+
+    assert.doesNotMatch(application.headers.get('content-security-policy') ?? '', /frame-src/);
   } finally {
     await runtime.close();
   }

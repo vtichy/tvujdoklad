@@ -7,3 +7,4 @@ export { PricingSection } from './components/PricingSection';
 export { landingFeatures } from './model/landingFeatures';
 export { landingQuestions } from './model/landingQuestions';
 export { QuestionSection } from './components/QuestionSection';
+export { VideoSection } from './components/VideoSection';

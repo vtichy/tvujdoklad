@@ -7,7 +7,7 @@ import { running, apiClient } from './runtime.ts';
 import { createDockServer } from '../app.ts';
 import { VaultSession } from '../../core/src/vault.ts';
 import { ArchiveStorage } from '../../core/src/archive.ts';
-import { importDocuments } from '../../core/src/import.ts';
+import { importDocument } from '../../core/src/import.ts';
 const document = JSON.parse(
   await readFile(new URL('../../test-fixtures/extracted-document.json', import.meta.url), 'utf8'),
 );
@@ -32,9 +32,7 @@ test('configured import enforces explicit AI access, preserves stateless input a
       [`data:image/png;base64,${pageImage}`, `data:image/png;base64,${pageImage}`],
     );
     return Response.json({
-      choices: [
-        { finish_reason: 'stop', message: { content: JSON.stringify({ documents: [document] }) } },
-      ],
+      choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(document) } }],
     });
   };
   const runtime = await running(
@@ -96,9 +94,9 @@ test('configured import enforces explicit AI access, preserves stateless input a
     const session = new VaultSession(new ArchiveStorage());
     const recovery = await session.create('Synthetic client vault password 2026!');
     const vaultId = (await session.manifest()).id;
-    const imported = await importDocuments(
+    const imported = await importDocument(
       session,
-      extracted,
+      extracted.document,
       original,
       {
         kind: 'received',
@@ -107,15 +105,14 @@ test('configured import enforces explicit AI access, preserves stateless input a
       },
       vaultId,
     );
-    assert.equal(imported.documents.length, 1);
-    assert(!imported.documents[0].duplicate);
-    assert.equal(imported.documents[0].invoice.totalWithVat, 1210);
-    assert.equal(imported.documents[0].invoice.receivedDate, '2026-10-05');
+    assert(!imported.duplicate);
+    assert.equal(imported.invoice.totalWithVat, 1210);
+    assert.equal(imported.invoice.receivedDate, '2026-10-05');
     assert.equal((await session.read()).contacts.length, 1);
     assert.equal((await session.read()).history.length, 1);
-    const replay = await importDocuments(
+    const replay = await importDocument(
       session,
-      extracted,
+      extracted.document,
       original,
       {
         kind: 'received',
@@ -124,20 +121,17 @@ test('configured import enforces explicit AI access, preserves stateless input a
       },
       vaultId,
     );
-    assert.equal(replay.documents.length, 1);
-    assert(replay.documents[0].duplicate);
+    assert(replay.duplicate);
     assert.equal((await session.read()).invoices.length, 1);
     const recovered = new VaultSession(new ArchiveStorage());
     await recovered.restore(await session.export(), recovery, true);
     assert.equal(
-      new TextDecoder().decode(
-        await recovered.attachment(imported.documents[0].invoice.attachments[0].id),
-      ),
+      new TextDecoder().decode(await recovered.attachment(imported.invoice.attachments[0].id)),
       originalText,
     );
-    const bad = { documents: [{ ...document, number: 'SYN-INVALID', totalWithVat: 999 }] };
+    const bad = { ...document, number: 'SYN-INVALID', totalWithVat: 999 };
     await assert.rejects(
-      importDocuments(
+      importDocument(
         session,
         bad,
         new File(['%PDF-bad'], 'bad.pdf', { type: 'application/pdf' }),
@@ -162,9 +156,9 @@ test('configured import enforces explicit AI access, preserves stateless input a
       true,
     );
     await assert.rejects(
-      importDocuments(
+      importDocument(
         session,
-        extracted,
+        extracted.document,
         original,
         {
           kind: 'received',
@@ -317,16 +311,7 @@ test('independent installation imports through its own compatible endpoint witho
         authorization: new Headers(options?.headers).get('Authorization'),
       });
       return Response.json({
-        choices: [
-          {
-            finish_reason: 'stop',
-            message: {
-              content: JSON.stringify({
-                documents: [document, { ...document, number: 'SYN-2026-002' }],
-              }),
-            },
-          },
-        ],
+        choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(document) } }],
       });
     },
   );
@@ -349,10 +334,7 @@ test('independent installation imports through its own compatible endpoint witho
     assert.equal(access.aiAvailable, true);
     assert.equal(access.aiProvider, 'ollama.example.test');
     assert.equal(imported.status, 200);
-    assert.deepEqual(
-      (await imported.json()).documents.map((item: { number: string }) => item.number),
-      [document.number, 'SYN-2026-002'],
-    );
+    assert.equal((await imported.json()).document.number, document.number);
     assert.deepEqual(requests, [
       { url: 'http://ollama.example.test:11434/v1/chat/completions', authorization: null },
     ]);

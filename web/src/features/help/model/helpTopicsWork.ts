@@ -45,7 +45,7 @@ export const workTopics = (installation: HelpInstallation): HelpTopic[] => [
       {
         title: 'Anglická faktura a služba do jiné země EU',
         paragraphs: [
-          'V poli Jazyk PDF můžete u faktury zvolit angličtinu. Popisky se vytisknou anglicky, názvy položek zůstanou tak, jak je napíšete.',
+          'V poli Jazyk PDF můžete u faktury zvolit angličtinu. Popisky a výchozí údaj o zápisu v živnostenském rejstříku se vytisknou anglicky. Názvy položek a vlastní text údaje o zápisu zůstanou tak, jak je napíšete.',
           'Když jako plátce DPH fakturujete službu podnikateli v jiné zemi EU, zvolte v poli Režim DPH možnost Služba do EU, daň odvede zákazník. Faktura je bez DPH a odběratel na ní musí mít platné DIČ své země. Měnu vyberete z korun, eur, zlotých a amerických dolarů. Faktura vstoupí do řádku 21 přiznání k DPH a do souhrnného hlášení.',
         ],
       },

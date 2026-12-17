@@ -45,6 +45,10 @@ export const DEFAULT_INVOICE_TEXT_BEFORE_LINES = 'Fakturujeme Vám za dodané sl
 export const DEFAULT_INVOICE_TEXT_BEFORE_LINES_EN =
   'We are invoicing you for the services provided:';
 
+/** Údaj o zápisu, který aplikace doplní živnostníkovi nalezenému v ARES. */
+export const TRADE_REGISTER_ENTRY = 'Fyzická osoba zapsaná v živnostenském rejstříku.';
+export const TRADE_REGISTER_ENTRY_EN = 'Natural person registered in the Trade Licensing Register.';
+
 export interface AppIssuerProfile {
   firstName: string;
   lastName: string;

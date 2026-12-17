@@ -7,7 +7,7 @@ import type {
 } from '@tvujdoklad/core/types';
 import { formatCzechZip, formatStreetWithCzechHouseNumber } from '../../../shared/lib/address';
 import { issuerDisplayName } from './issuer';
-import { formatPdfDate, pdfCopy, pdfCountry } from './pdfCopy';
+import { formatPdfDate, pdfCopy, pdfCountry, pdfRegisterEntry } from './pdfCopy';
 import { bodyText, escPdf, labelMuted, sectionTitle, type Content } from './pdfText';
 
 const partnerBlock = (
@@ -53,7 +53,9 @@ const supplierStack = (
     ...(vatPayer
       ? [bodyText(`${copy.vatId}: ${escPdf(issuer.dic) || '-'}`)]
       : [bodyText(copy.nonVatPayerNote)]),
-    ...(issuer.registerEntry?.trim() ? [bodyText(escPdf(issuer.registerEntry.trim()))] : []),
+    ...(issuer.registerEntry?.trim()
+      ? [bodyText(escPdf(pdfRegisterEntry(issuer.registerEntry, language)))]
+      : []),
     { text: '', margin: [0, 6, 0, 0] },
     sectionTitle(copy.contactDetails),
     labelMuted(copy.email),

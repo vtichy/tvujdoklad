@@ -97,7 +97,8 @@ export function IssuerFieldset({ value, onIssuerChange }: IssuerFieldsetProps) {
         hint={
           <Hint label="Co je údaj o zápisu">
             Tiskne se na vydané faktury pod IČO a DIČ. Uveďte rejstřík nebo jinou evidenci, kde jste
-            jako podnikatel zapsáni. Prázdné pole se netiskne.
+            jako podnikatel zapsáni. Prázdné pole se netiskne. Na anglické faktuře se výchozí text
+            vytiskne anglicky, vlastní text tak, jak je napsán.
           </Hint>
         }
       >

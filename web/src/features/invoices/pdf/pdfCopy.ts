@@ -1,6 +1,8 @@
 import {
   DEFAULT_INVOICE_TEXT_BEFORE_LINES,
   DEFAULT_INVOICE_TEXT_BEFORE_LINES_EN,
+  TRADE_REGISTER_ENTRY,
+  TRADE_REGISTER_ENTRY_EN,
   type InvoiceLanguage,
 } from '@tvujdoklad/core/types';
 import { formatDateForUi } from '../../../shared/lib/dates';
@@ -180,6 +182,15 @@ export function pdfCountry(country: string, language: InvoiceLanguage): string {
   return language === 'en' && ['Česká republika', 'Česko'].includes(country.trim())
     ? en.defaultCountry
     : country;
+}
+
+/**
+ * The supplier's register entry in the language of the PDF. Only the entry the app fills in has
+ * an English wording; text the user wrote prints as written rather than machine-translated.
+ */
+export function pdfRegisterEntry(entry: string, language: InvoiceLanguage): string {
+  const trimmed = entry.trim();
+  return language === 'en' && trimmed === TRADE_REGISTER_ENTRY ? TRADE_REGISTER_ENTRY_EN : trimmed;
 }
 
 export function pdfLocale(language: InvoiceLanguage, uiLocale: string): string {

@@ -188,6 +188,16 @@
   font-size: var(--text-sm);
 }
 
+.vat-filing-note a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.vat-filing-note a:hover {
+  text-decoration-thickness: 2px;
+}
+
 /* Documents */
 .vat-breakdown {
   padding: var(--space-5) var(--space-6) var(--space-2);

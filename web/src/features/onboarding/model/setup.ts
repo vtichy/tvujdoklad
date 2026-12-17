@@ -60,9 +60,6 @@ export const emptyIssuerDraft = (): IssuerDraft => ({
   bankCode: '',
 });
 
-/** The statement printed for a person the trade register lists. */
-export const tradeRegisterEntry = 'Fyzická osoba zapsaná v živnostenském rejstříku.';
-
 export type IssuerProblems = Partial<Record<keyof IssuerDraft, string>>;
 
 const digits = (value: string) => value.replace(/\D/g, '');

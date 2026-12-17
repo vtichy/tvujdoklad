@@ -298,3 +298,37 @@ it('prints the customer order number on Czech and English PDFs only when filled'
   expect(enText).toContain('Order number:');
   expect(enText).toContain('PO-99881');
 });
+
+async function englishPdfText(registerEntry: string, name: string) {
+  const bytes = await createIssuedInvoicePdfBuffer(
+    { ...fixture.invoice, language: 'en' } as LedgerInvoice,
+    fixture.contact as Contact,
+    { ...fixture.profile.issuer, registerEntry },
+    'cs-CZ',
+    { invoiceDesign: 'classic' },
+  );
+  await mkdir('../output/pdf', { recursive: true });
+  const path = `../output/pdf/${name}.pdf`;
+  await writeFile(path, bytes);
+  // Joins the lines a narrow column wraps.
+  return execFileSync('pdftotext', [path, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ');
+}
+
+it('prints the register entry in English on an English invoice', async () => {
+  const text = await englishPdfText(
+    'Fyzická osoba zapsaná v živnostenském rejstříku.',
+    'register-entry-default-en',
+  );
+
+  expect(text).toContain('Sole trader registered in the Czech Trade Licensing Register.');
+  expect(text).not.toContain('živnostenském');
+});
+
+it('prints a register entry the user wrote unchanged on an English invoice', async () => {
+  const text = await englishPdfText(
+    'Zapsáno v obchodním rejstříku u Městského soudu v Praze, oddíl C, vložka 12345.',
+    'register-entry-custom-en',
+  );
+
+  expect(text).toContain('Městského soudu v Praze, oddíl C, vložka 12345.');
+});

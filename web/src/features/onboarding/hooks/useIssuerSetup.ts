@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { TRADE_REGISTER_ENTRY } from '@tvujdoklad/core/types';
 import { apiLookupAresPersonName, type AresCompany } from '../../../shared/api/ares';
 import { apiLookupIssuerVat, type IssuerVatStatus } from '../../../shared/api/vatRegistry';
 import { aresIssuerFields } from '../../../shared/lib/aresIssuer';
@@ -6,7 +7,6 @@ import {
   draftWithRegistryVat,
   emptyIssuerDraft,
   issuerProblems,
-  tradeRegisterEntry,
   type IssuerDraft,
   type IssuerProblems,
 } from '../model/setup';
@@ -41,7 +41,7 @@ export function useIssuerSetup() {
           ...current,
           ...aresIssuerFields(company, registeredName),
           // The name comes from the trade register, so the person is entered there.
-          registerEntry: registeredName ? tradeRegisterEntry : current.registerEntry,
+          registerEntry: registeredName ? TRADE_REGISTER_ENTRY : current.registerEntry,
         },
         vat,
       ),

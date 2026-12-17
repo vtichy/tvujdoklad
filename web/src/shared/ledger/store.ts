@@ -94,6 +94,7 @@ function invoiceWritePayload(invoice: LedgerInvoice): LedgerInvoiceWritePayload 
     taxableDate: invoice.taxableDate,
     receivedDate: invoice.receivedDate,
     currency: invoice.currency,
+    language: invoice.language,
     variableSymbol: invoice.variableSymbol,
     vatDeductionRatio: invoice.vatDeductionRatio,
     ...(invoice.id.trim() || invoice.documentType === 'creditNote'

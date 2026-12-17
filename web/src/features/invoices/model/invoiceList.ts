@@ -45,7 +45,15 @@ interface InvoiceListSource {
   list: DocumentList | null;
 }
 
-/** Unsaved drafts first, then stored documents; matched by number, text, partner or line. */
+// The vault keeps documents in the order they were last saved, so the list sorts them itself.
+const newestFirst = (a: LedgerInvoice, b: LedgerInvoice) =>
+  b.issueDate.localeCompare(a.issueDate) ||
+  b.number.localeCompare(a.number, 'cs', { numeric: true });
+
+/**
+ * Unsaved drafts first, then stored documents from the newest issue date;
+ * matched by number, text, partner or line.
+ */
 export function visibleInvoices({ invoices, localDrafts, draft, search, list }: InvoiceListSource) {
   const term = search.trim().toLowerCase();
   const matches = (invoice: LedgerInvoice) => {
@@ -66,7 +74,10 @@ export function visibleInvoices({ invoices, localDrafts, draft, search, list }: 
   };
   const shown = (invoice: LedgerInvoice) =>
     draft && draft.id === invoice.id && isLocalDraftId(invoice.id) ? draft : invoice;
-  return [...localDrafts.filter(matches).map(shown), ...invoices.filter(matches).map(shown)];
+  return [
+    ...localDrafts.filter(matches).map(shown),
+    ...invoices.filter(matches).sort(newestFirst).map(shown),
+  ];
 }
 
 /** The selected document, or on a wide layout the first listed one. */

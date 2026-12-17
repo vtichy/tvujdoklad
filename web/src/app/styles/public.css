@@ -795,9 +795,11 @@ html:has(.landing, .docs) {
 }
 
 @media (max-width: 600px) {
+  /* The thumbnail text fills the lower left on a narrow screen; the strip above the app is free. */
   .video-play {
+    top: var(--space-2);
     right: var(--space-2);
-    bottom: var(--space-2);
+    bottom: auto;
     padding: var(--space-1) var(--space-3);
     font-size: var(--text-xs);
   }

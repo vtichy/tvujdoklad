@@ -27,8 +27,9 @@ export function VideoPlayer() {
     <a
       className="video-player"
       href={videoWatchUrl()}
-      title="Přehrát video z YouTube"
       onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
+          return;
         event.preventDefault();
         setPlaying(true);
       }}
@@ -36,7 +37,7 @@ export function VideoPlayer() {
       <img src={productVideo.thumbnail} alt="" width="1280" height="720" loading="lazy" />
       <span className="video-play">
         <Icon name="play" size={18} />
-        Přehrát video ({videoDurationLabel()})
+        Přehrát z YouTube · {videoDurationLabel()}
       </span>
     </a>
   );

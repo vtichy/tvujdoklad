@@ -52,8 +52,9 @@ export function Privacy() {
         </li>
         <li>ČNB: datum požadovaného kurzu, nikoli částky ani doklady.</li>
         <li>
-          Google Ireland Limited (YouTube): když na veřejných stránkách spustíte video, přehrávač
-          YouTube získá vaši IP adresu a údaje o prohlížeči. Do spuštění se nic nenačítá.
+          Google Ireland Limited (YouTube): když na veřejných stránkách spustíte video, načte se
+          přehrávač YouTube a Google zpracovává údaje o vašem připojení a prohlížeči podle svých
+          pravidel. Do spuštění se z YouTube nic nenačítá.
         </li>
       </ul>
       <h2 id="cookies">Prohlížeč a měření návštěvnosti</h2>

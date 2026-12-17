@@ -6,7 +6,7 @@ function aiImportNote({ aiAvailable, aiProvider, aiMonthlyLimit }: HelpInstallat
     return 'AI import zde nyní není dostupný, doklady proto zadávejte ručně.';
   if (aiAvailable === null)
     return 'Kde je dostupný AI import, načtete doklad z PDF nebo fotografie. Vybrané soubory se přitom odešlou na server a službě, která z nich rozpozná údaje. Načtené údaje vždy porovnejte s originálem.';
-  return `Pro načtení PDF nebo fotografie zvolte Importovat doklad a vyberte soubory. Jeden soubor může obsahovat i více faktur nebo účtenek. Tlačítkem Odeslat a importovat potvrdíte jejich odeslání na server a ${aiRecipient(aiProvider)}. PDF může mít nejvýše 12 stran. Načtené údaje se uloží do evidence, kde je porovnejte s originálem. Měsíčně máte ${aiMonthlyLimit} pokusů, počítá se i neúspěšné zpracování.`;
+  return `Pro načtení PDF nebo fotografie zvolte Importovat doklad a vyberte soubory. Každý doklad vyberte jako samostatný soubor. Tlačítkem Odeslat a importovat potvrdíte jejich odeslání na server a ${aiRecipient(aiProvider)}. PDF může mít nejvýše 12 stran. Načtené údaje se uloží do evidence, kde je porovnejte s originálem. Měsíčně máte ${aiMonthlyLimit} pokusů, počítá se i neúspěšné zpracování.`;
 }
 
 /** Topics about everyday work: documents, VAT and income tax. */

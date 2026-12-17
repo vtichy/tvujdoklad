@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { validateXML } from 'xmllint-wasm';
 import { ArchiveStorage } from '../src/archive.ts';
-import { importDocuments } from '../src/import.ts';
+import { importDocument } from '../src/import.ts';
 import { isdocXml, parseIsdoc } from '../src/isdoc.ts';
 import { VaultSession } from '../src/vault.ts';
 import type { Contact, LedgerInvoice } from '../src/types.ts';
@@ -29,14 +29,13 @@ async function assertValidIsdoc(xml: string) {
 async function importedIsdoc(xml: string) {
   const session = new VaultSession(new ArchiveStorage());
   await session.create('Synthetic ISDOC import password!');
-  const result = await importDocuments(
+  return importDocument(
     session,
-    { documents: [parseIsdoc(xml, 'received')] },
+    parseIsdoc(xml, 'received'),
     new File([xml], 'invoice.isdoc', { type: 'text/xml' }),
     { kind: 'received', documentType: 'invoice', receivedDate: null },
     (await session.manifest()).id,
   );
-  return result.documents[0];
 }
 
 /** The supplier's final invoice for 100 000 CZK + 21 % after an advance of 60 500 CZK taxed earlier. */

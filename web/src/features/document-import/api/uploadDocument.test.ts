@@ -55,20 +55,19 @@ it.each([
       expect(JSON.parse(options?.body as string).pages).toEqual([
         { mimeType: 'image/png', base64: 'cGFnZQ==' },
       ]);
-      return Response.json({ documents: [document] });
+      return Response.json({ document });
     });
     const result = await uploadDocument(
       file,
       { kind: 'received', documentType: 'invoice', receivedDate: '2026-10-05' },
       new AbortController().signal,
     );
-    expect(result.documents).toHaveLength(1);
-    expect(result.documents[0].invoice.totalWithVat).toBe(total);
-    expect(result.documents[0].duplicate).toBe(false);
+    expect(result.invoice.totalWithVat).toBe(total);
+    expect(result.duplicate).toBe(false);
     const data = await vaultSession.read();
-    expect(
-      data.invoices.find((invoice) => invoice.id === result.documents[0].invoice.id)?.totalWithVat,
-    ).toBe(total);
+    expect(data.invoices.find((invoice) => invoice.id === result.invoice.id)?.totalWithVat).toBe(
+      total,
+    );
     expect(data.attachments).toHaveLength(1);
     expect(new TextDecoder().decode(await vaultSession.attachment(data.attachments[0].id))).toBe(
       bytes,
@@ -77,52 +76,39 @@ it.each([
   },
 );
 
-it('reads the same file again and reports its documents as already saved', async () => {
+it('reports a file already saved without reading it again', async () => {
   vi.stubGlobal('crypto', webcrypto);
   vi.stubGlobal('File', NodeFile);
   vi.stubGlobal('indexedDB', new IDBFactory());
   activeStorage.useBrowser();
   await vaultSession.create('Synthetic browser import password!');
-  const id = crypto.randomUUID();
   setAccountAccess(
     {
       paidUntil: new Date(Date.now() + 86400000).toISOString(),
       storageEnabled: true,
       aiAvailable: true,
     },
-    id,
+    crypto.randomUUID(),
   );
-  const bytes = '%PDF-1.7\nSynthetic multi-document original';
-  const file = new File([bytes], 'receipts.pdf', { type: 'application/pdf' });
-  const network = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
-    Response.json({
-      documents: [document, { ...roundedDocument, number: 'SYN-2026-002' }],
-    }),
-  );
-  const first = await uploadDocument(
-    file,
-    { kind: 'received', documentType: 'receipt', receivedDate: '2026-10-05' },
-    new AbortController().signal,
-  );
-  expect(first.documents.map((item) => item.invoice.number)).toEqual([
-    'SYN-2026-001',
-    'SYN-2026-002',
-  ]);
-  expect(first.failed).toEqual([]);
-  const data = await vaultSession.read();
-  expect(data.invoices).toHaveLength(2);
-  expect(data.attachments).toHaveLength(2);
-  expect(network).toHaveBeenCalledTimes(1);
+  const file = new File(['%PDF-1.7\nSynthetic original'], 'receipt.pdf', {
+    type: 'application/pdf',
+  });
+  const network = vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async () => Response.json({ document }));
+  const options = {
+    kind: 'received',
+    documentType: 'receipt',
+    receivedDate: '2026-10-05',
+  } as const;
+  const first = await uploadDocument(file, options, new AbortController().signal);
 
-  const replay = await uploadDocument(
-    file,
-    { kind: 'received', documentType: 'receipt', receivedDate: '2026-10-05' },
-    new AbortController().signal,
-  );
-  expect(replay.documents).toHaveLength(2);
-  expect(replay.documents.every((item) => item.duplicate)).toBe(true);
-  expect((await vaultSession.read()).invoices).toHaveLength(2);
-  expect(network).toHaveBeenCalledTimes(2);
+  const replay = await uploadDocument(file, options, new AbortController().signal);
+
+  expect(replay.duplicate).toBe(true);
+  expect(replay.invoice.id).toBe(first.invoice.id);
+  expect((await vaultSession.read()).invoices).toHaveLength(1);
+  expect(network).toHaveBeenCalledTimes(1);
 });
 
 const isdoc = isdocXml(
@@ -150,7 +136,7 @@ it('imports an ISDOC file without an account or a network call', async () => {
     new AbortController().signal,
   );
 
-  expect(result.documents[0].invoice.number).toBe(issued.invoice.number);
+  expect(result.invoice.number).toBe(issued.invoice.number);
   expect((await vaultSession.read()).invoices[0].totalWithVat).toBe(issued.invoice.totalWithVat);
   expect(network).not.toHaveBeenCalled();
 });
@@ -166,8 +152,8 @@ it('reads the ISDOC attached to a PDF instead of sending the PDF to AI', async (
     new AbortController().signal,
   );
 
-  expect(result.documents[0].invoice.totalWithVat).toBe(issued.invoice.totalWithVat);
-  expect(result.documents[0].warnings).toEqual([]);
+  expect(result.invoice.totalWithVat).toBe(issued.invoice.totalWithVat);
+  expect(result.warnings).toEqual([]);
   expect(network).not.toHaveBeenCalled();
 });
 
@@ -181,7 +167,7 @@ it('lets AI read a PDF whose attached ISDOC is not supported and says so', async
     },
     crypto.randomUUID(),
   );
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ documents: [document] }));
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ document }));
   attachedIsdoc.mockResolvedValueOnce(isdoc.replace('<DocumentType>1<', '<DocumentType>4<'));
 
   const result = await uploadDocument(
@@ -190,8 +176,8 @@ it('lets AI read a PDF whose attached ISDOC is not supported and says so', async
     new AbortController().signal,
   );
 
-  expect(result.documents[0].invoice.number).toBe(document.number);
-  expect(result.documents[0].warnings[0]).toContain('Vložený ISDOC aplikace načíst neumí');
+  expect(result.invoice.number).toBe(document.number);
+  expect(result.warnings[0]).toContain('Vložený ISDOC aplikace načíst neumí');
 });
 
 it('explains that a PDF with an unsupported ISDOC needs AI import when no account is signed in', async () => {

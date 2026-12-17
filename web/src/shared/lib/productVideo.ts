@@ -31,7 +31,7 @@ export const videoWatchUrl = (startSeconds = 0) =>
   `https://www.youtube.com/watch?v=${productVideo.youtubeId}` +
   (startSeconds ? `&t=${startSeconds}s` : '');
 
-export const videoDurationLabel = () => {
-  const seconds = productVideo.durationSeconds;
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-};
+export const videoTimeLabel = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+export const videoDurationLabel = () => videoTimeLabel(productVideo.durationSeconds);

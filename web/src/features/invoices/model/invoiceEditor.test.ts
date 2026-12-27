@@ -237,6 +237,27 @@ describe('issued EU B2B service and English PDF transitions', () => {
     expect(backDomestic.vatAmount).toBe(210);
   });
 
+  it('switches a service invoice between EUR for the EU and USD outside it, without VAT in both', () => {
+    const intro = 'Fakturujeme Vám za dodané služby:';
+    const domestic = invoice({ currency: 'CZK', textBeforeLines: intro, lines: [taxedLine] });
+    const outsideEu = {
+      ...domestic,
+      ...issuedVatRegimePatch(domestic, 'nonEuService', 21, intro),
+    };
+    expect(outsideEu).toMatchObject({
+      vatRegime: 'nonEuService',
+      currency: 'USD',
+      language: 'en',
+      vatAmount: 0,
+      totalWithVat: 1000,
+    });
+    expect(issuedVatRegimePatch(outsideEu, 'euService', 21, intro)).toMatchObject({
+      vatRegime: 'euService',
+      currency: 'EUR',
+      totalWithVat: 1000,
+    });
+  });
+
   it('swaps only default intro text when switching PDF language, preserving custom text', () => {
     const withDefault = invoice({
       language: 'cs',

@@ -76,6 +76,7 @@ test('representative VAT scenarios including non-EU services, credit notes, part
     companyName: 'US Tools Inc.',
     ico: '',
     dic: '',
+    country: 'USA',
   });
   const sample = golden.ledger.invoices.find((item) => item.kind === 'received')!;
   const makeInvoice = (
@@ -174,12 +175,23 @@ test('representative VAT scenarios including non-EU services, credit notes, part
       vatRegime: 'euService',
     }),
   );
+  // Issued service to a business outside the EU in USD (row 26 only)
+  putInvoice(
+    data,
+    makeInvoice('issued', usPartner.id, 2000, 0, {
+      number: '20260004',
+      currency: 'USD',
+      language: 'en',
+      vatRegime: 'nonEuService',
+    }),
+  );
   data.exchangeRates['EUR:2026-10-10'] = '25.2';
   data.exchangeRates['USD:2026-10-10'] = '23.1';
 
   const result = calculateVat(data, period);
   assert.equal(result.shvRequired, true);
   assert.equal(result.euServicesOutputBase, 25206);
+  assert.equal(result.nonEuServicesOutputBase, 46200);
   await assertValidXml(result.dphXml, dphSchema, 'dph-full.xml');
   await assertValidXml(result.khXml, khSchema, 'kh-full.xml');
   await assertValidXml(result.shvXml, shvSchema, 'shv-full.xml');

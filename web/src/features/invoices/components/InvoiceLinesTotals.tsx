@@ -1,12 +1,12 @@
-import { isIssuedEuService } from '@tvujdoklad/core/ledger';
+import { isIssuedEuService, isIssuedServiceAbroad } from '@tvujdoklad/core/ledger';
 import type { LedgerInvoice } from '@tvujdoklad/core/types';
 import { invoiceTotalsFromLines } from '@tvujdoklad/core/money';
 import { formatMoney } from '../../../shared/lib/money';
 import { payableTotalLabel } from '../model/invoiceLines';
 
 export function InvoiceLinesTotals({ invoice }: { invoice: LedgerInvoice }) {
-  const euReverseCharge = isIssuedEuService(invoice);
-  const showVat = invoice.vatPayer && !euReverseCharge;
+  const serviceAbroad = isIssuedServiceAbroad(invoice);
+  const showVat = invoice.vatPayer && !serviceAbroad;
   const lineTotals = invoiceTotalsFromLines(invoice.lines);
   return (
     <footer className="line-items-totals" aria-label="Součet položek">
@@ -25,10 +25,12 @@ export function InvoiceLinesTotals({ invoice }: { invoice: LedgerInvoice }) {
               <strong>{formatMoney(lineTotals.vatAmount, invoice.currency)}</strong>
             </div>
           )}
-          {euReverseCharge && (
+          {serviceAbroad && (
             <div className="line-items-totals-row">
               <span>Režim DPH</span>
-              <strong>Daň odvede zákazník</strong>
+              <strong>
+                {isIssuedEuService(invoice) ? 'Daň odvede zákazník' : 'Bez české DPH'}
+              </strong>
             </div>
           )}
           <div className="line-items-totals-row">

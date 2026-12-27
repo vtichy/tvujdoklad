@@ -43,10 +43,12 @@ export const workTopics = (installation: HelpInstallation): HelpTopic[] => [
         ],
       },
       {
-        title: 'Anglická faktura a služba do jiné země EU',
+        title: 'Anglická faktura a služba pro firmu v zahraničí',
         paragraphs: [
           'V poli Jazyk PDF můžete u faktury zvolit angličtinu. Popisky a výchozí údaj o zápisu v živnostenském rejstříku se vytisknou anglicky. Názvy položek a vlastní text údaje o zápisu zůstanou tak, jak je napíšete.',
           'Když jako plátce DPH fakturujete službu podnikateli v jiné zemi EU, zvolte v poli Režim DPH možnost Služba do EU, daň odvede zákazník. Faktura je bez DPH a odběratel na ní musí mít platné DIČ své země. Měnu vyberete z korun, eur, zlotých a amerických dolarů. Faktura vstoupí do řádku 21 přiznání k DPH a do souhrnného hlášení.',
+          'Službu pro firmu mimo EU, například v USA, fakturujte v režimu Služba pro firmu mimo EU. Faktura je bez DPH, měna se nastaví na americké dolary a odběratel musí mít vyplněnou zemi mimo EU. Částka se přepočítá kurzem ČNB ke dni plnění a vstoupí do řádku 26 přiznání k DPH, do kontrolního ani souhrnného hlášení nepatří. Datem plnění je den poskytnutí služby, nebo den vystavení faktury, pokud ji vystavíte dřív. Uschovejte si doklad, že je odběratel podnikatel, například jeho daňové číslo nebo výpis z rejstříku.',
+          'Režim nepoužívejte pro zboží, soukromé osoby a služby se zvláštními pravidly, například u nemovitosti, vstupné, stravování nebo krátkodobý pronájem vozidla.',
         ],
       },
       {
@@ -91,7 +93,7 @@ export const workTopics = (installation: HelpInstallation): HelpTopic[] => [
       {
         title: 'Doklady v cizí měně',
         paragraphs: [
-          'Přijaté doklady lze vést v korunách, eurech, zlotých a amerických dolarech. U dokladů se samovyměřením v cizí měně se doplní kurz ČNB ke dni plnění, u zboží z EU ke dni vystavení dokladu, nejpozději k 15. dni následujícího měsíce. Kurz můžete změnit ručně. Faktury vystavujete v korunách, jinou měnu lze zvolit jen u služby do jiné země EU. Přehled sčítá jen doklady v korunách.',
+          'Přijaté doklady lze vést v korunách, eurech, zlotých a amerických dolarech. U dokladů se samovyměřením v cizí měně se doplní kurz ČNB ke dni plnění, u zboží z EU ke dni vystavení dokladu, nejpozději k 15. dni následujícího měsíce. Kurz můžete změnit ručně. Faktury vystavujete v korunách, jinou měnu lze zvolit jen u služby pro firmu v zahraničí. Přehled sčítá jen doklady v korunách.',
         ],
       },
     ],

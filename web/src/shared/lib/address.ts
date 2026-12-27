@@ -1,3 +1,11 @@
+import { euCountryCode } from '@tvujdoklad/core/country';
+
+/** A contact's postcode: the Czech and Slovak spacing applies only to addresses there. */
+export function formatContactZip(zip: string | undefined, country: string | undefined): string {
+  const czechFormat = !country?.trim() || ['CZ', 'SK'].includes(euCountryCode(country) ?? '');
+  return czechFormat ? formatCzechZip(zip) : (zip ?? '').trim();
+}
+
 export function formatCzechZip(value: string | undefined): string {
   const raw = (value ?? '').trim();
   const digits = raw.replace(/\D/g, '');

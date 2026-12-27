@@ -187,6 +187,7 @@ export const invoiceGuides: Guide[] = [
         heading: 'Když daň přiznává odběratel',
         paragraphs: [
           'U služby pro podnikatele v jiné zemi EU přiznává daň odběratel. Faktura je bez DPH, uvádí DIČ odběratele a sdělení „daň odvede zákazník“.',
+          'Služba pro firmu mimo EU má podle základního pravidla místo plnění mimo Česko. Faktura je bez české DPH a plátce ji uvádí v řádku 26 přiznání.',
         ],
       },
       {

@@ -45,8 +45,13 @@ describe('client VAT engine compared with independent Kotlin results', () => {
       expect(values).toEqual({
         ...expected,
         euServicesOutputBase: 0,
+        nonEuServicesOutputBase: 0,
         shvRequired: false,
-        includedInvoices: expectedInvoices.map((item) => ({ ...item, euServiceBase: 0 })),
+        includedInvoices: expectedInvoices.map((item) => ({
+          ...item,
+          euServiceBase: 0,
+          nonEuServiceBase: 0,
+        })),
         period: month ? { year, type: 'month', month } : { year, type: 'quarter', quarter },
       });
       expect(xmlValues(dphXml)).toEqual(xmlValues(expectedDph));

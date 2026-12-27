@@ -71,7 +71,7 @@ ${landingFeatures(config.aiAvailable)
 
 ## Pro koho se hodí a pro koho ne
 
-- Hodí se pro: české živnostníky (OSVČ), plátce i neplátce DPH, kteří vystavují tuzemské faktury v korunách nebo faktury za služby do jiné země EU, evidují úhrady, připravují měsíční nebo čtvrtletní DPH a kontrolní hlášení do EPO, nebo počítají daň z příjmů s výdajovým paušálem.
+- Hodí se pro: české živnostníky (OSVČ), plátce i neplátce DPH, kteří vystavují tuzemské faktury v korunách nebo faktury za služby pro firmy v zahraničí, evidují úhrady, připravují měsíční nebo čtvrtletní DPH a kontrolní hlášení do EPO, nebo počítají daň z příjmů s výdajovým paušálem.
 - Nehodí se pro: firmy vedoucí podvojné účetnictví nebo mzdy, režim jednoho správního místa (OSS), tuzemské přenesení daňové povinnosti, zálohové faktury, tuzemské faktury v cizí měně a automatické párování bankovních výpisů.
 
 ## Cena

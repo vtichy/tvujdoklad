@@ -185,7 +185,7 @@ export const dataTopics = ({
     steps: [],
     notes: [
       'Neplátci: vydané faktury, úhrady a daň z příjmů v rozsahu popsaném u průvodce.',
-      'Plátci (fyzické osoby): běžné tuzemské korunové doklady se sazbami 12 a 21 %, účtenky, dobropisy, služby pro podnikatele v jiných zemích EU a pořízení zboží a služeb z EU a služeb od dodavatelů mimo EU se samovyměřením. Měsíční nebo čtvrtletní DPH, kontrolní hlášení a souhrnné hlášení podle Profilu, včetně poměrného odpočtu.',
+      'Plátci (fyzické osoby): běžné tuzemské korunové doklady se sazbami 12 a 21 %, účtenky, dobropisy, služby pro podnikatele v jiných zemích EU i mimo EU a pořízení zboží a služeb z EU a služeb od dodavatelů mimo EU se samovyměřením. Měsíční nebo čtvrtletní DPH, kontrolní hlášení a souhrnné hlášení podle Profilu, včetně poměrného odpočtu.',
       'Protože i výpočty mohou obsahovat chyby, výstupy před použitím zkontrolujte.',
     ],
     details: [
@@ -194,6 +194,7 @@ export const dataTopics = ({
         paragraphs: [],
         items: [
           'prodej zboží do EU a vývoz mimo EU',
+          'služby pro soukromé osoby mimo EU bez české DPH',
           'tuzemské přenesení daňové povinnosti',
           'vydané doklady za osvobozená plnění a tuzemské vydané doklady v cizí měně',
           'dovoz zboží ze zemí mimo EU',
@@ -210,7 +211,7 @@ export const dataTopics = ({
         title: 'Další omezení',
         paragraphs: [
           'Aplikace nevede mzdy ani úplné účetnictví a nevystavuje zálohové faktury. U nepodporovaného režimu daňový export zastaví a označí problém.',
-          'U dokladů se samovyměřením a faktur za služby do EU v cizí měně se doplní kurz ČNB ke dni plnění, u zboží z EU ke dni vystavení dokladu, nejpozději k 15. dni následujícího měsíce. Kurz můžete změnit ručně. Změna režimu DPH v Profilu nemění dříve uložené doklady.',
+          'U dokladů se samovyměřením a faktur za služby do zahraničí v cizí měně se doplní kurz ČNB ke dni plnění, u zboží z EU ke dni vystavení dokladu, nejpozději k 15. dni následujícího měsíce. Kurz můžete změnit ručně. Změna režimu DPH v Profilu nemění dříve uložené doklady.',
         ],
       },
     ],

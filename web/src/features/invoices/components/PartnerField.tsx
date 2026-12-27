@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { AppLedgerDefaults, Contact, LedgerInvoice } from '@tvujdoklad/core/types';
 import { normalizeIco, type AresCompany } from '../../../shared/api/ares';
 import { aresContactPatch, emptyContact } from '../../../shared/ledger/drafts';
-import { formatCzechZip } from '../../../shared/lib/address';
 import { newPartnerOf, newPartnerPatch, partnerRole, withoutPartner } from '../model/invoiceEditor';
 import { contactWithIco, partnerAddress } from '../model/partnerSearch';
 import { PartnerSearch } from './PartnerSearch';
@@ -200,12 +199,7 @@ function NewPartnerFields({
         </label>
         <label>
           PSČ
-          <input
-            inputMode="numeric"
-            value={partner.zip}
-            onChange={(event) => onChange({ zip: event.target.value })}
-            onBlur={(event) => onChange({ zip: formatCzechZip(event.target.value) })}
-          />
+          <input value={partner.zip} onChange={(event) => onChange({ zip: event.target.value })} />
         </label>
         <label>
           Město

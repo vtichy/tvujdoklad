@@ -20,7 +20,7 @@ import {
 } from '../../../shared/editor/useEditorController';
 import { emptyInvoice, emptyInvoiceLine } from '../../../shared/ledger/drafts';
 import { apiDeleteInvoice, apiPutContact, apiPutInvoice } from '../../../shared/ledger/store';
-import { formatCzechZip } from '../../../shared/lib/address';
+import { formatContactZip } from '../../../shared/lib/address';
 import { calendarDateToIsoStorage, isoDateAfterDays } from '../../../shared/lib/dates';
 import {
   invoiceSavePayload,
@@ -74,7 +74,10 @@ export function useInvoiceEditor({
   const linkNewPartner = async (invoice: LedgerInvoice): Promise<LedgerInvoice> => {
     const partner = newPartnerOf(invoice);
     if (!partner) return invoice;
-    const contact = await apiPutContact({ ...partner, zip: formatCzechZip(partner.zip) });
+    const contact = await apiPutContact({
+      ...partner,
+      zip: formatContactZip(partner.zip, partner.country),
+    });
     await refreshLedger();
     const linked = { ...invoice, ...partnerPatch(contact) };
     if (editors.current.invoice.value?.id !== invoice.id) return linked;

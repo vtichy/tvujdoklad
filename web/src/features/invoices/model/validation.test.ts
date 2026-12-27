@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LedgerInvoice } from '@tvujdoklad/core/types';
+import { emptyContact } from '../../../shared/ledger/drafts';
 import { validateLedgerInvoice } from './validation';
 
 function validInvoice(overrides: Partial<LedgerInvoice> = {}): LedgerInvoice {
@@ -61,6 +62,21 @@ function validInvoice(overrides: Partial<LedgerInvoice> = {}): LedgerInvoice {
 }
 
 describe('validateLedgerInvoice', () => {
+  it('asks for a country outside the EU before a new customer of a non-EU service is saved', () => {
+    const problems = (country: string) =>
+      validateLedgerInvoice(
+        validInvoice({
+          kind: 'issued',
+          documentType: 'invoice',
+          vatRegime: 'nonEuService',
+          partnerId: '',
+          partner: { ...emptyContact(), companyName: 'Acme Inc.', country },
+        }),
+      ).filter((problem) => problem.includes('zemi odběratele'));
+    expect(problems('Česká republika')).toHaveLength(1);
+    expect(problems('USA')).toEqual([]);
+  });
+
   it('lets the server number new issued invoices and still requires the supplier number on received invoices', () => {
     expect(
       validateLedgerInvoice(validInvoice({ kind: 'issued', documentType: 'invoice' })),

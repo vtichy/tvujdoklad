@@ -12,6 +12,7 @@ type Props = {
 
 function kindLabel(entry: VatIncludedInvoice): string {
   if (entry.kind === 'issued' && entry.vatMode === 'euService') return 'Služba do EU';
+  if (entry.kind === 'issued' && entry.vatMode === 'nonEuService') return 'Služba mimo EU';
   if (entry.vatMode === 'euService') return 'Služba, dodavatel s DIČ z EU';
   if (entry.vatMode === 'euGoods') return 'Pořízení zboží z EU';
   if (entry.vatMode === 'nonEuService') return 'Služba, dodavatel bez DIČ z EU';
@@ -87,6 +88,12 @@ export function VatDocuments({ entries, rates, onOpen }: Props) {
                   <div>
                     <dt>Řádek 21 a souhrnné hlášení</dt>
                     <dd>{formatMoney(entry.euServiceBase, entry.calculationCurrency)}</dd>
+                  </div>
+                )}
+                {entry.nonEuServiceBase !== 0 && (
+                  <div>
+                    <dt>Řádek 26 přiznání</dt>
+                    <dd>{formatMoney(entry.nonEuServiceBase, entry.calculationCurrency)}</dd>
                   </div>
                 )}
                 {hasOutput && (

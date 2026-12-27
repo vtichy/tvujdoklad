@@ -10,6 +10,7 @@ const response = (quarter = 3): VatCalculateResponse => ({
   returnOutputVat: 21,
   returnInputVat: 0,
   euServicesOutputBase: 0,
+  nonEuServicesOutputBase: 0,
   taxDue: 21,
   excessDeduction: 0,
   khRequired: true,

@@ -8,7 +8,14 @@ import type {
   VatIncludedInvoice,
 } from './types.ts';
 import { decimal, money, sum } from './money.ts';
-import { today, periodDate, validateCorrection, isIssuedEuService } from './ledger.ts';
+import {
+  today,
+  periodDate,
+  validateCorrection,
+  isIssuedEuService,
+  isIssuedNonEuService,
+  isIssuedServiceAbroad,
+} from './ledger.ts';
 import { fail } from './errors.ts';
 import type { LocalLedger } from './model.ts';
 import { isValidCzechVatId, isValidEuVatId, stripXmlControlChars } from './vat-id.ts';
@@ -117,10 +124,11 @@ function validate(invoice: LedgerInvoice, period: TaxPeriod) {
     stop('UNSUPPORTED_VAT_RATE');
   const hasTax = invoice.lines.some((line) => line.lineVatAmount);
   const hasBase = invoice.lines.some((line) => line.lineTotalWithoutVat);
-  if (isIssuedEuService(invoice)) {
-    if (!isValidEuVatId(dic, false)) stop('INVALID_EU_SERVICE_PARTNER');
+  if (isIssuedServiceAbroad(invoice)) {
+    if (isIssuedEuService(invoice) && !isValidEuVatId(dic, false))
+      stop('INVALID_EU_SERVICE_PARTNER');
     if (hasTax || invoice.lines.some((line) => (line.vatRatePercent ?? 0) !== 0))
-      stop('EU_SERVICE_MUST_BE_ZERO_VAT');
+      stop('SERVICE_ABROAD_MUST_BE_ZERO_VAT');
   } else if (invoice.vatRegime !== 'standard') {
     // Only a supplier registered for VAT in another member state belongs to the EU rows; any
     // other supplier not established here is self-assessed as a service from outside the EU.
@@ -156,6 +164,7 @@ interface TaxRow {
   invoice: LedgerInvoice;
   date: string;
   euServiceBase: number;
+  nonEuServiceBase: number;
   base21: number;
   tax21: number;
   base12: number;
@@ -264,11 +273,11 @@ export function calculateVat(data: LocalLedger, period: TaxPeriod): VatCalculate
   });
   const rows: TaxRow[] = selected
     .map((invoice) => {
-      const issuedEuService = isIssuedEuService(invoice);
+      const issuedServiceAbroad = isIssuedServiceAbroad(invoice);
       const selfAssessed = invoice.vatRegime !== 'standard' && invoice.kind === 'received';
       const ratio = invoice.kind === 'received' ? invoice.vatDeductionRatio : 1;
       let rate = decimal(1);
-      if ((selfAssessed || issuedEuService) && invoice.currency !== 'CZK') {
+      if ((selfAssessed || issuedServiceAbroad) && invoice.currency !== 'CZK') {
         const original =
           invoice.documentType === 'creditNote'
             ? data.invoices.find((item) => item.id === invoice.originalInvoiceId)
@@ -279,11 +288,11 @@ export function calculateVat(data: LocalLedger, period: TaxPeriod): VatCalculate
           fail('EXCHANGE_RATE_NOT_FOUND', invoice.number);
         rate = decimal(rawRate);
       }
-      const euServiceBase = issuedEuService
+      const serviceAbroadBase = issuedServiceAbroad
         ? money(decimal(sum(invoice.lines.map((line) => line.lineTotalWithoutVat))).mul(rate))
         : 0;
       const band = (vat: number) =>
-        issuedEuService
+        issuedServiceAbroad
           ? []
           : invoice.lines.filter(
               (line) =>
@@ -302,7 +311,8 @@ export function calculateVat(data: LocalLedger, period: TaxPeriod): VatCalculate
       return {
         invoice,
         date: periodDate(invoice),
-        euServiceBase,
+        euServiceBase: isIssuedEuService(invoice) ? serviceAbroadBase : 0,
+        nonEuServiceBase: isIssuedNonEuService(invoice) ? serviceAbroadBase : 0,
         base21: selfAssessed || invoice.kind === 'issued' ? base(21) : apply(base(21)),
         tax21: selfAssessed || invoice.kind === 'issued' ? tax(21) : apply(tax(21)),
         base12: selfAssessed || invoice.kind === 'issued' ? base(12) : apply(base(12)),
@@ -318,14 +328,20 @@ export function calculateVat(data: LocalLedger, period: TaxPeriod): VatCalculate
         (row.invoice.vatRegime !== 'standard' ||
           row.invoice.kind !== 'received' ||
           row.invoice.vatDeductionRatio > 0) &&
-        [row.base21, row.tax21, row.base12, row.tax12, row.euServiceBase].some(
-          (value) => value !== 0,
-        ),
+        [
+          row.base21,
+          row.tax21,
+          row.base12,
+          row.tax12,
+          row.euServiceBase,
+          row.nonEuServiceBase,
+        ].some((value) => value !== 0),
     );
   const issued = rows.filter(
     (row) => row.invoice.kind === 'issued' && row.invoice.vatRegime === 'standard',
   );
   const issuedEuServices = rows.filter((row) => isIssuedEuService(row.invoice));
+  const issuedNonEuServices = rows.filter((row) => isIssuedNonEuService(row.invoice));
   const received = rows.filter(
     (row) => row.invoice.kind === 'received' && row.invoice.vatRegime === 'standard',
   );
@@ -346,6 +362,7 @@ export function calculateVat(data: LocalLedger, period: TaxPeriod): VatCalculate
     declarant: person,
     trans: rows.length ? 'A' : 'N',
     pln_sluzby: crowns(total(issuedEuServices, 'euServiceBase')),
+    pln_ost: crowns(total(issuedNonEuServices, 'nonEuServiceBase')),
   };
   const rowFields: [string, TaxRow[], keyof Omit<TaxRow, 'invoice' | 'date'>][] = [
     ['obrat23', issued, 'base21'],
@@ -481,6 +498,7 @@ export function calculateVat(data: LocalLedger, period: TaxPeriod): VatCalculate
       vatAmount: row.invoice.vatAmount,
       totalWithVat: row.invoice.totalWithVat,
       euServiceBase: row.euServiceBase,
+      nonEuServiceBase: row.nonEuServiceBase,
       outputBase21:
         row.invoice.kind === 'issued' || row.invoice.vatRegime !== 'standard' ? row.base21 : 0,
       outputVat21:
@@ -583,6 +601,7 @@ export function calculateVat(data: LocalLedger, period: TaxPeriod): VatCalculate
     returnOutputVat: returnOutput,
     returnInputVat: returnInput,
     euServicesOutputBase: Number(p.pln_sluzby),
+    nonEuServicesOutputBase: Number(p.pln_ost),
     taxDue,
     excessDeduction,
     khRequired: issued.length + received.length + selfAssessed.length > 0,

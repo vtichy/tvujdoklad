@@ -150,15 +150,19 @@ const messages = new Map<string, string>([
   ],
   [
     'UNSUPPORTED_ZERO_RATE_SALE',
-    'Vydaný doklad obsahuje položku bez DPH. Osvobozená plnění, tuzemské přenesení daňové povinnosti ani prodej zboží do zahraničí aplikace do přiznání nezařadí; zpracujte je mimo aplikaci. U služby pro podnikatele v jiné zemi EU zvolte na faktuře v poli Režim DPH možnost Služba do EU, daň odvede zákazník.',
+    'Vydaný doklad obsahuje položku bez DPH. Osvobozená plnění, tuzemské přenesení daňové povinnosti ani prodej zboží do zahraničí aplikace do přiznání nezařadí; zpracujte je mimo aplikaci. U služby pro podnikatele v jiné zemi EU zvolte na faktuře v poli Režim DPH možnost Služba do EU, daň odvede zákazník, u služby pro firmu z jiné země možnost Služba pro firmu mimo EU.',
   ],
   [
     'INVALID_EU_SERVICE_PARTNER',
     'U faktury za službu do EU chybí platné DIČ odběratele z jiné země EU. Doplňte ho v kontaktu, na faktuře zvolte Použít aktuální údaje kontaktu a uložte ji.',
   ],
   [
-    'EU_SERVICE_MUST_BE_ZERO_VAT',
-    'Faktura za službu do EU musí mít u všech položek sazbu DPH 0 % a žádnou daň.',
+    'SERVICE_ABROAD_MUST_BE_ZERO_VAT',
+    'Faktura za službu pro firmu v zahraničí musí mít u všech položek sazbu DPH 0 % a žádnou daň.',
+  ],
+  [
+    'INVALID_NON_EU_CUSTOMER_COUNTRY',
+    'U služby pro firmu mimo EU musí mít odběratel vyplněnou zemi, která není v EU. Opravte ji v kontaktu. Pokud už je faktura uložená, zvolte na ní Použít aktuální údaje kontaktu a uložte ji znovu.',
   ],
   [
     'FOREIGN_STANDARD_VAT',

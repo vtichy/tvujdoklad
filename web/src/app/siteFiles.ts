@@ -18,9 +18,9 @@ const czk = (value: number) => value.toLocaleString('cs-CZ');
 /** Public key served at `/<key>.txt` to verify IndexNow notifications for Bing and Seznam. */
 export const indexNowKey = 'c8f4a91e7b2d4063a5e18f3c9d70b24a';
 
-/** Crawlers may read the public pages; the application and the API hold nothing for them. */
+/** The application stays crawlable because crawlers must fetch it to see its noindex header. */
 export const robotsText = (origin: string) =>
-  `User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`;
+  `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`;
 
 export const sitemapXml = (origin: string) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${publicPaths

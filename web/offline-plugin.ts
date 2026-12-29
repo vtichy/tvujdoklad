@@ -50,9 +50,11 @@ self.addEventListener('fetch', event => {
   const navigation = event.request.mode === 'navigate';
   if (!navigation && !FILES.includes(url.pathname) && !url.pathname.startsWith('/assets/')) return;
   event.respondWith((async () => {
-    // Vite asset names contain content hashes, so cached assets cannot become stale.
+    // An unchanged asset keeps its name across releases, but an older cache may hold it with
+    // outdated response headers. Older caches only serve bundles missing from this release.
     if (url.pathname.startsWith('/assets/')) {
-      const asset = await caches.match(url.pathname);
+      const current = await caches.open(CACHE);
+      const asset = await current.match(url.pathname) || await caches.match(url.pathname);
       if (asset) return asset;
     }
     try {

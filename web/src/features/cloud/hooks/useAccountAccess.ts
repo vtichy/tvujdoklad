@@ -56,6 +56,7 @@ export function useAccountAccess({
     if (initialEmail) setEmail((value) => value || initialEmail);
   }, [initialEmail]);
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
   const [resendAt, setResendAt] = useState(() => loadAccessDraft().resendAt ?? 0);
   const [now, setNow] = useState(Date.now);
   const resendSeconds = Math.max(0, Math.ceil((resendAt - now) / 1000));
@@ -117,6 +118,7 @@ export function useAccountAccess({
       const account = await loginAccount(
         email,
         await accountCredential(email, password),
+        remember,
         () => active.current,
       );
       if (!active.current) return;
@@ -136,6 +138,7 @@ export function useAccountAccess({
       const owner = await loginAccount(
         email,
         await accountCredential(email, password),
+        remember,
         () => active.current,
       );
       if (!active.current) return;
@@ -148,7 +151,7 @@ export function useAccountAccess({
     const result =
       mode === 'register' && (await register(credential)).verificationRequired
         ? { verificationRequired: true as const }
-        : await loginAccount(email, credential, () => active.current);
+        : await loginAccount(email, credential, remember, () => active.current);
     if (result.verificationRequired) {
       setMode('verify');
       setResendAt(Date.now() + 60_000);
@@ -193,6 +196,7 @@ export function useAccountAccess({
     confirmation,
     code,
     showPassword,
+    remember,
     resendSeconds,
     busy,
     error,
@@ -202,6 +206,7 @@ export function useAccountAccess({
     setConfirmation,
     setCode,
     setShowPassword,
+    setRemember,
     changeMode,
     handleSubmit,
     handleResendCode,

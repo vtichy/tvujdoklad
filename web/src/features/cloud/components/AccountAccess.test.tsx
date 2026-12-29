@@ -57,7 +57,7 @@ it('verifies the email once its code is complete and opens the account without a
     { path: '/api/auth/verify-email', body: { email, code: '12345678' } },
     {
       path: '/api/auth/login',
-      body: { email, password: credential, sessionRef: expect.any(String) },
+      body: { email, password: credential, sessionRef: expect.any(String), remember: false },
     },
   ]);
 }, 15000);

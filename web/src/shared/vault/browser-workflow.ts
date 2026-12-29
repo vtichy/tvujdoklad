@@ -5,7 +5,12 @@ import type { LocalLedger } from '@tvujdoklad/core/model';
 import { beginAccountLogout, revokeLoggedOutSession } from '../account/session';
 import { preserveEditorBeforeLock } from './editor-recovery';
 import { localMessage } from '../api/messages';
-import { activeStorage, getSessionLifecycle, vaultSession } from './session';
+import {
+  activeStorage,
+  forgetAccountCredential,
+  getSessionLifecycle,
+  vaultSession,
+} from './session';
 import { setAccountAccess } from '../account/context';
 import { clearAccessDraft } from '../account/access-draft';
 import { captureClosedEditor, discardClosedEditor } from './editor-recovery';
@@ -59,6 +64,7 @@ export async function closeBrowserWorkspace(
       if (revoke) void revokeLoggedOutSession();
       clearAccessDraft();
       window.dispatchEvent(new Event('dock:signedout'));
+      await forgetAccountCredential();
       return 'account';
     }
     if (intent !== 'open-archive') vaultSession.lock();

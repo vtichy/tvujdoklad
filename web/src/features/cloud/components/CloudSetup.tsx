@@ -13,8 +13,13 @@ import { SubscriptionStep } from './SubscriptionStep';
 import { dockApi, DockApiError, type DockConfig } from '../../../shared/api/client';
 import { preserveEditorBeforeLock } from '../../../shared/vault/editor-recovery';
 import { hasOwnBrowserData } from '../../../shared/vault/device-evidence';
-import { activeStorage, getSessionLifecycle, vaultSession } from '../../../shared/vault/session';
-import type { AccountSetup } from '../../../shared/account/vault-transport';
+import {
+  activeStorage,
+  forgetAccountCredential,
+  getSessionLifecycle,
+  vaultSession,
+} from '../../../shared/vault/session';
+import { resumeAccountEvidence, type AccountSetup } from '../../../shared/account/vault-transport';
 
 export function CloudSetup({
   initialMode = 'login',
@@ -35,6 +40,7 @@ export function CloudSetup({
     subscribed: boolean;
   } | null>(null);
   const [sessionPossible, setSessionPossible] = useState(Boolean(accountSessionReference()));
+  const [opening, setOpening] = useState(sessionPossible && !accountLogout());
   const [version, setVersion] = useState(0);
   const lifetime = useRef(0);
   function operation(identity: AccountIdentity) {
@@ -48,6 +54,11 @@ export function CloudSetup({
         throw new DOMException('Account operation canceled', 'AbortError');
     };
   }
+  async function completeAccess() {
+    if (new URLSearchParams(location.search).has('checkout'))
+      setAccount((value) => value && { ...value });
+    else await onComplete();
+  }
   useEffect(() => {
     const expected = lifetime.current;
     void dockApi<DockConfig>('auth/config')
@@ -55,7 +66,7 @@ export function CloudSetup({
       .catch(() => undefined);
     if (!accountLogout())
       void dockApi<AccountIdentity>('auth/me')
-        .then((identity) => {
+        .then(async (identity) => {
           if (
             expected !== lifetime.current ||
             accountLogout() ||
@@ -64,16 +75,24 @@ export function CloudSetup({
             return;
           rememberAccountSession(identity);
           setAccount(identity);
+          if (
+            identity.remembered &&
+            !activeStorage.accountId &&
+            (await resumeAccountEvidence(identity, operation(identity)))
+          )
+            await completeAccess();
         })
         .catch((cause) => {
           if (expected !== lifetime.current) return;
           if (cause instanceof DockApiError && cause.status === 401) {
             setSessionPossible(false);
+            void forgetAccountCredential();
             if (activeStorage.accountId) window.dispatchEvent(new Event('dock:account-expired'));
             return;
           }
           // Metadata only prefills the form. The submitted access operation owns its errors.
-        });
+        })
+        .finally(() => setOpening(false));
     const closed = () => {
       lifetime.current++;
       setAccount(null);
@@ -89,6 +108,8 @@ export function CloudSetup({
       window.removeEventListener('dock:account-closing', closed);
       window.removeEventListener('dock:account-expired', closed);
     };
+    // The saved session is looked up once per mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   async function registrationSource(): Promise<AccountSetup> {
     const database = activeStorage.databaseName;
@@ -149,6 +170,8 @@ export function CloudSetup({
         />
       ) : accountOpen ? (
         <CloudPanel account={account} assertCurrent={operation(account)} />
+      ) : opening ? (
+        <p role="status">Otevírám evidenci…</p>
       ) : (
         <AccountEvidenceAccess
           key={version}
@@ -171,11 +194,7 @@ export function CloudSetup({
               subscribed: Boolean(config?.selfHosted),
             });
           }}
-          onComplete={async () => {
-            if (new URLSearchParams(location.search).has('checkout'))
-              setAccount((value) => value && { ...value });
-            else await onComplete();
-          }}
+          onComplete={completeAccess}
         />
       )}
     </section>

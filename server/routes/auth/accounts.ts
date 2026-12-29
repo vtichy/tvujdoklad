@@ -1,8 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { ServerContext } from '../../app.ts';
 import type { ServerConfig } from '../../config.ts';
 import { body, clientAddress } from '../../http.ts';
 import type { Store } from '../../store.ts';
-import { digest, rateLimit, reject, sessionReference } from '../../auth.ts';
+import { digest, rateLimit, reject, secret, sessionReference } from '../../auth.ts';
 import { mailReady } from '../../mail.ts';
 
 export type Account = { id: string; email: string; password: string; verified_at: number | null };
@@ -25,6 +26,33 @@ export function signedInAccount(store: Store, request: IncomingMessage): Account
 
 export const sessionCookie = (request: IncomingMessage) =>
   request.headers.cookie?.match(/(?:^|;\s*)dock_session=([^;]+)/)?.[1];
+
+const DAY_MS = 86_400_000;
+const rememberedSuffix = '.remembered';
+
+/**
+ * The token itself says whether its device stays signed in. The database stores the digest of the
+ * whole token, so a cookie edited to claim a longer session is not recognized.
+ */
+export const sessionToken = (reference: string, remembered: boolean) =>
+  `${reference}.${secret()}${remembered ? rememberedSuffix : ''}`;
+export const isRemembered = (token = '') => token.endsWith(rememberedSuffix);
+export const sessionLifetime = (token: string) => (isRemembered(token) ? 30 : 7) * DAY_MS;
+
+/** Every use of a remembered session moves its expiry, written at most once a day. */
+export function extendSession(
+  { config, store }: ServerContext,
+  request: IncomingMessage,
+  response: ServerResponse,
+) {
+  const token = sessionCookie(request);
+  if (!token || !isRemembered(token)) return;
+  const expires = Date.now() + sessionLifetime(token);
+  const { changes } = store.db
+    .prepare('UPDATE session SET expires=? WHERE token=? AND expires<?')
+    .run(expires, digest(token), expires - DAY_MS);
+  if (changes) setSessionCookie(config, response, token, sessionLifetime(token) / 1000);
+}
 
 export function setSessionCookie(
   config: ServerConfig,
@@ -53,6 +81,7 @@ export async function credentials(
     password?: string;
     code?: string;
     sessionRef?: unknown;
+    remember?: unknown;
     acceptedVersion?: string;
     setup?: { id?: unknown; kind?: unknown; sourceId?: unknown };
   };

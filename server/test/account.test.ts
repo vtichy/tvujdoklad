@@ -444,6 +444,51 @@ test('explicit login replaces only its cookie session after valid credentials an
   }
 });
 
+test('a remembered session lasts 30 days from its last use and any other session seven days', async (context) => {
+  const runtime = await running();
+  try {
+    const remembered = client(runtime.origin);
+    const ordinary = client(runtime.origin);
+    const email = 'remembered-session@example.test';
+    const password = await accountCredential(email, 'Synthetic remembered password 2026!');
+    await remembered.api('auth/register', {
+      email,
+      password,
+      acceptedVersion: runtime.config.legalVersion,
+    });
+    await remembered.api('auth/verify-email', { email, code: await runtime.emailCode(email) });
+    const day = 86_400_000;
+    const start = Date.now();
+    context.mock.timers.enable({ apis: ['Date'], now: start });
+
+    const login = await remembered.api('auth/login', { email, password, remember: true });
+    assert.equal((await login.json()).remembered, true);
+    const shortLogin = await ordinary.api('auth/login', { email, password });
+    assert.equal((await shortLogin.json()).remembered, false);
+    assert.ok(shortLogin.headers.getSetCookie().every((cookie) => /Max-Age=604800/.test(cookie)));
+
+    context.mock.timers.setTime(start + 6 * day);
+    assert.deepEqual((await ordinary.api('auth/me')).headers.getSetCookie(), []);
+    context.mock.timers.setTime(start + 8 * day);
+    assert.equal((await ordinary.api('auth/me')).status, 401);
+
+    context.mock.timers.setTime(start + 29 * day);
+    const used = await remembered.api('storage/vault');
+    const cookies = used.headers.getSetCookie();
+    assert.deepEqual(
+      cookies.map((cookie) => cookie.split('=')[0]),
+      ['dock_session', 'dock_session_ref'],
+    );
+    assert.ok(cookies.every((cookie) => /Max-Age=2592000/.test(cookie)));
+    context.mock.timers.setTime(start + 58 * day);
+    assert.equal((await remembered.api('auth/me')).status, 200);
+    context.mock.timers.setTime(start + 88 * day + 1);
+    assert.equal((await remembered.api('auth/me')).status, 401);
+  } finally {
+    await runtime.close();
+  }
+});
+
 test('account stores nothing before its storage is paid and then one quota-bounded encrypted evidence', async () => {
   const runtime = await running({
     selfHosted: false,

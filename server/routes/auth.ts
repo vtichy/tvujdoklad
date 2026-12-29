@@ -8,7 +8,7 @@ import { passwordRoutes } from './auth/passwords.ts';
 import { registrationRoutes } from './auth/registration.ts';
 import { sessionRoutes } from './auth/sessions.ts';
 
-export { signedInAccount, type Account } from './auth/accounts.ts';
+export { extendSession, signedInAccount, type Account } from './auth/accounts.ts';
 
 /** What the client may know about this installation. */
 export const clientConfig = (config: ServerConfig) => ({

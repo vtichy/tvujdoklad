@@ -5,6 +5,8 @@ import { VaultSession, type VaultStorage } from '@tvujdoklad/core/vault';
 import type { VaultEnvelope, Sealed } from '@tvujdoklad/core/crypto';
 export { VaultSession, type VaultStorage } from '@tvujdoklad/core/vault';
 const localDatabase = 'tvujdoklad-sqlite';
+const deviceCredentialSlot = 'device-credential';
+const accountCredentialSlot = 'account-credential';
 export class BrowserVaultStorage extends ArchiveStorage {
   constructor(deviceCredential?: unknown, database = localDatabase) {
     const versions = new WeakMap<Uint8Array, string>();
@@ -81,7 +83,7 @@ async function browserArchive(
         return;
       }
       if (change.deviceCredential && change.expected === null)
-        store.put(change.deviceCredential, 'device-credential');
+        store.put(change.deviceCredential, deviceCredentialSlot);
       const size = change.bytes?.length ?? 0;
       const blockSize = 256 * 1024;
       if (change.bytes)
@@ -163,10 +165,19 @@ export function clearLocalSource(
     return () => {};
   });
 }
+export function forgetAccountCredential() {
+  return browserFiles(localDatabase, 'readwrite', (store) => {
+    store.delete(accountCredentialSlot);
+    return () => {};
+  });
+}
 class ActiveVaultStorage implements VaultStorage {
   get databaseName() {
-    if (this.accountId) throw new Error('CLOUD_HAS_NO_LOCAL_DATABASE');
     return this.database;
+  }
+  /** Where this device keeps the key of the open evidence. Browser and account keys never mix. */
+  get credentialSlot() {
+    return this.accountId ? accountCredentialSlot : deviceCredentialSlot;
   }
   accountId: string | null = null;
   private epoch = 0;

@@ -5,11 +5,18 @@ import { webcrypto } from 'node:crypto';
 import { resolve } from 'node:path';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import type { LocalLedger } from '@tvujdoklad/core/model';
+import { accountCredential } from '@tvujdoklad/core/account';
 import { HostedRemote } from '@tvujdoklad/core/remote';
 import { CloudVaultStorage } from '@tvujdoklad/core/cloud-storage';
 import { VaultSession } from '@tvujdoklad/core/vault';
 import { activeStorage, vaultSession, BrowserVaultStorage } from '../vault/session';
-import { prepareAccountEvidence, commitAccountEvidence } from './vault-transport';
+import {
+  changeAccountPassword,
+  commitAccountEvidence,
+  openAccountEvidence,
+  prepareAccountEvidence,
+  resumeAccountEvidence,
+} from './vault-transport';
 import { acceptAccountLogin } from './session';
 import { setAccountAccess } from './context';
 import { browserFiles } from '../vault/browser-files';
@@ -77,7 +84,7 @@ async function registration(kind: 'new' | 'transfer' = 'transfer') {
     kind,
     sourceId: kind === 'transfer' ? source!.id : null,
   };
-  const email = 'direct-transfer@example.test';
+  const email = `direct-transfer-${crypto.randomUUID()}@example.test`;
   expect(
     (
       await api('auth/register', {
@@ -169,4 +176,34 @@ it('never uploads twice when an editor-only source race prevents cleanup after t
   expect(writes).toBe(1);
   expect(await vaultSession.loadEditor()).toEqual({ number: 'Later local draft' });
   expect(await new HostedRemote(fetch).read()).not.toBeNull();
+});
+
+it('reopens a remembered account with the kept key until the account password changes', async () => {
+  const { account, setup } = await registration('new');
+  const remembered = { ...account, remembered: true };
+  await commitAccountEvidence(await prepareAccountEvidence(remembered, password, setup, () => {}));
+  activeStorage.disposeCloud();
+  expect(await resumeAccountEvidence(remembered, () => {})).toBe(true);
+  expect(activeStorage.accountId).toBe(account.id);
+  expect((await vaultSession.read()).invoices).toEqual([]);
+
+  const credential = await accountCredential(account.email, password);
+  await api('auth/forgot-password', { email: account.email });
+  await api('auth/reset-password', {
+    email: account.email,
+    code: await runtime.emailCode(account.email),
+    password: credential,
+  });
+  await api('auth/login', { email: account.email, password: credential });
+  const next = 'Synthetic changed account password 2026!';
+  await changeAccountPassword(remembered, password, next, () => {});
+  await api('auth/login', {
+    email: account.email,
+    password: await accountCredential(account.email, next),
+  });
+  await expect(resumeAccountEvidence(remembered, () => {})).rejects.toThrow(
+    'VAULT_SESSION_EXPIRED',
+  );
+  expect(vaultSession.unlocked).toBe(false);
+  expect((await openAccountEvidence(remembered, next, () => {})).status).toBe('opened');
 });

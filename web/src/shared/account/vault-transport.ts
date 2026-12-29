@@ -14,10 +14,12 @@ import { archiveAttachments } from '@tvujdoklad/core/history';
 import { accountCredential } from '@tvujdoklad/core/account';
 import { HostedRemote, type RemoteVault } from '@tvujdoklad/core/remote';
 import { dockApi, DockApiError, type CloudAccess } from '../api/client';
+import { resumeDeviceEvidence, retainDeviceCredential } from '../vault/device-evidence';
 import {
   activeStorage,
   captureLocalSource,
   clearLocalSource,
+  forgetAccountCredential,
   getSessionLifecycle,
   vaultSession,
   vaultEditorId,
@@ -84,6 +86,33 @@ function activate(account: AccountIdentity, stored: RemoteVault, access: CloudAc
     new CloudVaultStorage(accountRemote(account, guard, undefined, true), stored, guard),
   );
   setAccountAccess(access, account.id);
+}
+async function unlockAccount(
+  account: AccountIdentity,
+  secret: string,
+  recovery: boolean,
+  assertCurrent: () => void,
+) {
+  await vaultSession.unlock(secret, recovery, { assertCurrent });
+  if (account.remembered) await retainDeviceCredential();
+}
+async function activateStored(account: AccountIdentity, assertCurrent: () => void) {
+  const stored = await accountRemote(account, assertCurrent).read();
+  if (!stored) throw new Error('ACCOUNT_VAULT_MISSING');
+  const access = await accountAccess(account, assertCurrent, true);
+  await preserveEditorBeforeLock();
+  assertCurrent();
+  activate(account, stored, access);
+  return stored;
+}
+/** Opens the account without a password on a device whose owner chose to stay signed in. */
+export async function resumeAccountEvidence(account: AccountIdentity, assertCurrent: () => void) {
+  await activateStored(account, assertCurrent);
+  try {
+    return await resumeDeviceEvidence(assertCurrent);
+  } finally {
+    if (!vaultSession.unlocked) activeStorage.disposeCloud();
+  }
 }
 export interface AccountSetup {
   id: string;
@@ -218,7 +247,7 @@ export async function commitAccountEvidence(prepared: PreparedAccountEvidence) {
   const access = await accountAccess(account, assertCurrent, true);
   assertCurrent();
   activate(account, prepared.confirmed, access);
-  await vaultSession.unlock(password, false, { assertCurrent });
+  await unlockAccount(account, password, false, assertCurrent);
 }
 
 export async function changeAccountPassword(
@@ -274,15 +303,10 @@ export async function openAccountEvidence(
   password: string,
   assertCurrent: () => void,
 ): Promise<{ status: 'opened' } | { status: 'recovery'; pending: PendingAccountRecovery }> {
-  const remote = accountRemote(account, assertCurrent);
-  const stored = await remote.read();
-  if (!stored) throw new Error('ACCOUNT_VAULT_MISSING');
-  const access = await accountAccess(account, assertCurrent, true);
-  await preserveEditorBeforeLock();
-  assertCurrent();
-  activate(account, stored, access);
+  await forgetAccountCredential();
+  const stored = await activateStored(account, assertCurrent);
   try {
-    await vaultSession.unlock(password, false, { assertCurrent });
+    await unlockAccount(account, password, false, assertCurrent);
   } catch (cause) {
     if ((cause as Error).message !== 'VAULT_UNLOCK_FAILED') throw cause;
     return {
@@ -343,7 +367,7 @@ export async function prepareAccountRecovery(pending: PendingAccountRecovery, re
       )
         throw new Error('REMOTE_WRITE_CONFLICT');
       activate(account, latest, currentAccess);
-      await vaultSession.unlock(replacement ? password : recovery, !replacement, { assertCurrent });
+      await unlockAccount(account, replacement ? password : recovery, !replacement, assertCurrent);
     },
   };
 }

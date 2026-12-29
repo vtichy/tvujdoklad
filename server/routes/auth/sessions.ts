@@ -1,16 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import type { AccountRoute, Route, ServerContext } from '../../app.ts';
 import { body, json } from '../../http.ts';
-import {
-  checkPassword,
-  digest,
-  passwordHash,
-  reject,
-  secret,
-  sessionReference,
-} from '../../auth.ts';
+import { checkPassword, digest, passwordHash, reject, sessionReference } from '../../auth.ts';
 import { uuid } from '../../validation.ts';
-import { accountByEmail, credentials, sessionCookie, setSessionCookie } from './accounts.ts';
+import {
+  accountByEmail,
+  credentials,
+  isRemembered,
+  sessionCookie,
+  sessionLifetime,
+  sessionToken,
+  setSessionCookie,
+} from './accounts.ts';
 import { issueChallenge } from './challenges.ts';
 
 /** Signing in and out, and the signed-in account. */
@@ -36,20 +37,21 @@ export function sessionRoutes(context: ServerContext) {
     }
     if (input.sessionRef !== undefined && !uuid(input.sessionRef))
       reject(400, 'INVALID_SESSION_REFERENCE', 'Invalid login reference.');
-    const token = `${input.sessionRef ?? randomUUID()}.${secret()}`;
+    const token = sessionToken(input.sessionRef ?? randomUUID(), input.remember === true);
     store.transaction(() => {
       const previous = sessionCookie(request);
       if (previous) store.db.prepare('DELETE FROM session WHERE token=?').run(digest(previous));
       store.db.prepare('DELETE FROM session WHERE expires<?').run(Date.now());
       store.db
         .prepare('INSERT INTO session VALUES(?,?,?)')
-        .run(digest(token), who.id, Date.now() + 7 * 86400000);
+        .run(digest(token), who.id, Date.now() + sessionLifetime(token));
     });
-    setSessionCookie(config, response, token, 7 * 86400);
+    setSessionCookie(config, response, token, sessionLifetime(token) / 1000);
     return json(response, 200, {
       id: who.id,
       email: who.email,
       sessionRef: sessionReference(token),
+      remembered: isRemembered(token),
     });
   };
 
@@ -83,6 +85,7 @@ export function sessionRoutes(context: ServerContext) {
       id: who.id,
       email: who.email,
       sessionRef: sessionReference(sessionCookie(request) ?? ''),
+      remembered: isRemembered(sessionCookie(request)),
     });
 
   return { login, logout, setup, me };

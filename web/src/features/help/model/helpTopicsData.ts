@@ -116,6 +116,13 @@ export const dataTopics = ({
             },
           ]),
       {
+        title: 'Přihlášení bez opakovaného zadávání hesla',
+        paragraphs: [
+          'Při přihlášení můžete zvolit Zůstat přihlášeni na tomto zařízení. Doklady se pak po otevření aplikace načtou z účtu bez hesla. Přihlášení skončí, když aplikaci 30\u00a0dní nepoužijete, odhlásíte se nebo změníte heslo k účtu.',
+          'Doklady otevře i každý, kdo má přístup k odemčenému zařízení. Na sdíleném zařízení proto volbu nezapínejte.',
+        ],
+      },
+      {
         title: 'Ukládání a výpadek připojení',
         paragraphs: [
           'Změny se ukládají přímo do účtu na serveru a v prohlížeči nezůstávají. Při výpadku připojení zůstávají rozepsané změny jen v otevřené kartě. Než kartu zavřete nebo přejdete na jiné zařízení, počkejte na stav Uloženo v účtu.',

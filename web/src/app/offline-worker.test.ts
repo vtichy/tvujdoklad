@@ -160,17 +160,6 @@ it('does not intercept account or financial API requests', async () => {
   expect(app.network).not.toHaveBeenCalled();
 });
 
-it('reuses immutable hashed assets while checking the main page online', async () => {
-  const app = worker();
-  const response = await app.dispatch('fetch', {
-    url: 'https://example.test/assets/current.js',
-    method: 'GET',
-    mode: 'cors',
-  });
-  expect(response).toBe(app.cached);
-  expect(app.network).not.toHaveBeenCalled();
-});
-
 it('prefers the current release over an older cached copy of the same asset', async () => {
   const app = worker();
   app.matchAnyVersion.mockResolvedValue(new Response('copy from an older release'));
@@ -180,6 +169,7 @@ it('prefers the current release over an older cached copy of the same asset', as
     mode: 'cors',
   });
   expect(response).toBe(app.cached);
+  expect(app.network).not.toHaveBeenCalled();
 });
 
 it('keeps serving an older bundle to a tab that still uses it', async () => {

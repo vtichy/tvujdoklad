@@ -27,6 +27,7 @@ test('configured import enforces explicit AI access, preserves stateless input a
     assert(!request.tools);
     const [instructions, selected] = request.messages;
     assert.equal(instructions.role, 'system');
+    assert(instructions.content.includes(`Today is ${new Date().toISOString().slice(0, 10)}.`));
     assert.deepEqual(
       selected.content.map((page: { image_url: { url: string } }) => page.image_url.url),
       [`data:image/png;base64,${pageImage}`, `data:image/png;base64,${pageImage}`],

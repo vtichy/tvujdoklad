@@ -1,10 +1,16 @@
+import { accountLogout, accountSessionReference } from '../../shared/account/session';
 import {
   createDeviceEvidence,
   deviceEvidenceState,
   resumeDeviceEvidence,
 } from '../../shared/vault/device-evidence';
 import { editorState, type EditorState } from '../../shared/vault/editor-recovery';
-import { activeStorage, getSessionLifecycle, vaultSession } from '../../shared/vault/session';
+import {
+  activeStorage,
+  forgetAccountCredential,
+  getSessionLifecycle,
+  vaultSession,
+} from '../../shared/vault/session';
 
 interface WorkspaceStartup {
   exists: boolean;
@@ -25,6 +31,7 @@ export function initializeWorkspace(cloudIntent: boolean) {
           throw new DOMException('Workspace closed', 'AbortError');
       };
       if (!vaultSession.unlocked) activeStorage.useBrowser();
+      if (!accountSessionReference() || accountLogout()) await forgetAccountCredential();
       let value = await vaultSession.storage.read();
       assertCurrent();
       if (!value && vaultSession.unlocked) vaultSession.lock();

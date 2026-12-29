@@ -26,6 +26,24 @@ export function signedInAccount(store: Store, request: IncomingMessage): Account
 export const sessionCookie = (request: IncomingMessage) =>
   request.headers.cookie?.match(/(?:^|;\s*)dock_session=([^;]+)/)?.[1];
 
+const DAY_MS = 86_400_000;
+export const sessionLifetime = 30 * DAY_MS;
+/**
+ * The cookies last a year, because they are set only at login. A cookie sent again with a later
+ * response could arrive after a newer login and replace its cookie.
+ */
+export const sessionCookieAge = 365 * 86_400;
+
+/** Every use of a session moves its expiry, written at most once a day. */
+export function extendSession(store: Store, request: IncomingMessage) {
+  const token = sessionCookie(request);
+  if (!token) return;
+  const expires = Date.now() + sessionLifetime;
+  store.db
+    .prepare('UPDATE session SET expires=? WHERE token=? AND expires<?')
+    .run(expires, digest(token), expires - DAY_MS);
+}
+
 export function setSessionCookie(
   config: ServerConfig,
   response: ServerResponse,

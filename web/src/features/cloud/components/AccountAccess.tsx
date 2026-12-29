@@ -90,9 +90,17 @@ export function AccountAccess({
           />
         )}
         {hasPassword && (
-          <CheckField checked={access.showPassword} onChange={access.setShowPassword}>
-            Zobrazit heslo
-          </CheckField>
+          <>
+            <CheckField checked={access.showPassword} onChange={access.setShowPassword}>
+              Zobrazit heslo
+            </CheckField>
+            <CheckField checked={access.remember} onChange={access.setRemember}>
+              Zůstat přihlášeni na tomto zařízení
+            </CheckField>
+            <p className="access-note">
+              Doklady se pak otevřou bez hesla každému, kdo má přístup k odemčenému zařízení.
+            </p>
+          </>
         )}
         {mode === 'reset' && (
           <PasswordField

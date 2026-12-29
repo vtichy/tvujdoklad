@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { test, archive, button, password } from './fixtures';
 import { running, apiClient, accountRemote } from '../../server/test/runtime';
 import demo from '../../web/public/demo-ledger.json' with { type: 'json' };
@@ -24,9 +24,11 @@ async function cloud() {
   await remote.write(source.envelope, null, []);
   return { runtime, email, identity, remote };
 }
-async function login(page: Page, email: string) {
+const staySignedIn = 'Zůstat přihlášeni na tomto zařízení';
+async function login(page: Page, email: string, { remember = false } = {}) {
   await page.getByLabel('E-mail k účtu', { exact: true }).fill(email);
   await page.getByLabel('Heslo k účtu', { exact: true }).fill(password);
+  await page.getByLabel(staySignedIn, { exact: true }).setChecked(remember);
   await button(page, 'Přihlásit se').click();
   await expect(page.locator('#workspace-content')).toBeVisible();
 }
@@ -272,6 +274,107 @@ test('logout in another tab hides the open cloud editor and retains no durable d
     await expect(page.getByLabel('Číslo', { exact: true })).toHaveValue('CROSS-TAB-HIDDEN-DRAFT');
   } finally {
     await other.close();
+    await runtime.close();
+  }
+});
+
+async function reopen(context: BrowserContext, page: Page, origin: string) {
+  await page.close();
+  const next = await context.newPage();
+  await next.goto(origin + '/app');
+  return next;
+}
+async function keptKeys(page: Page) {
+  const { databases } = await storageAudit(page);
+  return JSON.stringify(databases).split('account-credential').length - 1;
+}
+
+test('a device that stays signed in reopens the account without a password and stores only the wrapped key', async ({
+  page,
+  context,
+}, info) => {
+  const { runtime, email, identity } = await cloud();
+  try {
+    await page.goto(runtime.origin + '/app?cloud');
+    await expect(page.getByLabel(staySignedIn, { exact: true })).not.toBeChecked();
+    await page.screenshot({ path: info.outputPath('stay-signed-in.png'), fullPage: true });
+    await login(page, email, { remember: true });
+    await openIssuedList(page);
+    await button(page, 'Vystavit fakturu').click();
+    await page.getByLabel('Číslo', { exact: true }).fill('REMEMBERED-DRAFT');
+    await expect
+      .poll(() => runtime.store.evidence(identity.id).blob('editor-state:cloud'))
+      .not.toBeNull();
+
+    const reopened = await reopen(context, page, runtime.origin);
+    await expect(reopened.locator('#workspace-content')).toBeVisible();
+    await expect(reopened.getByLabel('Číslo', { exact: true })).toHaveValue('REMEMBERED-DRAFT');
+    const audit = await storageAudit(reopened);
+    zeroAccountBytes(audit);
+    expect(await keptKeys(reopened)).toBe(1);
+    const stored = JSON.stringify(audit);
+    expect(stored).not.toContain(password);
+    expect(stored).not.toContain('REMEMBERED-DRAFT');
+    expect(stored).not.toContain('"extractable":true');
+
+    await reopened.goto(runtime.origin + '/help');
+    await reopened.goBack();
+    await expect(reopened.locator('#workspace-content')).toBeVisible();
+    const restarted = reopened.waitForEvent('load');
+    await reopened.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
+    );
+    await restarted;
+    await expect(reopened.locator('#workspace-content')).toBeVisible();
+    await expect(reopened.getByLabel('Heslo k účtu', { exact: true })).toHaveCount(0);
+  } finally {
+    await runtime.close();
+  }
+});
+
+test('signing out removes the kept key and the next ordinary login keeps none', async ({
+  page,
+  context,
+}) => {
+  const { runtime, email } = await cloud();
+  try {
+    await page.goto(runtime.origin + '/app?cloud');
+    await login(page, email, { remember: true });
+    expect(await keptKeys(page)).toBe(1);
+    await openMenu(page);
+    await button(page, 'Odhlásit se').click();
+    await expect(page.getByLabel('E-mail k účtu', { exact: true })).toBeVisible();
+    await expect.poll(() => keptKeys(page)).toBe(0);
+    await page.reload();
+    await login(page, email);
+    const reopened = await reopen(context, page, runtime.origin);
+    await expect(reopened.getByLabel('Heslo k účtu', { exact: true })).toBeVisible();
+    expect(await keptKeys(reopened)).toBe(0);
+  } finally {
+    await runtime.close();
+  }
+});
+
+test('an expired session asks for the password and removes the kept key', async ({
+  page,
+  context,
+}) => {
+  const { runtime, email, identity } = await cloud();
+  try {
+    await page.goto(runtime.origin + '/app?cloud');
+    await login(page, email, { remember: true });
+    runtime.store.db.prepare('UPDATE session SET expires=0 WHERE account_id=?').run(identity.id);
+    const rejected = await reopen(context, page, runtime.origin);
+    await expect(rejected.getByLabel('Heslo k účtu', { exact: true })).toBeVisible();
+    await expect.poll(() => keptKeys(rejected)).toBe(0);
+
+    await login(rejected, email, { remember: true });
+    expect(await keptKeys(rejected)).toBe(1);
+    await context.clearCookies();
+    const cookieless = await reopen(context, rejected, runtime.origin);
+    await openIssuedList(cookieless);
+    expect(await keptKeys(cookieless)).toBe(0);
+  } finally {
     await runtime.close();
   }
 });

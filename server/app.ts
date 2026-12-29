@@ -9,7 +9,13 @@ import { defaultConfig, type ServerConfig } from './config.ts';
 import { HttpError, reject } from './auth.ts';
 import { AccountMail } from './mail.ts';
 import { Billing } from './billing.ts';
-import { authRoutes, clientConfig, signedInAccount, type Account } from './routes/auth.ts';
+import {
+  authRoutes,
+  clientConfig,
+  extendSession,
+  signedInAccount,
+  type Account,
+} from './routes/auth.ts';
 import { billingRoutes } from './routes/billing.ts';
 import { aiRoutes } from './routes/ai.ts';
 import { storageRoutes } from './routes/storage.ts';
@@ -109,6 +115,7 @@ export function createDockServer(
       const expectedAccount = request.headers['x-tvujdoklad-account'];
       if (expectedAccount && expectedAccount !== who.id)
         reject(409, 'ACCOUNT_CHANGED', 'The signed-in account changed.');
+      extendSession(store, request);
       const accountRoute = accountRoutes.get(`${request.method} ${path}`);
       if (accountRoute) return accountRoute(request, response, who);
       if (await storage.blob(request, response, who, path)) return;

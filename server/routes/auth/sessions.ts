@@ -10,7 +10,14 @@ import {
   sessionReference,
 } from '../../auth.ts';
 import { uuid } from '../../validation.ts';
-import { accountByEmail, credentials, sessionCookie, setSessionCookie } from './accounts.ts';
+import {
+  accountByEmail,
+  credentials,
+  sessionCookie,
+  sessionCookieAge,
+  sessionLifetime,
+  setSessionCookie,
+} from './accounts.ts';
 import { issueChallenge } from './challenges.ts';
 
 /** Signing in and out, and the signed-in account. */
@@ -43,9 +50,9 @@ export function sessionRoutes(context: ServerContext) {
       store.db.prepare('DELETE FROM session WHERE expires<?').run(Date.now());
       store.db
         .prepare('INSERT INTO session VALUES(?,?,?)')
-        .run(digest(token), who.id, Date.now() + 7 * 86400000);
+        .run(digest(token), who.id, Date.now() + sessionLifetime);
     });
-    setSessionCookie(config, response, token, 7 * 86400);
+    setSessionCookie(config, response, token, sessionCookieAge);
     return json(response, 200, {
       id: who.id,
       email: who.email,

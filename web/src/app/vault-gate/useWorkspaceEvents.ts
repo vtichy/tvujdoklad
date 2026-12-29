@@ -160,8 +160,10 @@ export function useWorkspaceEvents(target: WorkspaceEventsTarget) {
         event.returnValue = '';
       }
     };
+    let accountClosed = false;
     const pagehide = () => {
       if (!activeStorage.accountId) return;
+      accountClosed = true;
       discardClosedEditor();
       vaultSession.lock();
       activeStorage.disposeCloud();
@@ -174,7 +176,10 @@ export function useWorkspaceEvents(target: WorkspaceEventsTarget) {
       window.dispatchEvent(new Event('dock:account-closing'));
     };
     const pageshow = (event: PageTransitionEvent) => {
-      if (event.persisted) pagehide();
+      if (!event.persisted) return;
+      pagehide();
+      // The account starts again as after opening the application, with or without a kept key.
+      if (accountClosed) location.reload();
     };
     let hiddenAt = 0;
     const visibility = () => {

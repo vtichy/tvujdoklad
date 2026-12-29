@@ -14,20 +14,20 @@ interface DeviceCredential {
   bootstrapPasswordKey: string | null;
 }
 function deviceOperation() {
-  const database = activeStorage.databaseName;
+  const slot = activeStorage.credentialSlot;
   const lifecycle = getSessionLifecycle();
   return {
-    database,
+    slot,
     assertCurrent: () => {
-      if (database !== activeStorage.databaseName || lifecycle !== getSessionLifecycle())
+      if (slot !== activeStorage.credentialSlot || lifecycle !== getSessionLifecycle())
         throw new Error('ACCOUNT_CHANGED');
     },
   };
 }
 const encoder = new TextEncoder();
-async function credential(database = activeStorage.databaseName) {
-  return browserFiles<DeviceCredential | null>(database, 'readonly', (store) => {
-    const request = store.get('device-credential');
+async function credential(slot = activeStorage.credentialSlot) {
+  return browserFiles<DeviceCredential | null>(activeStorage.databaseName, 'readonly', (store) => {
+    const request = store.get(slot);
     return () => request.result ?? null;
   });
 }
@@ -58,16 +58,16 @@ export async function retainDeviceCredential(session = vaultSession, portable = 
   const operation = deviceOperation();
   const saved = await prepareDeviceCredential(session, portable);
   operation.assertCurrent();
-  await browserFiles(operation.database, 'readwrite', (store) => {
+  await browserFiles(activeStorage.databaseName, 'readwrite', (store) => {
     operation.assertCurrent();
-    store.put(saved, 'device-credential');
+    store.put(saved, operation.slot);
     return () => {};
   });
-  await readDeviceToken(await session.manifest(), operation.database);
+  await readDeviceToken(await session.manifest(), operation.slot);
   operation.assertCurrent();
 }
-async function readDeviceToken(envelope: VaultEnvelope, database = activeStorage.databaseName) {
-  const saved = await credential(database);
+async function readDeviceToken(envelope: VaultEnvelope, slot = activeStorage.credentialSlot) {
+  const saved = await credential(slot);
   if (!saved || saved.id !== envelope.id) return null;
   const bytes = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: saved.iv, additionalData: encoder.encode(saved.id) },
@@ -75,12 +75,12 @@ async function readDeviceToken(envelope: VaultEnvelope, database = activeStorage
     saved.wrapped,
   );
   const token = JSON.parse(new TextDecoder().decode(bytes)) as VaultResume;
-  // Local rewrapping changes portable credentials, not the underlying data key.
-  // Account caches have separate slots and never inherit the local device credential.
-  return { ...token, passwordKey: envelope.passwordKey.data };
+  // A new archive password of browser evidence keeps its device key valid. A new account password
+  // must not, so an account key stays bound to the password it was kept under.
+  return activeStorage.accountId ? token : { ...token, passwordKey: envelope.passwordKey.data };
 }
+/** Opens the evidence, in this browser or in the account, with the key kept on this device. */
 export async function resumeDeviceEvidence(assertCurrent?: () => void) {
-  if (activeStorage.accountId) return false;
   const operation = deviceOperation();
   const check = () => {
     operation.assertCurrent();
@@ -90,7 +90,7 @@ export async function resumeDeviceEvidence(assertCurrent?: () => void) {
   const envelope = await activeStorage.read();
   check();
   if (!envelope) return false;
-  const token = await readDeviceToken(envelope, operation.database);
+  const token = await readDeviceToken(envelope, operation.slot);
   check();
   if (!token) return false;
   await vaultSession.resume(token, { assertCurrent: check });
@@ -100,7 +100,7 @@ export async function deviceEvidenceState() {
   if (activeStorage.accountId) return null;
   const operation = deviceOperation();
   const envelope = await activeStorage.read();
-  const saved = await credential(operation.database);
+  const saved = await credential(operation.slot);
   operation.assertCurrent();
   return saved && saved.id === envelope?.id
     ? { portable: saved.bootstrapPasswordKey !== envelope!.passwordKey.data }
@@ -121,18 +121,18 @@ async function dataHash(value: unknown) {
 export async function hasOwnBrowserData() {
   const operation = deviceOperation();
   const envelope = await activeStorage.read();
-  const saved = await credential(operation.database);
+  const saved = await credential(operation.slot);
   operation.assertCurrent();
   if (!envelope) return false;
   if (!saved?.initialDataHash || saved.id !== envelope.id) return true;
-  const storage = new BrowserVaultStorage(undefined, operation.database);
+  const storage = new BrowserVaultStorage();
   const session = new VaultSession(
     storage,
     undefined,
     sessionStorage.getItem('tvujdoklad.editor.id') ?? '',
   );
   try {
-    const token = await readDeviceToken(envelope, operation.database);
+    const token = await readDeviceToken(envelope, operation.slot);
     if (!token) return true;
     await session.resume(token);
     return (
@@ -201,7 +201,7 @@ async function initializeDeviceEvidence() {
  */
 export async function keepDeviceEvidence() {
   try {
-    if (await credential()) await navigator.storage?.persist?.();
+    if (!activeStorage.accountId && (await credential())) await navigator.storage?.persist?.();
   } catch {
     // Declined or unsupported: the evidence stays usable, only less protected from clearing.
   }

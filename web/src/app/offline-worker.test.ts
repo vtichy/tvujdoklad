@@ -12,6 +12,7 @@ function worker(source = workerSource(['/', '/app', '/assets/current.js'], 'curr
   const handlers = new Map<string, (event: unknown) => void>();
   const cached = new Response('offline application');
   const match = vi.fn().mockResolvedValue(cached);
+  const matchAnyVersion = vi.fn().mockResolvedValue(cached);
   const addAll = vi.fn<(requests: Request[]) => Promise<void>>().mockResolvedValue(undefined);
   const network = vi.fn().mockResolvedValue(new Response('current application'));
   const skipWaiting = vi.fn().mockResolvedValue(undefined);
@@ -25,7 +26,7 @@ function worker(source = workerSource(['/', '/app', '/assets/current.js'], 'curr
       addEventListener: (name: string, handler: (event: unknown) => void) =>
         handlers.set(name, handler),
     },
-    caches: { open: async () => ({ match, addAll }), match },
+    caches: { open: async () => ({ match, addAll }), match: matchAnyVersion },
     fetch: network,
     URL,
     Response,
@@ -51,7 +52,17 @@ function worker(source = workerSource(['/', '/app', '/assets/current.js'], 'curr
   }
   const navigate = () =>
     dispatch('fetch', { url: `${origin}/app`, method: 'GET', mode: 'navigate' });
-  return { dispatch, navigate, network, match, addAll, skipWaiting, claim, cached };
+  return {
+    dispatch,
+    navigate,
+    network,
+    match,
+    matchAnyVersion,
+    addAll,
+    skipWaiting,
+    claim,
+    cached,
+  };
 }
 
 it('opens the current online application even when an older page is cached', async () => {
@@ -149,8 +160,9 @@ it('does not intercept account or financial API requests', async () => {
   expect(app.network).not.toHaveBeenCalled();
 });
 
-it('reuses immutable hashed assets while checking the main page online', async () => {
+it('prefers the current release over an older cached copy of the same asset', async () => {
   const app = worker();
+  app.matchAnyVersion.mockResolvedValue(new Response('copy from an older release'));
   const response = await app.dispatch('fetch', {
     url: 'https://example.test/assets/current.js',
     method: 'GET',
@@ -158,4 +170,17 @@ it('reuses immutable hashed assets while checking the main page online', async (
   });
   expect(response).toBe(app.cached);
   expect(app.network).not.toHaveBeenCalled();
+});
+
+it('keeps serving an older bundle to a tab that still uses it', async () => {
+  const app = worker();
+  const olderBundle = new Response('older bundle');
+  app.match.mockResolvedValue(undefined);
+  app.matchAnyVersion.mockResolvedValue(olderBundle);
+  const response = await app.dispatch('fetch', {
+    url: 'https://example.test/assets/older.js',
+    method: 'GET',
+    mode: 'cors',
+  });
+  expect(response).toBe(olderBundle);
 });

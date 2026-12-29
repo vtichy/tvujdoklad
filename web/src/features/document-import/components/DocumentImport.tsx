@@ -17,12 +17,14 @@ interface Result {
 export function DocumentImport({
   kind,
   documentType,
+  listTitle,
   enabled,
   onCloud,
   onImported,
 }: {
   kind: 'issued' | 'received';
   documentType: 'invoice' | 'receipt';
+  listTitle: string;
   enabled: boolean;
   onCloud: () => void;
   onImported: (invoice: LedgerInvoice) => Promise<void>;
@@ -100,17 +102,7 @@ export function DocumentImport({
   }
   return (
     <div className="document-import">
-      {dragging && (
-        <DropOverlay
-          listTitle={
-            documentType === 'receipt'
-              ? 'Účtenky'
-              : kind === 'issued'
-                ? 'Vydané faktury'
-                : 'Přijaté faktury'
-          }
-        />
-      )}
+      {dragging && <DropOverlay listTitle={listTitle} />}
       <button ref={opener} type="button" className="btn" onClick={() => picker.current?.click()}>
         <Icon name="sparkle" size={16} />
         Importovat doklad

@@ -95,7 +95,7 @@ describe('validateLedgerInvoice', () => {
   });
 
   it.each([
-    { unitPriceWithoutVat: 32.98, accepted: true },
+    { unitPriceWithoutVat: 32.975526, accepted: true },
     { unitPriceWithoutVat: 39.9, accepted: false },
   ])(
     'checks a fuel price of $unitPriceWithoutVat against the line base',

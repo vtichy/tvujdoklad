@@ -117,15 +117,15 @@ test('evidence saved in format version 6 gets unit prices of received documents 
   };
   received.lines = [
     { ...fuel, unitPriceWithoutVat: 39.9 },
-    { ...fuel, unitPriceWithoutVat: 32.975526 },
+    { ...fuel, unitPriceWithoutVat: 32.9755 },
   ];
 
   migrateLedger(old);
 
   assertLedger(old);
   assert.deepEqual(received.lines, [
-    { ...fuel, unitPriceWithoutVat: 32.98 },
     { ...fuel, unitPriceWithoutVat: 32.975526 },
+    { ...fuel, unitPriceWithoutVat: 32.9755 },
   ]);
   assert.deepEqual(issued, issuedBefore);
 });

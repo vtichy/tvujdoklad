@@ -44,8 +44,9 @@ export function lineBaseMatchesRoundedUnitPrice(line: {
   if (![line.quantity, line.unitPriceWithoutVat, line.lineTotalWithoutVat].every(Number.isFinite))
     return false;
 
-  // A unit price rounded to halers differs from the exact one by at most half a haler per unit.
-  const baseTolerance = Math.max(0.05, Math.abs(line.quantity) * 0.005 + 0.005);
+  // Five halers allow for a printed unit price that is rounded. A unit price calculated from the
+  // base has six decimal places, so a very large quantity can differ by more than five halers.
+  const baseTolerance = Math.max(0.05, Math.abs(line.quantity) * 0.0000005 + 0.005);
   return (
     Math.abs(line.quantity * line.unitPriceWithoutVat - line.lineTotalWithoutVat) <= baseTolerance
   );
@@ -64,7 +65,7 @@ export function unitPriceMatchingBase(line: {
   return unitPriceWithoutVat !== null &&
     lineBaseMatchesRoundedUnitPrice({ quantity, unitPriceWithoutVat, lineTotalWithoutVat })
     ? unitPriceWithoutVat
-    : money(decimal(lineTotalWithoutVat).div(quantity));
+    : roundUnitPrice(decimal(lineTotalWithoutVat).div(quantity).toNumber());
 }
 
 function roundUnitPrice(value: number): number {

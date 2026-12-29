@@ -187,7 +187,7 @@ test('a unit price printed with VAT is replaced by the price that gives the line
       },
     ],
   });
-  assert.equal(invoice.lines[0].unitPriceWithoutVat, 32.98);
+  assert.equal(invoice.lines[0].unitPriceWithoutVat, 32.975526);
   assert.equal(invoice.lines[0].lineTotalWithoutVat, 1818.93);
   assert.equal(invoice.totalWithVat, 2200.9);
 });

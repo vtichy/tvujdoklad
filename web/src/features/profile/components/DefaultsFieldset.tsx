@@ -1,4 +1,5 @@
 import type { AppProfile } from '@tvujdoklad/core/types';
+import { Hint } from '../../../shared/ui/Hint';
 import { NumberInput } from '../../../shared/ui/NumberInput';
 import { ProfileField } from './ProfileField';
 import { ProfileSection } from './ProfileSection';
@@ -28,16 +29,35 @@ export function DefaultsFieldset({ defaults, vatPayer, onChange }: DefaultsField
         />
       </ProfileField>
       {vatPayer && (
-        <ProfileField label="Výchozí sazba DPH %">
-          <select
-            value={defaults.defaultVatRatePercent}
-            onChange={(e) => onChange({ defaultVatRatePercent: Number(e.target.value) })}
+        <>
+          <ProfileField label="Výchozí sazba DPH %">
+            <select
+              value={defaults.defaultVatRatePercent}
+              onChange={(e) => onChange({ defaultVatRatePercent: Number(e.target.value) })}
+            >
+              <option value={0}>0 %</option>
+              <option value={12}>12 %</option>
+              <option value={21}>21 %</option>
+            </select>
+          </ProfileField>
+          <ProfileField
+            label="Odpočet DPH u dokladů k vozidlu (%)"
+            hint={
+              <Hint label="Jak se použije odpočet u dokladů k vozidlu">
+                Kolik procent jízd je pro podnikání. AI import toto procento nastaví jako poměrný
+                odpočet u přijatých dokladů za palivo, servis, díly nebo parkování. U auta jen pro
+                podnikání nechte 100. Dříve uložené doklady se nezmění.
+              </Hint>
+            }
           >
-            <option value={0}>0 %</option>
-            <option value={12}>12 %</option>
-            <option value={21}>21 %</option>
-          </select>
-        </ProfileField>
+            <NumberInput
+              value={Number((defaults.vehicleVatDeductionRatio * 100).toFixed(8))}
+              onChange={(percent) =>
+                onChange({ vehicleVatDeductionRatio: (percent ?? Number.NaN) / 100 })
+              }
+            />
+          </ProfileField>
+        </>
       )}
       <ProfileField label="Výchozí měrná jednotka">
         <input

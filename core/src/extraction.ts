@@ -12,6 +12,7 @@ export interface ExtractedDocument {
   documentType: 'invoice' | 'receipt' | 'creditNote' | null;
   originalInvoiceNumber: string | null;
   advanceTaxDocumentNumbers: string[];
+  vehicleRelated: boolean | null;
   vatRegime: VatRegime | null;
   reverseChargeVatRatePercent: number | null;
   totalWithoutVat: number | null;
@@ -61,6 +62,11 @@ export const extractionSchema = object({
     description:
       'Numbers of earlier advance tax documents whose taxed advance this document deducts with a base and VAT. Empty when it deducts none.',
   },
+  vehicleRelated: {
+    type: ['boolean', 'null'],
+    description:
+      'Whether the document is for buying, leasing or running a car or another road vehicle.',
+  },
   vatRegime: {
     type: ['string', 'null'],
     enum: ['standard', 'euService', 'euGoods', 'nonEuService', null],
@@ -104,6 +110,7 @@ export function parseExtraction(value: unknown): ExtractedDocument {
     if (Array.isArray(schema.enum)) return schema.enum.includes(data);
     const types = Array.isArray(schema.type) ? schema.type : [schema.type];
     if (data === null) return types.includes('null');
+    if (types.includes('boolean') && typeof data === 'boolean') return true;
     if (types.includes('string') && typeof data === 'string') return data.length <= 10000;
     if (types.includes('number') && typeof data === 'number')
       return Number.isFinite(data) && Math.abs(data) <= 1e12;

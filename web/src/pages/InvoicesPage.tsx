@@ -3,6 +3,7 @@ import { DocumentImport } from '../features/document-import';
 import {
   InvoiceEditor,
   InvoiceList,
+  documentListTitles,
   listDocumentKind,
   type DocumentList,
   type InvoiceAttachmentsState,
@@ -55,6 +56,7 @@ export function InvoicesPage({
           <DocumentImport
             kind={kind}
             documentType={documentType}
+            listTitle={documentListTitles[list]}
             enabled={canImport}
             onCloud={onOpenImportAccess}
             onImported={editor.showImported}

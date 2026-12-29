@@ -31,6 +31,7 @@ test('an imported receipt can be edited on a phone', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Importovat', exact: true }).click();
   await expect(dialog.getByText(/Uloženo: E2E-2026-001/)).toBeVisible();
   await dialog.getByRole('button', { name: 'Zavřít', exact: true }).click();
+  await expect(page.locator('#workspace-content')).toBeFocused();
 
   await page.getByLabel('Poměrný odpočet DPH', { exact: true }).fill('50');
   await page.getByRole('button', { name: 'Uložit', exact: true }).click();

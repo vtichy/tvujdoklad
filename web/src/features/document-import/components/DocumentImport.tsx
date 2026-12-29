@@ -27,7 +27,8 @@ export function DocumentImport({
 }) {
   const { aiProvider = '' } = useSyncExternalStore(subscribeAccount, getAccountContext);
   const recipient = aiRecipient(aiProvider);
-  const picker = useRef<HTMLInputElement>(null),
+  const opener = useRef<HTMLButtonElement>(null),
+    picker = useRef<HTMLInputElement>(null),
     dialog = useRef<HTMLDialogElement>(null);
   const abort = useRef<AbortController | null>(null);
   const [files, setFiles] = useState<File[]>([]),
@@ -111,7 +112,7 @@ export function DocumentImport({
         select(Array.from(event.dataTransfer.files));
       }}
     >
-      <button type="button" className="btn" onClick={() => picker.current?.click()}>
+      <button ref={opener} type="button" className="btn" onClick={() => picker.current?.click()}>
         <Icon name="sparkle" size={16} />
         Importovat doklad
       </button>
@@ -145,6 +146,9 @@ export function DocumentImport({
             }}
             onClose={() => {
               if (!busy) setFiles([]);
+              // The button that opened the dialog cannot take the focus back while the list is hidden.
+              if (opener.current?.offsetParent === null)
+                document.getElementById('workspace-content')?.focus({ preventScroll: true });
             }}
           >
             <div className="import-summary-dialog-inner">

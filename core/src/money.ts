@@ -21,6 +21,14 @@ export function normalizeVatRatePercent(
   return n;
 }
 
+function decimalPlaces(value: number): number {
+  const text = Math.abs(value).toString().toLowerCase();
+  const [coefficient, exponentText] = text.split('e');
+  const fractionLength = coefficient.split('.')[1]?.length ?? 0;
+  const exponent = Number(exponentText ?? 0);
+  return Math.max(0, fractionLength - exponent);
+}
+
 export function moneyAmountsEqual(left: number, right: number): boolean {
   return Number.isFinite(left) && Number.isFinite(right) && money(left) === money(right);
 }
@@ -44,9 +52,14 @@ export function lineBaseMatchesRoundedUnitPrice(line: {
   if (![line.quantity, line.unitPriceWithoutVat, line.lineTotalWithoutVat].every(Number.isFinite))
     return false;
 
-  // Five halers allow for a printed unit price that is rounded. A unit price calculated from the
-  // base has six decimal places, so a very large quantity can differ by more than five halers.
-  const baseTolerance = Math.max(0.05, Math.abs(line.quantity) * 0.0000005 + 0.005);
+  // Printed unit prices are commonly rounded. Allow at most the rounding error implied by
+  // their displayed precision, capped at five halers so this remains a useful import check.
+  // A unit price calculated from the base has six decimal places. The cap rises only as far as
+  // that rounding needs, which is above five halers from about 90,000 units.
+  const quantity = Math.abs(line.quantity);
+  const unitHalfStep = 0.5 * 10 ** -decimalPlaces(line.unitPriceWithoutVat);
+  const cap = Math.max(0.05, quantity * 0.0000005 + 0.005);
+  const baseTolerance = Math.min(cap, quantity * unitHalfStep + 0.005);
   return (
     Math.abs(line.quantity * line.unitPriceWithoutVat - line.lineTotalWithoutVat) <= baseTolerance
   );

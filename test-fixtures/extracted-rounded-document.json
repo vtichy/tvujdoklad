@@ -10,7 +10,7 @@
   },
   "documentType": "invoice",
   "originalInvoiceNumber": null,
-  "advanceTaxDocumentNumbers": [],
+  "advanceTaxDocumentNumbers": [],"vehicleRelated":false,
   "vatRegime": "standard",
   "reverseChargeVatRatePercent": null,
   "totalWithoutVat": 41312.5,

@@ -20,6 +20,12 @@ export function saveProfile(data: LocalLedger, profile: AppProfile): AppProfile 
     profile.defaults.dueDays > 365
   )
     fail('BAD_REQUEST');
+  if (
+    !Number.isFinite(profile.defaults.vehicleVatDeductionRatio) ||
+    profile.defaults.vehicleVatDeductionRatio < 0 ||
+    profile.defaults.vehicleVatDeductionRatio > 1
+  )
+    fail('INVALID_VAT_DEDUCTION');
   // A payer's tax documents and filings carry the DIČ; the synthetic test identity has none.
   if (
     profile.identityStatus === 'personal' &&

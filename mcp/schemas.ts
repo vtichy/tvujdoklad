@@ -65,6 +65,7 @@ export const profile = z
         contactCountry: text,
         dueDays: z.number().int().min(0).max(365),
         defaultVatRatePercent: amount,
+        vehicleVatDeductionRatio: z.number().min(0).max(1),
         lineUnit: text,
         lineDescription: text,
         invoiceTextBeforeLines: text,

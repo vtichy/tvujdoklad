@@ -12,6 +12,7 @@ import {
   sum,
   computeLineMoneyFromGrossTotal,
   computeLineMoneyFromInputs,
+  unitPriceMatchingBase,
 } from './money.ts';
 import type {
   Contact,
@@ -80,9 +81,11 @@ function invoiceLines(document: ExtractedDocument): InvoiceLine[] {
       description: line.description,
       quantity,
       unit: line.unit ?? 'ks',
-      unitPriceWithoutVat:
-        line.unitPriceWithoutVat ??
-        decimal(totals.lineTotalWithoutVat).div(quantity).toDecimalPlaces(6).toNumber(),
+      unitPriceWithoutVat: unitPriceMatchingBase({
+        quantity,
+        unitPriceWithoutVat: line.unitPriceWithoutVat,
+        lineTotalWithoutVat: totals.lineTotalWithoutVat,
+      }),
       vatRatePercent,
       ...totals,
     };

@@ -54,11 +54,31 @@ export function lineBaseMatchesRoundedUnitPrice(line: {
 
   // Printed unit prices are commonly rounded. Allow at most the rounding error implied by
   // their displayed precision, capped at five halers so this remains a useful import check.
+  // A unit price calculated from the base has six decimal places. The cap rises only as far as
+  // that rounding needs, which is above five halers from about 90,000 units.
+  const quantity = Math.abs(line.quantity);
   const unitHalfStep = 0.5 * 10 ** -decimalPlaces(line.unitPriceWithoutVat);
-  const baseTolerance = Math.min(0.05, Math.abs(line.quantity) * unitHalfStep + 0.005);
+  const cap = Math.max(0.05, quantity * 0.0000005 + 0.005);
+  const baseTolerance = Math.min(cap, quantity * unitHalfStep + 0.005);
   return (
     Math.abs(line.quantity * line.unitPriceWithoutVat - line.lineTotalWithoutVat) <= baseTolerance
   );
+}
+
+/**
+ * The unit price that gives the line base. Documents often print the unit price with VAT or before
+ * a discount; such a price is replaced by the one calculated from the base.
+ */
+export function unitPriceMatchingBase(line: {
+  quantity: number;
+  unitPriceWithoutVat: number | null;
+  lineTotalWithoutVat: number;
+}): number {
+  const { quantity, unitPriceWithoutVat, lineTotalWithoutVat } = line;
+  return unitPriceWithoutVat !== null &&
+    lineBaseMatchesRoundedUnitPrice({ quantity, unitPriceWithoutVat, lineTotalWithoutVat })
+    ? unitPriceWithoutVat
+    : roundUnitPrice(decimal(lineTotalWithoutVat).div(quantity).toNumber());
 }
 
 function roundUnitPrice(value: number): number {

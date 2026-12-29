@@ -167,6 +167,31 @@ test('a final invoice that deducts a taxed advance in full is saved with zero ba
   assert.equal(period.returnInputVat, 0);
 });
 
+test('a unit price printed with VAT is replaced by the price that gives the line base', async () => {
+  // A fuel receipt: 55.16 l at 39.90 CZK including VAT.
+  const invoice = await imported({
+    ...extracted,
+    documentType: 'receipt',
+    totalWithoutVat: 1818.93,
+    vatAmount: 381.97,
+    totalWithVat: 2200.9,
+    lines: [
+      {
+        ...line,
+        quantity: 55.16,
+        unit: 'l',
+        unitPriceWithoutVat: 39.9,
+        totalWithoutVat: 1818.93,
+        vatAmount: 381.97,
+        totalWithVat: 2200.9,
+      },
+    ],
+  });
+  assert.equal(invoice.lines[0].unitPriceWithoutVat, 32.975526);
+  assert.equal(invoice.lines[0].lineTotalWithoutVat, 1818.93);
+  assert.equal(invoice.totalWithVat, 2200.9);
+});
+
 test('a line whose tax does not follow from its base and rate is refused', async () => {
   const mismatched = {
     ...extracted,

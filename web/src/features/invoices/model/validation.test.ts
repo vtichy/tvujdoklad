@@ -94,6 +94,35 @@ describe('validateLedgerInvoice', () => {
     expect(validateLedgerInvoice(invoice)).toEqual([]);
   });
 
+  it.each([
+    { unitPriceWithoutVat: 32.975526, accepted: true },
+    { unitPriceWithoutVat: 39.9, accepted: false },
+  ])(
+    'checks a fuel price of $unitPriceWithoutVat against the line base',
+    ({ unitPriceWithoutVat, accepted }) => {
+      const invoice = validInvoice({
+        lines: [
+          {
+            ...validInvoice().lines[0],
+            quantity: 55.16,
+            unitPriceWithoutVat,
+            vatRatePercent: 21,
+            lineTotalWithoutVat: 1818.93,
+            lineVatAmount: 381.97,
+            lineTotalWithVat: 2200.9,
+          },
+        ],
+        totalWithoutVat: 1818.93,
+        vatAmount: 381.97,
+        totalWithVat: 2200.9,
+      });
+
+      expect(validateLedgerInvoice(invoice)).toEqual(
+        accepted ? [] : ['Řádek 1: základ neodpovídá množství krát jednotková cena.'],
+      );
+    },
+  );
+
   it('accepts IKEA totals calculated from the gross amount', () => {
     const invoice = validInvoice({
       lines: [

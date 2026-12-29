@@ -101,6 +101,35 @@ test('evidence saved in format version 5 keeps the full deduction for vehicle do
   assert.equal(old.profile.defaults.vehicleVatDeductionRatio, 1);
 });
 
+test('evidence saved in format version 6 gets unit prices of received documents that give the line base', () => {
+  const { old } = savedInVersion2();
+  migrateLedger(old);
+  old.version = 6;
+  const [issued, received] = old.invoices as { lines: Record<string, unknown>[] }[];
+  const issuedBefore = structuredClone(issued);
+  const fuel = {
+    ...received.lines[0],
+    quantity: 55.16,
+    vatRatePercent: 21,
+    lineTotalWithoutVat: 1818.93,
+    lineVatAmount: 381.97,
+    lineTotalWithVat: 2200.9,
+  };
+  received.lines = [
+    { ...fuel, unitPriceWithoutVat: 39.9 },
+    { ...fuel, unitPriceWithoutVat: 32.9755 },
+  ];
+
+  migrateLedger(old);
+
+  assertLedger(old);
+  assert.deepEqual(received.lines, [
+    { ...fuel, unitPriceWithoutVat: 32.975526 },
+    { ...fuel, unitPriceWithoutVat: 32.9755 },
+  ]);
+  assert.deepEqual(issued, issuedBefore);
+});
+
 test('a document restored from history into current evidence is upgraded as well', () => {
   const { old } = savedInVersion2();
   old.version = ledgerVersion;

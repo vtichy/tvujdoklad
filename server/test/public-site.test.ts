@@ -154,6 +154,22 @@ test('crawlers find the sitemap and language models a description of the product
   }
 });
 
+test('search engines can crawl the application but do not index it', async () => {
+  const runtime = await running(hosted);
+  try {
+    const robots = await (await fetch(runtime.origin + '/robots.txt')).text();
+    const application = await fetch(runtime.origin + '/app');
+    const landing = await fetch(runtime.origin + '/');
+
+    assert.doesNotMatch(robots, /Disallow: \/app/);
+    assert.equal(application.status, 200);
+    assert.equal(application.headers.get('x-robots-tag'), 'noindex');
+    assert.equal(landing.headers.get('x-robots-tag'), null);
+  } finally {
+    await runtime.close();
+  }
+});
+
 test('trailing slashes and index.html redirect permanently to the canonical address', async () => {
   const runtime = await running(hosted);
   try {

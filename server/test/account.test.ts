@@ -463,6 +463,7 @@ test('a remembered session lasts 30 days from its last use and any other session
 
     const login = await remembered.api('auth/login', { email, password, remember: true });
     assert.equal((await login.json()).remembered, true);
+    assert.ok(login.headers.getSetCookie().every((cookie) => /Max-Age=31536000/.test(cookie)));
     const shortLogin = await ordinary.api('auth/login', { email, password });
     assert.equal((await shortLogin.json()).remembered, false);
     assert.ok(shortLogin.headers.getSetCookie().every((cookie) => /Max-Age=604800/.test(cookie)));
@@ -473,13 +474,7 @@ test('a remembered session lasts 30 days from its last use and any other session
     assert.equal((await ordinary.api('auth/me')).status, 401);
 
     context.mock.timers.setTime(start + 29 * day);
-    const used = await remembered.api('storage/vault');
-    const cookies = used.headers.getSetCookie();
-    assert.deepEqual(
-      cookies.map((cookie) => cookie.split('=')[0]),
-      ['dock_session', 'dock_session_ref'],
-    );
-    assert.ok(cookies.every((cookie) => /Max-Age=2592000/.test(cookie)));
+    assert.deepEqual((await remembered.api('storage/vault')).headers.getSetCookie(), []);
     context.mock.timers.setTime(start + 58 * day);
     assert.equal((await remembered.api('auth/me')).status, 200);
     context.mock.timers.setTime(start + 88 * day + 1);

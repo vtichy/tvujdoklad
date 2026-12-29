@@ -118,7 +118,7 @@ export const dataTopics = ({
       {
         title: 'Přihlášení bez opakovaného zadávání hesla',
         paragraphs: [
-          'Při přihlášení můžete zvolit Zůstat přihlášeni na tomto zařízení. Doklady se pak po otevření aplikace načtou z účtu bez hesla. Přihlášení skončí, když aplikaci 30\u00a0dní nepoužijete, odhlásíte se nebo změníte heslo k účtu.',
+          'Při přihlášení můžete zvolit Zůstat přihlášeni na tomto zařízení. Doklady se pak po otevření aplikace načtou z účtu bez hesla. Přihlášení skončí, když aplikaci 30\u00a0dní nepoužijete, odhlásíte se nebo změníte heslo k účtu, nejpozději však po roce.',
           'Doklady otevře i každý, kdo má přístup k odemčenému zařízení. Na sdíleném zařízení proto volbu nezapínejte.',
         ],
       },

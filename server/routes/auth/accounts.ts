@@ -1,5 +1,4 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { ServerContext } from '../../app.ts';
 import type { ServerConfig } from '../../config.ts';
 import { body, clientAddress } from '../../http.ts';
 import type { Store } from '../../store.ts';
@@ -38,20 +37,20 @@ export const sessionToken = (reference: string, remembered: boolean) =>
   `${reference}.${secret()}${remembered ? rememberedSuffix : ''}`;
 export const isRemembered = (token = '') => token.endsWith(rememberedSuffix);
 export const sessionLifetime = (token: string) => (isRemembered(token) ? 30 : 7) * DAY_MS;
+/**
+ * The cookies of a remembered session last a year, because they are set only at login. A cookie
+ * sent again with a later response could arrive after a newer login and replace its cookie.
+ */
+export const sessionCookieAge = (token: string) => (isRemembered(token) ? 365 : 7) * 86_400;
 
 /** Every use of a remembered session moves its expiry, written at most once a day. */
-export function extendSession(
-  { config, store }: ServerContext,
-  request: IncomingMessage,
-  response: ServerResponse,
-) {
+export function extendSession(store: Store, request: IncomingMessage) {
   const token = sessionCookie(request);
   if (!token || !isRemembered(token)) return;
   const expires = Date.now() + sessionLifetime(token);
-  const { changes } = store.db
+  store.db
     .prepare('UPDATE session SET expires=? WHERE token=? AND expires<?')
     .run(expires, digest(token), expires - DAY_MS);
-  if (changes) setSessionCookie(config, response, token, sessionLifetime(token) / 1000);
 }
 
 export function setSessionCookie(

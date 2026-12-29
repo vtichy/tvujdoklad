@@ -94,7 +94,8 @@ async function unlockAccount(
   assertCurrent: () => void,
 ) {
   await vaultSession.unlock(secret, recovery, { assertCurrent });
-  if (account.remembered) await retainDeviceCredential();
+  // Without the kept key the evidence is open all the same and asks for the password next time.
+  if (account.remembered) await retainDeviceCredential().catch(() => undefined);
 }
 async function activateStored(account: AccountIdentity, assertCurrent: () => void) {
   const stored = await accountRemote(account, assertCurrent).read();

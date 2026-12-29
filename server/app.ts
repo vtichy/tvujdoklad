@@ -115,7 +115,7 @@ export function createDockServer(
       const expectedAccount = request.headers['x-tvujdoklad-account'];
       if (expectedAccount && expectedAccount !== who.id)
         reject(409, 'ACCOUNT_CHANGED', 'The signed-in account changed.');
-      extendSession(context, request, response);
+      extendSession(store, request);
       const accountRoute = accountRoutes.get(`${request.method} ${path}`);
       if (accountRoute) return accountRoute(request, response, who);
       if (await storage.blob(request, response, who, path)) return;

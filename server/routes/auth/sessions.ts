@@ -8,6 +8,7 @@ import {
   credentials,
   isRemembered,
   sessionCookie,
+  sessionCookieAge,
   sessionLifetime,
   sessionToken,
   setSessionCookie,
@@ -46,7 +47,7 @@ export function sessionRoutes(context: ServerContext) {
         .prepare('INSERT INTO session VALUES(?,?,?)')
         .run(digest(token), who.id, Date.now() + sessionLifetime(token));
     });
-    setSessionCookie(config, response, token, sessionLifetime(token) / 1000);
+    setSessionCookie(config, response, token, sessionCookieAge(token));
     return json(response, 200, {
       id: who.id,
       email: who.email,

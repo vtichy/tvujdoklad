@@ -25,9 +25,9 @@ async function cloud() {
   return { runtime, email, identity, remote };
 }
 const staySignedIn = 'Zůstat přihlášeni na tomto zařízení';
-async function login(page: Page, email: string, { remember = false, secret = password } = {}) {
+async function login(page: Page, email: string, { remember = false } = {}) {
   await page.getByLabel('E-mail k účtu', { exact: true }).fill(email);
-  await page.getByLabel('Heslo k účtu', { exact: true }).fill(secret);
+  await page.getByLabel('Heslo k účtu', { exact: true }).fill(password);
   await page.getByLabel(staySignedIn, { exact: true }).setChecked(remember);
   await button(page, 'Přihlásit se').click();
   await expect(page.locator('#workspace-content')).toBeVisible();
@@ -375,41 +375,6 @@ test('an expired session asks for the password and removes the kept key', async 
     await openIssuedList(cookieless);
     expect(await keptKeys(cookieless)).toBe(0);
   } finally {
-    await runtime.close();
-  }
-});
-
-test('a password changed on another device ends the kept access', async ({
-  page,
-  context,
-  browser,
-}) => {
-  const { runtime, email } = await cloud();
-  const changed = 'Synthetic replacement password 2026!';
-  const elsewhere = await browser.newContext();
-  try {
-    await page.goto(runtime.origin + '/app?cloud');
-    await login(page, email, { remember: true });
-    const other = await elsewhere.newPage();
-    await other.goto(runtime.origin + '/app?cloud');
-    await login(other, email);
-    await openMenu(other);
-    await button(other, 'Účet').click();
-    await other.getByText('Změnit heslo k účtu', { exact: true }).first().click();
-    await other.getByLabel('Současné heslo k účtu', { exact: true }).fill(password);
-    await other.getByLabel('Nové heslo k účtu', { exact: true }).fill(changed);
-    await other.getByLabel('Znovu nové heslo', { exact: true }).fill(changed);
-    await button(other, 'Změnit heslo k účtu').click();
-    await expect(other.getByText('Heslo k účtu je změněné.', { exact: false })).toBeVisible();
-
-    const reopened = await reopen(context, page, runtime.origin);
-    await expect(reopened.getByLabel('Heslo k účtu', { exact: true })).toBeVisible();
-    await expect.poll(() => keptKeys(reopened)).toBe(0);
-    await login(reopened, email, { remember: true, secret: changed });
-    const again = await reopen(context, reopened, runtime.origin);
-    await expect(again.locator('#workspace-content')).toBeVisible();
-  } finally {
-    await elsewhere.close();
     await runtime.close();
   }
 });

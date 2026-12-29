@@ -60,15 +60,15 @@ export function Privacy() {
       <h2 id="cookies">Prohlížeč a měření návštěvnosti</h2>
       <p>
         Pro přihlášení se používají cookies s platností sedm dní. Když při přihlášení zvolíte Zůstat
-        přihlášeni na tomto zařízení, platí 30&nbsp;dní od posledního použití. Prohlížeč si také
-        ukládá nastavení a soubory aplikace. Místní evidenci ukládá zašifrovanou spolu s klíčem,
-        kterým ji otevírá bez hesla. Cloudová evidence se ukládá na serveru; doklady jsou při práci
-        pouze dočasně v paměti prohlížeče, stejně jako klíč k nim. Pokud zůstanete přihlášeni, uloží
-        se klíč i v zařízení. Po odhlášení, konci přihlášení nebo změně hesla už evidenci neotevře.
-        Heslo ani obnovovací klíč se neukládají. Přístup k profilu prohlížeče může zpřístupnit
-        místní evidenci a také cloudové doklady, pokud jste zůstali přihlášeni. Napadení aplikace
-        může zpřístupnit i právě otevřené doklady. Heslo a obnovovací klíč chrání přenosný archiv a
-        cloud.
+        přihlášeni na tomto zařízení, zůstanou cookies v prohlížeči nejdéle rok a přihlášení platí
+        30&nbsp;dní od posledního použití. Prohlížeč si také ukládá nastavení a soubory aplikace.
+        Místní evidenci ukládá zašifrovanou spolu s klíčem, kterým ji otevírá bez hesla. Cloudová
+        evidence se ukládá na serveru; doklady jsou při práci pouze dočasně v paměti prohlížeče,
+        stejně jako klíč k nim. Pokud zůstanete přihlášeni, uloží se klíč i v zařízení. Po
+        odhlášení, konci přihlášení nebo změně hesla už evidenci neotevře. Heslo ani obnovovací klíč
+        se neukládají. Přístup k profilu prohlížeče může zpřístupnit místní evidenci a také cloudové
+        doklady, pokud jste zůstali přihlášeni. Napadení aplikace může zpřístupnit i právě otevřené
+        doklady. Heslo a obnovovací klíč chrání přenosný archiv a cloud.
       </p>
       <p>
         S vaším souhlasem měří návštěvnost veřejných stránek nástroj Umami na serveru provozovatele.

@@ -6,7 +6,7 @@ function aiImportNote({ aiAvailable, aiProvider, aiMonthlyLimit }: HelpInstallat
     return 'AI import zde nyní není dostupný, doklady proto zadávejte ručně.';
   if (aiAvailable === null)
     return 'Kde je dostupný AI import, načtete doklad z PDF nebo fotografie. Vybrané soubory se přitom odešlou na server a službě, která z nich rozpozná údaje. Načtené údaje vždy porovnejte s originálem.';
-  return `Pro načtení PDF nebo fotografie zvolte Importovat doklad a vyberte soubory. Každý doklad vyberte jako samostatný soubor. Tlačítkem Odeslat a importovat potvrdíte jejich odeslání na server a ${aiRecipient(aiProvider)}. PDF může mít nejvýše 12 stran. Načtené údaje se uloží do evidence, kde je porovnejte s originálem. Měsíčně máte ${aiMonthlyLimit} pokusů, počítá se i neúspěšné zpracování.`;
+  return `Pro načtení PDF nebo fotografie zvolte Importovat doklad a vyberte soubory, nebo je přetáhněte na stránku s doklady. Každý doklad vyberte jako samostatný soubor. Tlačítkem Odeslat a importovat potvrdíte jejich odeslání na server a ${aiRecipient(aiProvider)}. PDF může mít nejvýše 12 stran. Načtené údaje se uloží do evidence, kde je porovnejte s originálem. Měsíčně máte ${aiMonthlyLimit} pokusů, počítá se i neúspěšné zpracování.`;
 }
 
 /** Topics about everyday work: documents, VAT and income tax. */
@@ -71,7 +71,7 @@ export const workTopics = (installation: HelpInstallation): HelpTopic[] => [
     ],
     notes: [
       aiImportNote(installation),
-      'Doklad ve formátu ISDOC nebo PDF s vloženým ISDOC načtete tlačítkem Importovat doklad i bez předplatného. Zpracuje se v prohlížeči a nikam se neodesílá.',
+      'Doklad ve formátu ISDOC nebo PDF s vloženým ISDOC načtete tlačítkem Importovat doklad nebo přetažením na stránku s doklady i bez předplatného. Zpracuje se v prohlížeči a nikam se neodesílá.',
     ],
     details: [
       {

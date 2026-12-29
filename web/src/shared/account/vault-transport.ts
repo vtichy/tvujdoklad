@@ -290,6 +290,7 @@ export async function changeAccountPassword(
   vaultSession.lock();
   activeStorage.disposeCloud();
   setAccountAccess(null, null);
+  await forgetAccountCredential();
   return replacement.recovery;
 }
 

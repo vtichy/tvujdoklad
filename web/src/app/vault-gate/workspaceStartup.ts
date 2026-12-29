@@ -1,4 +1,4 @@
-import { accountSessionReference } from '../../shared/account/session';
+import { accountLogout, accountSessionReference } from '../../shared/account/session';
 import {
   createDeviceEvidence,
   deviceEvidenceState,
@@ -31,7 +31,7 @@ export function initializeWorkspace(cloudIntent: boolean) {
           throw new DOMException('Workspace closed', 'AbortError');
       };
       if (!vaultSession.unlocked) activeStorage.useBrowser();
-      if (!accountSessionReference()) await forgetAccountCredential();
+      if (!accountSessionReference() || accountLogout()) await forgetAccountCredential();
       let value = await vaultSession.storage.read();
       assertCurrent();
       if (!value && vaultSession.unlocked) vaultSession.lock();

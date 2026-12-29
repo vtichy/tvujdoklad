@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ServerConfig } from '../../config.ts';
 import { body, clientAddress } from '../../http.ts';
 import type { Store } from '../../store.ts';
-import { digest, rateLimit, reject, secret, sessionReference } from '../../auth.ts';
+import { digest, rateLimit, reject, sessionReference } from '../../auth.ts';
 import { mailReady } from '../../mail.ts';
 
 export type Account = { id: string; email: string; password: string; verified_at: number | null };
@@ -27,27 +27,18 @@ export const sessionCookie = (request: IncomingMessage) =>
   request.headers.cookie?.match(/(?:^|;\s*)dock_session=([^;]+)/)?.[1];
 
 const DAY_MS = 86_400_000;
-const rememberedSuffix = '.remembered';
-
+export const sessionLifetime = 30 * DAY_MS;
 /**
- * The token itself says whether its device stays signed in. The database stores the digest of the
- * whole token, so a cookie edited to claim a longer session is not recognized.
+ * The cookies last a year, because they are set only at login. A cookie sent again with a later
+ * response could arrive after a newer login and replace its cookie.
  */
-export const sessionToken = (reference: string, remembered: boolean) =>
-  `${reference}.${secret()}${remembered ? rememberedSuffix : ''}`;
-export const isRemembered = (token = '') => token.endsWith(rememberedSuffix);
-export const sessionLifetime = (token: string) => (isRemembered(token) ? 30 : 7) * DAY_MS;
-/**
- * The cookies of a remembered session last a year, because they are set only at login. A cookie
- * sent again with a later response could arrive after a newer login and replace its cookie.
- */
-export const sessionCookieAge = (token: string) => (isRemembered(token) ? 365 : 7) * 86_400;
+export const sessionCookieAge = 365 * 86_400;
 
-/** Every use of a remembered session moves its expiry, written at most once a day. */
+/** Every use of a session moves its expiry, written at most once a day. */
 export function extendSession(store: Store, request: IncomingMessage) {
   const token = sessionCookie(request);
-  if (!token || !isRemembered(token)) return;
-  const expires = Date.now() + sessionLifetime(token);
+  if (!token) return;
+  const expires = Date.now() + sessionLifetime;
   store.db
     .prepare('UPDATE session SET expires=? WHERE token=? AND expires<?')
     .run(expires, digest(token), expires - DAY_MS);
@@ -80,7 +71,6 @@ export async function credentials(
     password?: string;
     code?: string;
     sessionRef?: unknown;
-    remember?: unknown;
     acceptedVersion?: string;
     setup?: { id?: unknown; kind?: unknown; sourceId?: unknown };
   };

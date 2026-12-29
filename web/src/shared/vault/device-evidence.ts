@@ -201,7 +201,7 @@ async function initializeDeviceEvidence() {
  */
 export async function keepDeviceEvidence() {
   try {
-    if (await credential()) await navigator.storage?.persist?.();
+    if (!activeStorage.accountId && (await credential())) await navigator.storage?.persist?.();
   } catch {
     // Declined or unsupported: the evidence stays usable, only less protected from clearing.
   }

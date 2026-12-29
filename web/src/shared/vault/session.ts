@@ -165,11 +165,19 @@ export function clearLocalSource(
     return () => {};
   });
 }
+/** The owner chose to stay signed in on this device and the key is still kept. */
+export function hasAccountCredential() {
+  return browserFiles<boolean>(localDatabase, 'readonly', (store) => {
+    const request = store.getKey(accountCredentialSlot);
+    return () => request.result !== undefined;
+  });
+}
+/** A browser that cannot write must still open the evidence, so a failed removal is not an error. */
 export function forgetAccountCredential() {
   return browserFiles(localDatabase, 'readwrite', (store) => {
     store.delete(accountCredentialSlot);
     return () => {};
-  });
+  }).catch(() => undefined);
 }
 class ActiveVaultStorage implements VaultStorage {
   get databaseName() {

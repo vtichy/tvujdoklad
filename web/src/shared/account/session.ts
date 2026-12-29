@@ -5,7 +5,7 @@ export interface AccountIdentity {
   id: string;
   email: string;
   sessionRef?: string;
-  /** The owner chose to stay signed in on this device. */
+  /** The owner chose at this login to stay signed in on this device. */
   remembered?: boolean;
 }
 
@@ -83,11 +83,12 @@ export async function loginAccount(
   };
   window.addEventListener('pagehide', departed);
   try {
-    const account = await dockApi<AccountIdentity & { verificationRequired?: boolean }>(
+    const identity = await dockApi<AccountIdentity & { verificationRequired?: boolean }>(
       'auth/login',
-      { email, password, sessionRef, remember },
+      { email, password, sessionRef },
     );
-    if (account.verificationRequired) return account;
+    if (identity.verificationRequired) return identity;
+    const account = remember ? { ...identity, remembered: true } : identity;
     if (expected !== epoch || !active() || !ownsAttempt() || accountLogout()?.id !== barrier) {
       // A newer cookie cannot be revoked by this reference. Do not publish a
       // barrier here: another tab may already have accepted a newer login.

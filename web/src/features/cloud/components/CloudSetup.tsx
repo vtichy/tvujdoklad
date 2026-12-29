@@ -17,6 +17,7 @@ import {
   activeStorage,
   forgetAccountCredential,
   getSessionLifecycle,
+  hasAccountCredential,
   vaultSession,
 } from '../../../shared/vault/session';
 import { resumeAccountEvidence, type AccountSetup } from '../../../shared/account/vault-transport';
@@ -76,8 +77,8 @@ export function CloudSetup({
           rememberAccountSession(identity);
           setAccount(identity);
           if (
-            identity.remembered &&
             !activeStorage.accountId &&
+            (await hasAccountCredential()) &&
             (await resumeAccountEvidence(identity, operation(identity)))
           )
             await completeAccess();
@@ -96,6 +97,7 @@ export function CloudSetup({
     const closed = () => {
       lifetime.current++;
       setAccount(null);
+      setOpening(false);
       setSessionPossible(false);
       setRegistration(null);
       setVersion((value) => value + 1);

@@ -119,6 +119,7 @@ export const workTopics = (installation: HelpInstallation): HelpTopic[] => [
         paragraphs: [
           'Odpočet se zařadí do období podle data přijetí dokladu, nejdříve však podle data plnění. U dokladu s datem plnění od roku 2025 musíte přiznání s odpočtem podat do konce druhého následujícího roku; u plnění, ze kterých daň přiznáváte sami, tato lhůta neplatí. Doklad s plněním v roce 2025 tak naposledy uplatníte v přiznání za listopad nebo za 3. čtvrtletí 2027. Po lhůtě aplikace výpočet zastaví, dokud u dokladu nenastavíte poměrný odpočet 0 %.',
           'Poměrný odpočet říká, kolik procent nákupu používáte pro podnikání. Například domácí internet, který slouží i rodině: při polovičním pracovním využití zadejte 50 a z DPH 100 Kč si odečtete 50 Kč. Nákup jen pro podnikání nechte na 100, nákup bez nároku na odpočet dejte na 0. U dokladů se samovyměřením procento snižuje jen odpočet, daň se přizná celá.',
+          'Používáte-li auto i soukromě, nastavte v Profilu Odpočet DPH u dokladů k vozidlu, například 80. AI import pak toto procento doplní u rozpoznaných dokladů za palivo, servis nebo parkování a upozorní na to. U ručně zadaných dokladů a dokladů ISDOC nastavte poměrný odpočet sami.',
           'Jiný případ je, když část vašeho podnikání je od DPH osvobozená, například vedle běžných služeb zprostředkováváte pojištění. U výdajů společných pro obě činnosti (kancelář, účetní) se odpočet krátí ročním koeficientem a to tato aplikace neumí.',
         ],
       },

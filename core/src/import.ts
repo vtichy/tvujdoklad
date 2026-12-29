@@ -210,6 +210,11 @@ export async function importDocument(
           item.number.toUpperCase() === number.toUpperCase(),
       );
       if (duplicate) return { invoice: duplicate, duplicate: true, warnings: [] };
+      const usesVehicleDeduction =
+        options.kind === 'received' && document.vehicleRelated && !original;
+      const newDocumentDeductionRatio = usesVehicleDeduction
+        ? data.profile.defaults.vehicleVatDeductionRatio
+        : 1;
       const payload: LedgerInvoiceWritePayload = {
         id: '',
         localRevision: null,
@@ -232,7 +237,8 @@ export async function importDocument(
         receivedDate,
         currency: document.currency,
         variableSymbol: number.replace(/\D/g, ''),
-        vatDeductionRatio: 1,
+        // A credit note must have the same deduction ratio as the document it corrects.
+        vatDeductionRatio: original?.vatDeductionRatio ?? newDocumentDeductionRatio,
         roundingDifference: rounding,
         note: '',
         textBeforeLines:
@@ -267,6 +273,10 @@ export async function importDocument(
               ? `Doklad odečítá zálohu, ze které dodavatel odvedl DPH už na daňovém dokladu k přijaté platbě č. ${advance}. Odpočet z této zálohy uplatníte jen podle něj, proto ho nahrajte také. Pokud ho nemáte, vyžádejte si ho od dodavatele.`
               : `Doklad odečítá zálohu zdaněnou na daňovém dokladu k přijaté platbě č. ${advance}. Tento doklad v evidenci chybí, nahrajte ho také.`,
           );
+      if (usesVehicleDeduction && invoice.vatPayer && invoice.vatDeductionRatio < 1)
+        warnings.push(
+          `Doklad se podle AI týká vozidla, proto má poměrný odpočet DPH ${Number((invoice.vatDeductionRatio * 100).toFixed(2))} % podle Profilu. Ověřte, že to odpovídá.`,
+        );
       const daysApart =
         Math.abs(Date.parse(invoice.issueDate) - Date.parse(invoice.taxableDate)) / 86_400_000;
       if (daysApart > 366)

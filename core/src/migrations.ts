@@ -9,7 +9,7 @@
  * history mixes records saved by different versions.
  */
 export const oldestLedgerVersion = 2;
-export const ledgerVersion = 5;
+export const ledgerVersion = 6;
 
 // Older shapes are described only by the fields a step touches.
 type Evidence = {
@@ -48,6 +48,11 @@ const steps: Record<number, (data: Evidence) => void> = {
     for (const invoice of data.invoices) {
       invoice.orderNumber ??= '';
     }
+  },
+  // 6: the profile holds the VAT deduction ratio for imported vehicle documents. Older evidence
+  // gets the full deduction, which every import used before.
+  5: (data) => {
+    data.profile.defaults.vehicleVatDeductionRatio ??= 1;
   },
 };
 

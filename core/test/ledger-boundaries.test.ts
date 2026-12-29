@@ -296,6 +296,19 @@ test('the profile refuses a default payment term that is not a whole number of d
   assert.equal(saveProfile(data, { ...data.profile, defaults }).defaults.dueDays, 30);
 });
 
+test('the profile refuses a vehicle deduction outside 0 to 100 %', () => {
+  const { data } = ledger();
+  for (const vehicleVatDeductionRatio of [Number.NaN, -0.1, 1.1])
+    assert.throws(
+      () =>
+        saveProfile(data, {
+          ...data.profile,
+          defaults: { ...data.profile.defaults, vehicleVatDeductionRatio },
+        }),
+      /INVALID_VAT_DEDUCTION/,
+    );
+});
+
 test('a contact refuses an invalid e-mail', () => {
   const { data, contact } = ledger();
   assert.throws(

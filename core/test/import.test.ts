@@ -240,3 +240,54 @@ test('a matching company name never merges two suppliers with different IČO', a
   assert.notEqual(second.invoice.partnerId, first.invoice.partnerId);
   assert.equal((await session.read()).contacts.length, 2);
 });
+
+/** Evidence whose profile deducts 80 % of VAT on vehicle documents, ready to import received ones. */
+async function evidenceWithVehicleDeduction() {
+  const session = new VaultSession(new ArchiveStorage());
+  await session.create('Synthetic import rules password!');
+  await session.mutate((data) => {
+    data.profile.defaults.vehicleVatDeductionRatio = 0.8;
+  });
+  const vaultId = (await session.manifest()).id;
+  return (document: ExtractedDocument) =>
+    importDocument(
+      session,
+      document,
+      new File([`%PDF-${document.number}`], 'synthetic.pdf', { type: 'application/pdf' }),
+      { kind: 'received', documentType: 'invoice', receivedDate: null },
+      vaultId,
+    );
+}
+
+test('an imported vehicle document takes the deduction set in the profile', async () => {
+  const importReceived = await evidenceWithVehicleDeduction();
+
+  const fuel = await importReceived({ ...extracted, number: 'FUEL-1', vehicleRelated: true });
+  const other = await importReceived({ ...extracted, number: 'OTHER-1', vehicleRelated: false });
+
+  assert.equal(fuel.invoice.vatDeductionRatio, 0.8);
+  assert.match(fuel.warnings.join(' '), /poměrný odpočet DPH 80\u00a0%/);
+  assert.equal(other.invoice.vatDeductionRatio, 1);
+  assert.deepEqual(other.warnings, []);
+});
+
+test('an imported credit note keeps the deduction of its original', async () => {
+  const importReceived = await evidenceWithVehicleDeduction();
+  await importReceived({ ...extracted, number: 'FUEL-1', vehicleRelated: true });
+
+  const { invoice } = await importReceived({
+    ...extracted,
+    number: 'FUEL-1-CN',
+    documentType: 'creditNote',
+    originalInvoiceNumber: 'FUEL-1',
+    vehicleRelated: false,
+    totalWithoutVat: -1000,
+    vatAmount: -210,
+    totalWithVat: -1210,
+    lines: [
+      { ...line, quantity: -2, totalWithoutVat: -1000, vatAmount: -210, totalWithVat: -1210 },
+    ],
+  });
+
+  assert.equal(invoice.vatDeductionRatio, 0.8);
+});

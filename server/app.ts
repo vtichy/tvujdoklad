@@ -140,6 +140,7 @@ export function createDockServer(
       }
     }
     const page = site && Object.hasOwn(site.files, path) ? site.files[path] : null;
+    if (path === '/app') response.setHeader('X-Robots-Tag', 'noindex');
     const unknown = site && path !== '/app' && !extname(path);
     if (!page && !unknown) return serveStatic(request, response, path, staticRoot);
     reportCrawler(request.headers['user-agent'], path);

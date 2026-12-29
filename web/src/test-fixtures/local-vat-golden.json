@@ -24,6 +24,7 @@
       "dueDays": 14,
       "currency": "CZK",
       "defaultVatRatePercent": 21,
+      "vehicleVatDeductionRatio": 1,
       "lineUnit": "hod",
       "lineDescription": "Konzultace",
       "invoiceTextBeforeLines": "Fakturujeme Vám za dodané služby:",

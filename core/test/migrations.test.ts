@@ -24,6 +24,7 @@ function savedInVersion2() {
   };
   old.version = 2;
   old.profile.defaults.currency = 'CZK';
+  delete old.profile.defaults.vehicleVatDeductionRatio;
   for (const invoice of old.invoices) {
     delete invoice.partner;
     delete invoice.issuer;
@@ -86,6 +87,18 @@ test('evidence saved in format version 4 defaults missing orderNumber to empty w
   assertLedger(v4);
   assert.equal(v4.invoices[0].orderNumber, 'OBJ-2026-42');
   assert.equal(v4.invoices[1].orderNumber, '');
+});
+
+test('evidence saved in format version 5 keeps the full deduction for vehicle documents', () => {
+  const { old } = savedInVersion2();
+  migrateLedger(old);
+  old.version = 5;
+  delete old.profile.defaults.vehicleVatDeductionRatio;
+
+  migrateLedger(old);
+
+  assertLedger(old);
+  assert.equal(old.profile.defaults.vehicleVatDeductionRatio, 1);
 });
 
 test('a document restored from history into current evidence is upgraded as well', () => {

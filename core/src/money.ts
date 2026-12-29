@@ -21,14 +21,6 @@ export function normalizeVatRatePercent(
   return n;
 }
 
-function decimalPlaces(value: number): number {
-  const text = Math.abs(value).toString().toLowerCase();
-  const [coefficient, exponentText] = text.split('e');
-  const fractionLength = coefficient.split('.')[1]?.length ?? 0;
-  const exponent = Number(exponentText ?? 0);
-  return Math.max(0, fractionLength - exponent);
-}
-
 export function moneyAmountsEqual(left: number, right: number): boolean {
   return Number.isFinite(left) && Number.isFinite(right) && money(left) === money(right);
 }
@@ -52,13 +44,27 @@ export function lineBaseMatchesRoundedUnitPrice(line: {
   if (![line.quantity, line.unitPriceWithoutVat, line.lineTotalWithoutVat].every(Number.isFinite))
     return false;
 
-  // Printed unit prices are commonly rounded. Allow at most the rounding error implied by
-  // their displayed precision, capped at five halers so this remains a useful import check.
-  const unitHalfStep = 0.5 * 10 ** -decimalPlaces(line.unitPriceWithoutVat);
-  const baseTolerance = Math.min(0.05, Math.abs(line.quantity) * unitHalfStep + 0.005);
+  // A unit price rounded to halers differs from the exact one by at most half a haler per unit.
+  const baseTolerance = Math.max(0.05, Math.abs(line.quantity) * 0.005 + 0.005);
   return (
     Math.abs(line.quantity * line.unitPriceWithoutVat - line.lineTotalWithoutVat) <= baseTolerance
   );
+}
+
+/**
+ * The unit price that gives the line base. Documents often print the unit price with VAT or before
+ * a discount; such a price is replaced by the one calculated from the base.
+ */
+export function unitPriceMatchingBase(line: {
+  quantity: number;
+  unitPriceWithoutVat: number | null;
+  lineTotalWithoutVat: number;
+}): number {
+  const { quantity, unitPriceWithoutVat, lineTotalWithoutVat } = line;
+  return unitPriceWithoutVat !== null &&
+    lineBaseMatchesRoundedUnitPrice({ quantity, unitPriceWithoutVat, lineTotalWithoutVat })
+    ? unitPriceWithoutVat
+    : money(decimal(lineTotalWithoutVat).div(quantity));
 }
 
 function roundUnitPrice(value: number): number {

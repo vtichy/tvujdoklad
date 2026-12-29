@@ -1,3 +1,5 @@
+import { unitPriceMatchingBase } from './money.ts';
+
 /**
  * Evidence carries the version of the format it was saved in. Opening older evidence upgrades it
  * in memory, one version at a time; the upgraded form is stored with the owner's next change.
@@ -9,7 +11,7 @@
  * history mixes records saved by different versions.
  */
 export const oldestLedgerVersion = 2;
-export const ledgerVersion = 6;
+export const ledgerVersion = 7;
 
 // Older shapes are described only by the fields a step touches.
 type Evidence = {
@@ -23,6 +25,7 @@ type Evidence = {
     issuer?: object | null;
     language?: string;
     orderNumber?: string;
+    lines: { quantity: number; unitPriceWithoutVat: number; lineTotalWithoutVat: number }[];
   }[];
 };
 
@@ -53,6 +56,12 @@ const steps: Record<number, (data: Evidence) => void> = {
   // gets the full deduction, which every import used before.
   5: (data) => {
     data.profile.defaults.vehicleVatDeductionRatio ??= 1;
+  },
+  // 7: the unit price of a received document gives the line base. Imports used to keep a printed
+  // price with VAT or before a discount. The amounts of the line stay as they are.
+  6: (data) => {
+    for (const invoice of data.invoices.filter((item) => item.kind === 'received'))
+      for (const line of invoice.lines) line.unitPriceWithoutVat = unitPriceMatchingBase(line);
   },
 };
 

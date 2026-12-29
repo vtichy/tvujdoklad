@@ -12,7 +12,7 @@ import {
   sum,
   computeLineMoneyFromGrossTotal,
   computeLineMoneyFromInputs,
-  lineBaseMatchesRoundedUnitPrice,
+  unitPriceMatchingBase,
 } from './money.ts';
 import type {
   Contact,
@@ -75,24 +75,17 @@ function invoiceLines(document: ExtractedDocument): InvoiceLine[] {
     const vatTolerance = Decimal.max(1, expectedVat.abs().times('0.01'));
     if (expectedVat.minus(totals.lineVatAmount).abs().greaterThan(vatTolerance))
       fail('INCONSISTENT_DOCUMENT_TOTALS');
-    // Receipts often print the unit price with VAT or before a discount. Such a price does not give
-    // the line base, so the unit price is calculated from the base instead.
-    const unitPriceWithoutVat =
-      line.unitPriceWithoutVat !== null &&
-      lineBaseMatchesRoundedUnitPrice({
-        quantity,
-        unitPriceWithoutVat: line.unitPriceWithoutVat,
-        lineTotalWithoutVat: totals.lineTotalWithoutVat,
-      })
-        ? line.unitPriceWithoutVat
-        : decimal(totals.lineTotalWithoutVat).div(quantity).toDecimalPlaces(6).toNumber();
     return {
       id: crypto.randomUUID(),
       sortOrder: index + 1,
       description: line.description,
       quantity,
       unit: line.unit ?? 'ks',
-      unitPriceWithoutVat,
+      unitPriceWithoutVat: unitPriceMatchingBase({
+        quantity,
+        unitPriceWithoutVat: line.unitPriceWithoutVat,
+        lineTotalWithoutVat: totals.lineTotalWithoutVat,
+      }),
       vatRatePercent,
       ...totals,
     };

@@ -336,6 +336,7 @@ export function parseIsdoc(xml: string, kind: InvoiceKind): ExtractedDocument {
     originalInvoiceNumber:
       text(invoice, 'OriginalDocumentReferences', 'OriginalDocumentReference', 'ID') || null,
     advanceTaxDocumentNumbers: taxedDeposits.map((deposit) => text(deposit, 'ID')),
+    vehicleRelated: null,
     vatRegime: 'standard',
     reverseChargeVatRatePercent: null,
     totalWithoutVat,

@@ -76,6 +76,8 @@ export interface AppLedgerDefaults {
   contactCountry: string;
   dueDays: number;
   defaultVatRatePercent: number;
+  /** The VAT deduction ratio, from 0 to 1, that AI import sets on received vehicle documents. */
+  vehicleVatDeductionRatio: number;
   lineUnit: string;
   lineDescription: string;
   invoiceTextBeforeLines: string;
@@ -123,6 +125,7 @@ export function defaultAppProfile(): AppProfile {
       contactCountry: 'Česká republika',
       dueDays: 14,
       defaultVatRatePercent: 21,
+      vehicleVatDeductionRatio: 1,
       lineUnit: 'ks',
       lineDescription: 'Položka',
       invoiceTextBeforeLines: DEFAULT_INVOICE_TEXT_BEFORE_LINES,

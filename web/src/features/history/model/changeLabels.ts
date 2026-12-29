@@ -69,6 +69,7 @@ export const fieldLabels: Record<string, string> = {
   vatPeriod: 'Zdaňovací období DPH',
   contactCountry: 'Výchozí země',
   defaultVatRatePercent: 'Výchozí DPH',
+  vehicleVatDeductionRatio: 'Odpočet DPH u dokladů k vozidlu',
   lineDescription: 'Výchozí položka',
   lineUnit: 'Výchozí jednotka',
   invoiceTextBeforeLines: 'Výchozí text faktury',

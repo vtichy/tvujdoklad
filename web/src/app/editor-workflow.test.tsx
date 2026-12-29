@@ -348,7 +348,10 @@ it('saves a customer typed into the first invoice as a contact of that invoice',
     partnerId: contacts[0].id,
     partnerName: 'Nová Firma s.r.o.',
   });
-  expect(await screen.findByText('Nová Firma s.r.o.', { selector: 'b' })).toBeVisible();
+  // The list is drawn again after the save, so an element found earlier may already be replaced.
+  await waitFor(() =>
+    expect(screen.getByText('Nová Firma s.r.o.', { selector: 'b' })).toBeVisible(),
+  );
 });
 
 it('keeps contacts empty when a new invoice with a typed customer is discarded', async () => {

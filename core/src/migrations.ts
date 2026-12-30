@@ -1,3 +1,4 @@
+import { countryCode, countryName } from './country.ts';
 import { unitPriceMatchingBase } from './money.ts';
 
 /**
@@ -11,13 +12,13 @@ import { unitPriceMatchingBase } from './money.ts';
  * history mixes records saved by different versions.
  */
 export const oldestLedgerVersion = 2;
-export const ledgerVersion = 7;
+export const ledgerVersion = 8;
 
 // Older shapes are described only by the fields a step touches.
 type Evidence = {
   version: number;
-  profile: { issuer: object; defaults: Record<string, unknown> };
-  contacts: { id: string }[];
+  profile: { issuer: { country: string }; defaults: Record<string, unknown> };
+  contacts: { id: string; country: string }[];
   invoices: {
     kind: string;
     partnerId: string;
@@ -35,8 +36,13 @@ const steps: Record<number, (data: Evidence) => void> = {
   2: (data) => {
     for (const invoice of data.invoices) {
       const contact = data.contacts.find((item) => item.id === invoice.partnerId);
-      invoice.partner ??= contact ? { ...contact } : null;
-      invoice.issuer ??= invoice.kind === 'issued' ? { ...data.profile.issuer } : null;
+      // In a state restored from history the contact and the profile may already hold codes.
+      const copy = <T extends { country: string }>(party: T) => ({
+        ...party,
+        country: countryName(party.country, 'cs'),
+      });
+      invoice.partner ??= contact ? copy(contact) : null;
+      invoice.issuer ??= invoice.kind === 'issued' ? copy(data.profile.issuer) : null;
     }
     delete data.profile.defaults.currency;
   },
@@ -62,6 +68,18 @@ const steps: Record<number, (data: Evidence) => void> = {
   6: (data) => {
     for (const invoice of data.invoices.filter((item) => item.kind === 'received'))
       for (const line of invoice.lines) line.unitPriceWithoutVat = unitPriceMatchingBase(line);
+  },
+  // 8: contacts and the profile hold country codes. Text that names no known country stays for the
+  // owner to correct. Documents keep the text they were issued with, so their PDF does not change.
+  7: (data) => {
+    const code = (country: string) => {
+      // As typed text "SR" meant Slovakia; as a code, which only version 8 stores, it is Suriname.
+      if (data.version < 8 && country.trim() === 'SR') return 'SK';
+      return countryCode(country) ?? country;
+    };
+    for (const party of [...data.contacts, data.profile.issuer])
+      party.country = code(party.country);
+    data.profile.defaults.contactCountry = code(data.profile.defaults.contactCountry as string);
   },
 };
 

@@ -3,6 +3,7 @@ import type { AppLedgerDefaults, Contact, LedgerInvoice } from '@tvujdoklad/core
 import { normalizeIco, type AresCompany } from '../../../shared/api/ares';
 import { aresContactPatch, emptyContact } from '../../../shared/ledger/drafts';
 import { formatCzechZip } from '../../../shared/lib/address';
+import { CountrySelect } from '../../../shared/ui/CountrySelect';
 import { newPartnerOf, newPartnerPatch, partnerRole, withoutPartner } from '../model/invoiceEditor';
 import { contactWithIco, partnerAddress } from '../model/partnerSearch';
 import { PartnerSearch } from './PartnerSearch';
@@ -214,13 +215,11 @@ function NewPartnerFields({
             onChange={(event) => onChange({ city: event.target.value })}
           />
         </label>
-        <label>
-          Země
-          <input
-            value={partner.country}
-            onChange={(event) => onChange({ country: event.target.value })}
-          />
-        </label>
+        <CountrySelect
+          label="Země"
+          value={partner.country}
+          onChange={(country) => onChange({ country })}
+        />
       </div>
       <button type="button" className="text-button" onClick={onStartOver}>
         Vybrat jiného {role.object}

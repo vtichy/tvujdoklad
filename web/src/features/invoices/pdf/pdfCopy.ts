@@ -177,7 +177,7 @@ export function pdfCopy(language: InvoiceLanguage): PdfCopy {
   return language === 'en' ? en : cs;
 }
 
-/** The supplier's Czech country name in the language of the PDF; other countries print as entered. */
+/** The Czech supplier's country on English invoices saved while it was kept only in Czech. */
 export function pdfCountry(country: string, language: InvoiceLanguage): string {
   return language === 'en' && ['Česká republika', 'Česko'].includes(country.trim())
     ? en.defaultCountry

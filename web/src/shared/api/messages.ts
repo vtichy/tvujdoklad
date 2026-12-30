@@ -181,6 +181,7 @@ const messages = new Map<string, string>([
     'INVALID_PARTY_DETAILS',
     'Některý identifikační nebo platební údaj není platný. IČO má 8 číslic, číslo účtu má tvar 123456789 nebo 19-123456789, kód banky 4 číslice, IBAN začíná kódem země a e-mail obsahuje @. Opravte ho a uložte znovu.',
   ],
+  ['INVALID_COUNTRY', 'Tuto zemi neznáme. Vyberte ji ze seznamu a uložte znovu.'],
   [
     'INVALID_DIC',
     'DIČ nemá platný tvar. České DIČ má tvar CZ a 8 až 10 číslic, DIČ z jiné země EU začíná kódem země. Opravte ho a uložte znovu.',

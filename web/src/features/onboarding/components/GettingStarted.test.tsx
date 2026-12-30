@@ -45,7 +45,7 @@ const registryRecord: ares.AresCompany = {
   orientationNumber: '3',
   zip: '602 00',
   city: 'Brno',
-  country: 'Česká republika',
+  country: 'CZ',
 };
 
 function searchAres(text: string) {

@@ -40,6 +40,7 @@ export const workTopics = (installation: HelpInstallation): HelpTopic[] => [
           'Pod IČO a DIČ se tiskne údaj o zápisu v rejstříku, například „Fyzická osoba zapsaná v živnostenském rejstříku.“ Živnostníkům nalezeným v ARES se doplní při úvodním nastavení. Změníte ho v Profilu v poli Údaj o zápisu v rejstříku.',
           'Vydaná faktura i přijatý doklad si pamatují údaje kontaktu z prvního uložení, faktura také vaše údaje z Profilu. Pozdější změna kontaktu nebo Profilu platí pro další doklady. Na už uloženém dokladu ji převezmete volbou Použít aktuální údaje kontaktu nebo Použít aktuální údaje z Profilu a uložením.',
           'Vzhled PDF vydaných faktur a dobropisů vyberete v Profilu v části Vzhled faktur.',
+          'Zemi vybíráte ze seznamu, hledat můžete česky, anglicky i podle kódu, například DE. Na české faktuře se vytiskne česky, na anglické anglicky. Už vystavené faktury si ponechají zemi tak, jak na nich byla. Pokud aplikace dříve zapsanou zemi nepozná, upozorní na ni u pole a zbytek kontaktu můžete dál upravovat.',
         ],
       },
       {

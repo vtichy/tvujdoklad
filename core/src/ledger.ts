@@ -6,6 +6,7 @@ import type {
   LedgerInvoiceWritePayload,
   LedgerPayment,
 } from './types.ts';
+import { countryName, countryNameIn, storedCountry } from './country.ts';
 import { fail } from './errors.ts';
 import type { LocalLedger } from './model.ts';
 import { decimal, money, sum, lineWithoutVat } from './money.ts';
@@ -82,8 +83,13 @@ export function putContact(data: LocalLedger, input: Contact): Contact {
     fail('BAD_REQUEST');
   if (!validEmail(input.email)) fail('INVALID_PARTY_DETAILS');
   if (!isValidContactVatId(input.dic)) fail('INVALID_DIC');
-  const contact = { ...input, ico: input.ico.trim(), dic: input.dic.trim().toUpperCase() };
-  const existing = data.contacts.find((item) => item.id === contact.id);
+  const existing = data.contacts.find((item) => item.id === input.id);
+  const contact = {
+    ...input,
+    ico: input.ico.trim(),
+    dic: input.dic.trim().toUpperCase(),
+    country: storedCountry(input.country, existing?.country),
+  };
   const matches = data.contacts.filter(
     (item) =>
       (contact.ico && item.ico === contact.ico) || (contact.dic && item.dic === contact.dic),
@@ -118,7 +124,16 @@ export function putInvoice(data: LocalLedger, input: LedgerInvoiceWritePayload):
   // it with null in their place takes the current contact or profile.
   const keptPartner = input.partner !== null && old?.partnerId === input.partnerId && old.partner;
   const keptIssuer = input.issuer !== null && old?.issuer;
-  const printed = keptPartner || { ...partner };
+  const language = input.language ?? old?.language ?? 'cs';
+  // Documents hold the country as printed. A saved name follows a change of the PDF language.
+  const printedParty = <T extends { country: string }>(party: T, saved: unknown): T => ({
+    ...party,
+    country:
+      saved && old
+        ? countryNameIn(party.country, old.language, language)
+        : countryName(party.country, language),
+  });
+  const printed = printedParty(keptPartner || partner, keptPartner);
   const invoice: LedgerInvoice = {
     ...input,
     vatPayer,
@@ -131,7 +146,7 @@ export function putInvoice(data: LocalLedger, input: LedgerInvoiceWritePayload):
           receivedDate: input.issueDate,
         }),
     localRevision: crypto.randomUUID(),
-    language: input.language ?? old?.language ?? 'cs',
+    language,
     orderNumber: input.kind === 'issued' ? (input.orderNumber ?? old?.orderNumber ?? '') : '',
     reverseChargeVatRatePercent:
       input.vatRegime === 'standard' || input.kind === 'issued'
@@ -148,7 +163,8 @@ export function putInvoice(data: LocalLedger, input: LedgerInvoiceWritePayload):
     partnerIco: printed.ico,
     partnerDic: printed.dic,
     partner: printed,
-    issuer: input.kind === 'issued' ? keptIssuer || { ...data.profile.issuer } : null,
+    issuer:
+      input.kind === 'issued' ? printedParty(keptIssuer || data.profile.issuer, keptIssuer) : null,
     paymentDate: old?.paymentDate ?? null,
     status: input.kind === 'issued' ? 'issued' : 'received',
     attachments: old?.attachments ?? [],

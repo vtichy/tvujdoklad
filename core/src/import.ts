@@ -3,6 +3,7 @@ import { MAX_ATTACHMENT_BYTES } from './limits.ts';
 import { storeAttachment } from './operations.ts';
 import { sha256 } from './crypto.ts';
 import { parseExtraction, documentMimeType, type ExtractedDocument } from './extraction.ts';
+import { countryCode } from './country.ts';
 import { fail } from './errors.ts';
 import type { LocalLedger } from './model.ts';
 import { putContact, putInvoice, validDate } from './ledger.ts';
@@ -140,7 +141,7 @@ function partner(data: LocalLedger, document: ExtractedDocument): Contact {
     street: source.street ?? '',
     city: source.city ?? '',
     zip: source.zip ?? '',
-    country: source.country === 'CZ' ? 'Česká republika' : (source.country ?? ''),
+    country: countryCode(source.country ?? '') ?? '',
     email: '',
     phone: '',
     website: '',
@@ -260,6 +261,9 @@ export async function importDocument(
         invoice.id,
       );
       const warnings = [...document.warnings];
+      const country = document.partner.country?.trim();
+      if (country && !contact.country && !countryCode(country))
+        warnings.push(`Zemi „${country}“ z dokladu neznáme. Vyberte ji u kontaktu.`);
       // The tax of a deducted advance can be claimed only from its own advance tax document.
       for (const advance of new Set(document.advanceTaxDocumentNumbers.map((item) => item.trim())))
         if (

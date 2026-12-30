@@ -1,6 +1,7 @@
 import { XMLBuilder } from 'fast-xml-parser';
 import { isIncomeTaxActivity } from './nace.ts';
 import { whole, sum } from './money.ts';
+import { countryCode } from './country.ts';
 import { fail } from './errors.ts';
 import { stripXmlControlChars } from './vat-id.ts';
 import type { LocalLedger } from './model.ts';
@@ -28,7 +29,7 @@ export function incomeTaxXml(data: LocalLedger, draft: IncomeTaxDraft): string {
     !/^\d{5}$/.test(p.zip.replace(/\s/g, '')) ||
     !data.profile.dphXml.taxOfficeCode ||
     !data.profile.dphXml.taxOfficeOfficeCode ||
-    !['CZ', 'Česká republika', 'Česko'].includes(p.country)
+    countryCode(p.country) !== 'CZ'
   )
     fail('INCOME_TAX_IDENTITY_REQUIRED');
   if (r.businessIncome > 0 && !isIncomeTaxActivity(draft.activityCode))

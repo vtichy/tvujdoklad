@@ -4,6 +4,9 @@ import { MAX_ATTACHMENT_BYTES } from '../core/src/limits.ts';
 
 const text = z.string().max(10000);
 const id = z.string().max(200);
+const country = text.describe(
+  'ISO 3166-1 alpha-2 code. A Czech or English country name is also accepted and stored as its code.',
+);
 const date = z.iso.date();
 const amount = z.number().finite().min(-1e12).max(1e12);
 const currency = z.enum(['CZK', 'EUR', 'PLN', 'USD']);
@@ -48,7 +51,7 @@ export const profile = z
         orientationNumber: text,
         zip: text,
         city: text,
-        country: text,
+        country,
         ico: text,
         dic: text,
         registerEntry: text,
@@ -62,7 +65,7 @@ export const profile = z
       .strict(),
     defaults: z
       .object({
-        contactCountry: text,
+        contactCountry: country,
         dueDays: z.number().int().min(0).max(365),
         defaultVatRatePercent: amount,
         vehicleVatDeductionRatio: z.number().min(0).max(1),
@@ -86,7 +89,7 @@ export const contact = z
     street: text,
     zip: text,
     city: text,
-    country: text,
+    country,
     email: text,
     phone: text,
     website: text,

@@ -12,7 +12,7 @@ const company: AresCompany = {
   orientationNumber: '3a',
   zip: '602 00',
   city: 'Brno',
-  country: 'Česká republika',
+  country: 'CZ',
 };
 
 describe('name from the registry', () => {

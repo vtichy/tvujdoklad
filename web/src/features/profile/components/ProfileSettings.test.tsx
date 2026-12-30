@@ -77,7 +77,7 @@ it('offers the accounts a VAT payer has published in the registry', async () => 
     orientationNumber: '',
     zip: '602 00',
     city: 'Brno',
-    country: 'Česká republika',
+    country: 'CZ',
   });
   vi.spyOn(ares, 'apiLookupAresPersonName').mockResolvedValue(null);
   vi.spyOn(vatRegistry, 'apiLookupIssuerVat').mockResolvedValue({

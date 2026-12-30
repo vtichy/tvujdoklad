@@ -31,7 +31,7 @@ export interface AresPersonName {
 }
 
 type AresAddress = {
-  nazevStatu?: string;
+  kodStatu?: string;
   nazevObce?: string;
   nazevSpravnihoObvodu?: string;
   nazevMestskehoObvodu?: string;
@@ -104,7 +104,7 @@ function toCompany(body: AresCompanyResponse, ico: string): AresCompany {
     ]).replace(' ', ''),
     zip: body.sidlo?.psc != null ? formatCzechZip(String(body.sidlo.psc)) : '',
     city: formatCity(body.sidlo),
-    country: body.sidlo?.nazevStatu?.trim() || 'Česká republika',
+    country: body.sidlo?.kodStatu?.trim() || 'CZ',
   };
 }
 

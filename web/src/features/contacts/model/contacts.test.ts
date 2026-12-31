@@ -113,7 +113,7 @@ describe('ARES lookup', () => {
       orientationNumber: '',
       zip: '',
       city: 'Olomouc',
-      country: 'Česká republika',
+      country: 'CZ',
     });
     expect(patch).toEqual({
       ico: '87654321',
@@ -122,7 +122,7 @@ describe('ARES lookup', () => {
       street: 'Původní 1',
       zip: '602 00',
       city: 'Olomouc',
-      country: 'Česká republika',
+      country: 'CZ',
     });
   });
 });

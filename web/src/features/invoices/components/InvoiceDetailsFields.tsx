@@ -1,3 +1,4 @@
+import { sameCountry } from '@tvujdoklad/core/country';
 import { isIssuedEuService } from '@tvujdoklad/core/ledger';
 import type {
   AppIssuerProfile,
@@ -49,11 +50,16 @@ export function InvoiceDetailsFields({
   // A saved document keeps the partner and supplier it was saved with until told otherwise.
   const contact = data.contacts.find((item) => item.id === inv.partnerId);
   const partnerChanged =
-    inv.partner && contact && printedPartner(inv.partner) !== printedPartner(contact);
+    inv.partner &&
+    contact &&
+    (!sameCountry(inv.partner.country, contact.country) ||
+      printedPartner(inv.partner) !== printedPartner({ ...contact, country: inv.partner.country }));
   const issuerChanged =
     inv.issuer &&
     (Object.keys(issuer) as (keyof AppIssuerProfile)[]).some(
-      (field) => inv.issuer![field] !== issuer[field],
+      (field) =>
+        inv.issuer![field] !== issuer[field] &&
+        !(field === 'country' && sameCountry(inv.issuer![field], issuer[field])),
     );
   return (
     <>

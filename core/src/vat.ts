@@ -9,6 +9,7 @@ import type {
 } from './types.ts';
 import { decimal, money, sum } from './money.ts';
 import { today, periodDate, validateCorrection, isIssuedEuService } from './ledger.ts';
+import { countryName } from './country.ts';
 import { fail } from './errors.ts';
 import type { LocalLedger } from './model.ts';
 import { isValidCzechVatId, isValidEuVatId, stripXmlControlChars } from './vat-id.ts';
@@ -51,7 +52,7 @@ export function declarant(profile: AppProfile, includeContact = true): string {
     sest_jmeno: p.firstName.trim(),
     sest_prijmeni: p.lastName.trim(),
     sest_telef: phone,
-    stat: p.country.trim() || 'Česká republika',
+    stat: countryName(p.country.trim() || 'CZ', 'cs'),
     typ_ds: 'F',
     ulice: p.street.trim(),
     ...(includeContact ? { c_telef: phone, email: p.email.trim() } : {}),

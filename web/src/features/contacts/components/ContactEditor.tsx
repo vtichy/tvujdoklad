@@ -1,6 +1,7 @@
 import { formatCzechZip } from '../../../shared/lib/address';
 import { isLocalDraftId } from '../../../shared/editor/useEditorController';
 import { IconArrowLeft, IconSave, IconTrash, IconUndo } from '../../../shared/ui/editorIcons';
+import { CountrySelect } from '../../../shared/ui/CountrySelect';
 import { AresSearch } from '../../../shared/ui/AresSearch';
 import { Icon } from '../../../shared/ui/Icon';
 import type { ContactEditorState } from '../hooks/useContactEditor';
@@ -148,10 +149,12 @@ export function ContactEditor({ contacts, vatPayer }: ContactEditorProps) {
             Město
             <input value={draft.city} onChange={(e) => patch('city', e.target.value)} />
           </label>
-          <label>
-            Stát
-            <input value={draft.country} onChange={(e) => patch('country', e.target.value)} />
-          </label>
+          <CountrySelect
+            key={draft.id}
+            label="Stát"
+            value={draft.country}
+            onChange={(country) => patch('country', country)}
+          />
         </div>
       </section>
 

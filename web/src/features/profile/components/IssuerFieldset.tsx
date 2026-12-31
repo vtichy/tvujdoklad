@@ -1,5 +1,6 @@
 import type { AppProfile } from '@tvujdoklad/core/types';
 import { formatCzechZip } from '../../../shared/lib/address';
+import { CountrySelect } from '../../../shared/ui/CountrySelect';
 import { Hint } from '../../../shared/ui/Hint';
 import { PublishedAccountChoice } from '../../../shared/ui/PublishedAccountChoice';
 import { useIssuerAres } from '../hooks/useIssuerAres';
@@ -84,7 +85,7 @@ export function IssuerFieldset({ value, onIssuerChange }: IssuerFieldsetProps) {
         <input {...text('city')} />
       </ProfileField>
       <ProfileField label="Stát">
-        <input {...text('country')} list="profile-countries" />
+        <CountrySelect value={issuer.country} onChange={(country) => onIssuerChange({ country })} />
       </ProfileField>
       {vatPayer && (
         <ProfileField label="DIČ">

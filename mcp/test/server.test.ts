@@ -249,6 +249,16 @@ test('a corrected invoice prints the current contact only when asked to', async 
   assert.equal(refreshed.partner?.companyName, 'Renamed Customer s.r.o.');
 });
 
+test('a contact may name its country, which is stored as a code, but not an unknown one', async (t) => {
+  const { client } = await (await fixture(t)).connect();
+  const input = (country: string) => ({
+    operationId: crypto.randomUUID(),
+    contact: { ...contactInput, country },
+  });
+  await error(client, 'save_contact', input('Germny'), 'INVALID_COUNTRY');
+  assert.equal((await call<Contact>(client, 'save_contact', input('Germany'))).country, 'DE');
+});
+
 test('read-only preserves the archive and write access permits creating and deleting records', async (t) => {
   const f = await fixture(t);
   let connection = await f.connect(false);

@@ -5,6 +5,7 @@ import type { VaultFiles } from './vault.ts';
 import { fail } from './errors.ts';
 import type { LocalLedger } from './model.ts';
 import { validEmail } from './ledger.ts';
+import { storedCountry } from './country.ts';
 
 export function saveProfile(data: LocalLedger, profile: AppProfile): AppProfile {
   if (
@@ -35,7 +36,16 @@ export function saveProfile(data: LocalLedger, profile: AppProfile): AppProfile 
     fail('VAT_PAYER_DIC_REQUIRED');
   if (!validIssuerDetails(profile.issuer)) fail('INVALID_PARTY_DETAILS');
   if (profile.localRevision !== data.profile.localRevision) fail('STALE_RECORD');
-  data.profile = { ...profile, localRevision: crypto.randomUUID() };
+  const { issuer, defaults } = data.profile;
+  data.profile = {
+    ...profile,
+    issuer: { ...profile.issuer, country: storedCountry(profile.issuer.country, issuer.country) },
+    defaults: {
+      ...profile.defaults,
+      contactCountry: storedCountry(profile.defaults.contactCountry, defaults.contactCountry),
+    },
+    localRevision: crypto.randomUUID(),
+  };
   return data.profile;
 }
 

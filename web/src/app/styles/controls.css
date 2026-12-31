@@ -359,6 +359,50 @@ input[inputmode='numeric'] {
   pointer-events: none;
 }
 
+/* Options of a searchable field, floating over the form. */
+.option-list {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 10;
+  max-height: 280px;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.option-list li {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.option-list li:hover,
+.option-list li[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.country-select {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.country-select-box {
+  position: relative;
+}
+
+.country-select .option-list {
+  top: calc(100% + 4px);
+}
+
 /* The registry search: one field, its matches listed underneath. */
 .ares-search {
   display: flex;

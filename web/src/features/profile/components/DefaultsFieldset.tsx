@@ -1,4 +1,5 @@
 import type { AppProfile } from '@tvujdoklad/core/types';
+import { CountrySelect } from '../../../shared/ui/CountrySelect';
 import { Hint } from '../../../shared/ui/Hint';
 import { NumberInput } from '../../../shared/ui/NumberInput';
 import { ProfileField } from './ProfileField';
@@ -14,11 +15,9 @@ export function DefaultsFieldset({ defaults, vatPayer, onChange }: DefaultsField
   return (
     <ProfileSection title="Výchozí hodnoty" description="Předvyplní se v nových dokladech.">
       <ProfileField label="Země u nového kontaktu">
-        <input
-          type="text"
-          list="profile-countries"
+        <CountrySelect
           value={defaults.contactCountry}
-          onChange={(e) => onChange({ contactCountry: e.target.value })}
+          onChange={(contactCountry) => onChange({ contactCountry })}
         />
       </ProfileField>
       <ProfileField label="Splatnost (dny)">

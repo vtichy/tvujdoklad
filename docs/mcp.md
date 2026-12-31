@@ -51,6 +51,7 @@ Good instructions for the agent:
 - Search for duplicates before creating a record.
 - Keep original numbers, dates, currencies and amounts. Do not infer payments or missing tax facts; report open questions to the owner.
 - Import invoices before their credit notes.
+- Countries of contacts and the profile are ISO 3166-1 alpha-2 codes, such as `DE`. A Czech or English name is accepted and stored as its code; an unknown one returns `INVALID_COUNTRY`. Invoices keep the printed name.
 - A saved invoice keeps the contact and profile details it was first saved with. After correcting a contact or the profile, save the invoice with `partner: null` or `issuer: null` to print the current details.
 
 Every write carries a UUID `operationId`. If a response is lost or the result is uncertain, repeat the call with the same arguments and the same ID, even after a restart: it will not be applied twice. Different arguments under the same ID return `IDEMPOTENCY_CONFLICT`. An operation that was later undone by restoring history is not applied again by a retry. Corrections need the record's latest `localRevision`, deletion and restoration need the archive revision, and exchange-rate changes need the revision returned by `get_rates`.

@@ -1,5 +1,6 @@
 import type { Decimal } from 'decimal.js';
 import { XMLParser } from 'fast-xml-parser';
+import { countryCode } from './country.ts';
 import { fail } from './errors.ts';
 import type { ExtractedDocument } from './extraction.ts';
 import { decimal, money, sum } from './money.ts';
@@ -18,10 +19,6 @@ function escapeXml(value: string): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 }
-
-/** Contacts name their country in free text, so only the home country has a known code. */
-const countryCode = (country: string) =>
-  ['', 'CZ', 'Česká republika', 'Česko'].includes(country.trim()) ? 'CZ' : '';
 
 function partyXml(party: {
   ico: string;
@@ -42,7 +39,7 @@ function partyXml(party: {
     element('BuildingNumber', party.buildingNumber),
     element('CityName', party.city.trim()),
     element('PostalZone', party.zip.trim()),
-    `<Country>${element('IdentificationCode', countryCode(party.country))}${element('Name', party.country.trim())}</Country>`,
+    `<Country>${element('IdentificationCode', countryCode(party.country.trim() || 'CZ') ?? '')}${element('Name', party.country.trim())}</Country>`,
     '</PostalAddress>',
     party.dic.trim()
       ? `<PartyTaxScheme>${element('CompanyID', party.dic.trim())}${element('TaxScheme', 'VAT')}</PartyTaxScheme>`

@@ -119,6 +119,18 @@ test('a service bill with bases per line and tax only in the summary is imported
   assert.equal(invoice.vatAmount, 170.02);
 });
 
+test('a country the reader misspells stays empty with a warning', async () => {
+  const country = async (name: string) => {
+    const partner = { ...extracted.partner, ico: null, dic: null, country: name };
+    const { session, warnings } = await importedInto({ ...extracted, partner });
+    return { saved: (await session.read()).contacts[0].country, warnings: warnings.join(' ') };
+  };
+  assert.equal((await country('Germany')).saved, 'DE');
+  const unknown = await country('Germny');
+  assert.equal(unknown.saved, '');
+  assert.match(unknown.warnings, /Germny/);
+});
+
 test('dates more than a year apart are flagged for checking against the original', async () => {
   const session = new VaultSession(new ArchiveStorage());
   await session.create('Synthetic import rules password!');

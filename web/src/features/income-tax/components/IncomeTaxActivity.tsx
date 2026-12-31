@@ -84,7 +84,7 @@ export function IncomeTaxActivity({
           id={`${id}-results`}
           role="listbox"
           aria-label="Nalezené činnosti"
-          className="income-tax-activity-results"
+          className="option-list income-tax-activity-results"
         >
           {visible.map((activity, index) => (
             <li

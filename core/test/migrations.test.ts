@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { putContact, putInvoice } from '../src/ledger.ts';
 import { ledgerVersion, migrateLedger } from '../src/migrations.ts';
-import { assertLedger, emptyLedger } from '../src/model.ts';
+import { assertLedger, emptyLedger, type LocalLedger } from '../src/model.ts';
 import type { AppProfile, LedgerInvoiceWritePayload } from '../src/types.ts';
 import golden from '../../web/src/test-fixtures/local-vat-golden.json' with { type: 'json' };
 
@@ -42,11 +42,13 @@ test('evidence saved in format version 2 opens with every document holding its p
   assertLedger(old);
   assert.equal(old.version, ledgerVersion);
   const [issued, received] = old.invoices;
-  assert.deepEqual(issued.partner, contact);
-  assert.deepEqual(issued.issuer, issuer);
+  // The documents keep the country as text; the contact and the profile now hold its code.
+  const printed = { country: 'Česká republika' };
+  assert.deepEqual(issued.partner, { ...contact, ...printed });
+  assert.deepEqual(issued.issuer, { ...issuer, ...printed });
   assert.equal(issued.language, 'cs');
   assert.equal(issued.orderNumber, '');
-  assert.deepEqual(received.partner, contact);
+  assert.deepEqual(received.partner, { ...contact, ...printed });
   assert.equal(received.issuer, null);
   assert.equal(received.language, 'cs');
   assert.equal(received.orderNumber, '');
@@ -128,6 +130,55 @@ test('evidence saved in format version 6 gets unit prices of received documents 
     { ...fuel, unitPriceWithoutVat: 32.9755 },
   ]);
   assert.deepEqual(issued, issuedBefore);
+});
+
+test('evidence saved in format version 7 gets country codes while documents keep their text', () => {
+  const { old } = savedInVersion2();
+  migrateLedger(old);
+  old.version = 7;
+  const data = old as unknown as LocalLedger;
+  const [first] = data.contacts;
+  data.contacts = ['Německo', 'DE', 'ČR', 'SR', 'Germny', ''].map((country) => ({
+    ...first,
+    id: country || first.id,
+    country,
+  }));
+  data.profile.issuer.country = 'Česko';
+  data.profile.defaults.contactCountry = 'Slovensko';
+  data.invoices[0].partner!.country = 'DE';
+  data.invoices[0].issuer!.country = 'Česko';
+  const documents = structuredClone(data.invoices);
+
+  migrateLedger(old);
+
+  assertLedger(old);
+  assert.deepEqual(
+    data.contacts.map((item) => item.country),
+    ['DE', 'DE', 'CZ', 'SK', 'Germny', ''],
+  );
+  assert.equal(data.profile.issuer.country, 'CZ');
+  assert.equal(data.profile.defaults.contactCountry, 'SK');
+  assert.deepEqual(data.invoices, documents);
+});
+
+test('restoring history converts old country names beside contacts that already hold codes', () => {
+  const { old } = savedInVersion2();
+  const data = old as unknown as LocalLedger;
+  const [contact] = data.contacts;
+  old.version = ledgerVersion;
+  data.contacts = [
+    { ...contact, country: 'CZ' },
+    { ...contact, id: 'b', country: 'Německo' },
+    { ...contact, id: 'c', country: 'SR' },
+  ];
+
+  migrateLedger(old, 2);
+
+  assert.deepEqual(
+    data.contacts.map((item) => item.country),
+    ['CZ', 'DE', 'SR'],
+  );
+  assert.equal(data.invoices[0].partner?.country, 'Česká republika');
 });
 
 test('a document restored from history into current evidence is upgraded as well', () => {

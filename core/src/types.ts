@@ -16,6 +16,10 @@ export interface Contact {
   street: string;
   zip: string;
   city: string;
+  /**
+   * ISO 3166-1 alpha-2 code, or text from before codes that names no known country. The copy a
+   * document holds has the printed name instead.
+   */
   country: string;
   email: string;
   phone: string;
@@ -58,6 +62,7 @@ export interface AppIssuerProfile {
   orientationNumber: string;
   zip: string;
   city: string;
+  /** A code in the profile and the printed name on a document, as in `Contact`. */
   country: string;
   ico: string;
   dic: string;
@@ -73,6 +78,7 @@ export interface AppIssuerProfile {
 
 export interface AppLedgerDefaults {
   invoiceDesign?: InvoiceDesign;
+  /** ISO 3166-1 alpha-2 code. */
   contactCountry: string;
   dueDays: number;
   defaultVatRatePercent: number;
@@ -110,7 +116,7 @@ export function defaultAppProfile(): AppProfile {
       orientationNumber: '',
       zip: '',
       city: '',
-      country: 'Česká republika',
+      country: 'CZ',
       ico: '',
       dic: '',
       registerEntry: '',
@@ -122,7 +128,7 @@ export function defaultAppProfile(): AppProfile {
       swift: '',
     },
     defaults: {
-      contactCountry: 'Česká republika',
+      contactCountry: 'CZ',
       dueDays: 14,
       defaultVatRatePercent: 21,
       vehicleVatDeductionRatio: 1,

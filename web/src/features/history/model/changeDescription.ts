@@ -1,4 +1,5 @@
 import type { DataChange, HistoryEntry } from '@tvujdoklad/core/history';
+import { countryName } from '@tvujdoklad/core/country';
 import type { LedgerInvoice } from '@tvujdoklad/core/types';
 import { fieldLabels, hiddenFields, valueLabels } from './changeLabels';
 
@@ -26,6 +27,13 @@ export function displayValue(value: unknown): string {
   }
   return String(value);
 }
+
+const fieldValue = (key: string, value: unknown) => {
+  if (key === 'year') return String(value ?? 'Nevyplněno');
+  if (['country', 'contactCountry'].includes(key) && typeof value === 'string')
+    return displayValue(countryName(value, 'cs'));
+  return displayValue(value);
+};
 
 /** Every changed visible field, nested objects and list items labelled by their path. */
 export function changeDifferences(
@@ -59,8 +67,8 @@ export function changeDifferences(
     return [
       {
         label: [prefix, label].filter(Boolean).join(' · '),
-        before: key === 'year' ? String(a[key] ?? 'Nevyplněno') : displayValue(a[key]),
-        after: key === 'year' ? String(b[key] ?? 'Nevyplněno') : displayValue(b[key]),
+        before: fieldValue(key, a[key]),
+        after: fieldValue(key, b[key]),
       },
     ];
   });

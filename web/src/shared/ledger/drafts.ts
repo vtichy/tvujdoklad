@@ -1,3 +1,4 @@
+import { countryCode } from '@tvujdoklad/core/country';
 import { computeLineMoneyFromInputs } from '@tvujdoklad/core/money';
 import type {
   AppLedgerDefaults,
@@ -88,7 +89,7 @@ export const emptyContact = (defaults?: AppLedgerDefaults): Contact => ({
   street: '',
   zip: '',
   city: '',
-  country: defaults?.contactCountry ?? 'Česká republika',
+  country: defaults ? (countryCode(defaults.contactCountry) ?? '') : 'CZ',
   email: '',
   phone: '',
   website: '',

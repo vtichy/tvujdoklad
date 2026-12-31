@@ -188,5 +188,7 @@ it('keeps edits made during a save and uses the committed revision for the next 
   await waitFor(async () =>
     expect((await vaultSession.read()).invoices[0].description).toBe('Edit during save'),
   );
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Uložit' })).toBeDisabled());
+  // "Uložit" is also disabled while a save is running; only a finished save leaves nothing to cancel.
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Zrušit úpravy' })).toBeDisabled());
+  expect(screen.getByRole('button', { name: 'Uložit' })).toBeDisabled();
 });

@@ -42,22 +42,31 @@ export function useLedgerSnapshot({
   }, [onProfileLoaded, onError]);
 
   useEffect(() => {
+    let disposed = false;
     const refresh = () => {
       apiGetSnapshot()
         .then(({ ledger, profile }) => {
+          if (disposed) return;
           setData(ledger);
           onProfileRefreshed(profile);
         })
-        .catch((cause) => onError(cause.message));
+        .catch((cause) => {
+          if (!disposed) onError(cause.message);
+        });
     };
     const ledgerChanged = () => {
       void apiGetLedger()
-        .then(setData)
-        .catch((cause) => onError(cause.message));
+        .then((ledger) => {
+          if (!disposed) setData(ledger);
+        })
+        .catch((cause) => {
+          if (!disposed) onError(cause.message);
+        });
     };
     window.addEventListener('dock:refresh', refresh);
     window.addEventListener('dock:changed', ledgerChanged);
     return () => {
+      disposed = true;
       window.removeEventListener('dock:refresh', refresh);
       window.removeEventListener('dock:changed', ledgerChanged);
     };

@@ -446,6 +446,8 @@ it('keeps a mistyped quantity visible and saves the invoice only after it is cor
 
   fireEvent.change(quantity, { target: { value: '2' } });
   fireEvent.click(screen.getByRole('button', { name: 'Uložit' }));
-  await waitFor(async () => expect((await vaultSession.read()).invoices).toHaveLength(1));
-  expect((await vaultSession.read()).invoices[0].totalWithVat).toBe(2000);
+  await screen.findByText('Uloženo.');
+  const { invoices } = await vaultSession.read();
+  expect(invoices).toHaveLength(1);
+  expect(invoices[0].totalWithVat).toBe(2000);
 });

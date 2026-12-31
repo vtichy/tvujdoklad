@@ -4,6 +4,8 @@ import { getAccountContext, subscribeAccount } from '../../../shared/account/con
 import { aiRecipient } from '../../../shared/lib/aiRecipient';
 import type { LedgerInvoice } from '@tvujdoklad/core/types';
 import { uploadDocument } from '../api/uploadDocument';
+import { useFileDrop } from '../hooks/useFileDrop';
+import { DropOverlay } from './DropOverlay';
 import { Icon } from '../../../shared/ui/Icon';
 import { CzechDateInput } from '../../../shared/ui/CzechDateInput';
 import { calendarDateToIsoStorage, parseDateStringToCalendarDate } from '../../../shared/lib/dates';
@@ -15,12 +17,14 @@ interface Result {
 export function DocumentImport({
   kind,
   documentType,
+  listTitle,
   enabled,
   onCloud,
   onImported,
 }: {
   kind: 'issued' | 'received';
   documentType: 'invoice' | 'receipt';
+  listTitle: string;
   enabled: boolean;
   onCloud: () => void;
   onImported: (invoice: LedgerInvoice) => Promise<void>;
@@ -37,7 +41,6 @@ export function DocumentImport({
     [current, setCurrent] = useState('');
   const [dateMode, setDateMode] = useState<'document' | 'custom'>('document');
   const [date, setDate] = useState(calendarDateToIsoStorage(new Date()));
-  const [drop, setDrop] = useState(false);
   const [selectionError, setSelectionError] = useState('');
   useEffect(() => {
     if (files.length) dialog.current?.showModal();
@@ -52,6 +55,7 @@ export function DocumentImport({
     setSelectionError('');
     setFiles(incoming);
   }
+  const dragging = useFileDrop(select);
   async function run() {
     const controller = new AbortController();
     abort.current = controller;
@@ -97,21 +101,8 @@ export function DocumentImport({
     abort.current = null;
   }
   return (
-    <div
-      className={drop ? 'document-import document-import--active' : 'document-import'}
-      onDragOver={(event) => {
-        if (event.dataTransfer.types.includes('Files')) {
-          event.preventDefault();
-          setDrop(true);
-        }
-      }}
-      onDragLeave={() => setDrop(false)}
-      onDrop={(event) => {
-        event.preventDefault();
-        setDrop(false);
-        select(Array.from(event.dataTransfer.files));
-      }}
-    >
+    <div className="document-import">
+      {dragging && <DropOverlay listTitle={listTitle} />}
       <button ref={opener} type="button" className="btn" onClick={() => picker.current?.click()}>
         <Icon name="sparkle" size={16} />
         Importovat doklad

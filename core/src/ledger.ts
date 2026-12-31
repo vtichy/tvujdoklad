@@ -10,6 +10,7 @@ import { fail } from './errors.ts';
 import type { LocalLedger } from './model.ts';
 import { decimal, money, sum, lineWithoutVat } from './money.ts';
 import { isValidContactVatId } from './vat-id.ts';
+import { euCountryCode } from './country.ts';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const validEmail = (email: string) => !email.trim() || emailPattern.test(email.trim());
@@ -17,6 +18,18 @@ export const validEmail = (email: string) => !email.trim() || emailPattern.test(
 /** A service sold to a business in another member state; the customer accounts for the tax. */
 export const isIssuedEuService = (invoice: Pick<LedgerInvoice, 'kind' | 'vatRegime'>) =>
   invoice.kind === 'issued' && invoice.vatRegime === 'euService';
+
+/** A service sold to a business outside the EU; its place of supply is outside Czech VAT. */
+export const isIssuedNonEuService = (invoice: Pick<LedgerInvoice, 'kind' | 'vatRegime'>) =>
+  invoice.kind === 'issued' && invoice.vatRegime === 'nonEuService';
+
+/** Any service sold to a business abroad: invoiced without Czech VAT, in any supported currency. */
+export const isIssuedServiceAbroad = (invoice: Pick<LedgerInvoice, 'kind' | 'vatRegime'>) =>
+  isIssuedEuService(invoice) || isIssuedNonEuService(invoice);
+
+/** A customer outside the EU needs a country, and one that is not a member state. */
+export const isNonEuCountry = (country: string) =>
+  Boolean(country.trim()) && euCountryCode(country) === null;
 
 export const today = () => new Date().toISOString().slice(0, 10);
 export function validDate(value: string): boolean {
@@ -106,7 +119,7 @@ export function putInvoice(data: LocalLedger, input: LedgerInvoiceWritePayload):
   if (
     input.kind === 'issued' &&
     input.currency !== 'CZK' &&
-    !(vatPayer && isIssuedEuService(input))
+    !(vatPayer && isIssuedServiceAbroad(input))
   )
     fail('BAD_REQUEST');
   const lines = input.lines.map((line, index) => invoiceLine(line, index, vatPayer));
@@ -119,6 +132,8 @@ export function putInvoice(data: LocalLedger, input: LedgerInvoiceWritePayload):
   const keptPartner = input.partner !== null && old?.partnerId === input.partnerId && old.partner;
   const keptIssuer = input.issuer !== null && old?.issuer;
   const printed = keptPartner || { ...partner };
+  if (vatPayer && isIssuedNonEuService(input) && !isNonEuCountry(printed.country))
+    fail('INVALID_NON_EU_CUSTOMER_COUNTRY');
   const invoice: LedgerInvoice = {
     ...input,
     vatPayer,
@@ -183,7 +198,7 @@ function validateInvoiceFields(input: LedgerInvoiceWritePayload) {
     (input.orderNumber !== undefined &&
       (typeof input.orderNumber !== 'string' || input.orderNumber.length > 60)) ||
     (input.kind === 'received' && Boolean(input.orderNumber?.trim())) ||
-    (input.kind === 'issued' && !['standard', 'euService'].includes(input.vatRegime)) ||
+    (input.kind === 'issued' && input.vatRegime !== 'standard' && !isIssuedServiceAbroad(input)) ||
     !['standard', 'euService', 'euGoods', 'nonEuService'].includes(input.vatRegime)
   )
     fail('BAD_REQUEST');

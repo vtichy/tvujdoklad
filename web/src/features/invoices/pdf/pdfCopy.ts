@@ -19,6 +19,7 @@ export interface PdfCopy {
   customer: string;
   companyId: string;
   vatId: string;
+  taxId: string;
   nonVatPayerNote: string;
   contactDetails: string;
   email: string;
@@ -56,6 +57,7 @@ export interface PdfCopy {
   totalDue: string;
   totalRefund: string;
   reverseChargeNote: string;
+  outsideCzechVatNote: string;
   printedBy: string;
   testWatermark: string;
   testNotice: string;
@@ -74,6 +76,7 @@ const cs: PdfCopy = {
   customer: 'Odběratel',
   companyId: 'IČO',
   vatId: 'DIČ',
+  taxId: 'Daňové číslo',
   nonVatPayerNote: 'Dodavatel není plátcem DPH.',
   contactDetails: 'Kontaktní údaje',
   email: 'E-mail:',
@@ -111,6 +114,8 @@ const cs: PdfCopy = {
   totalDue: 'Celkem k úhradě:',
   totalRefund: 'Celkem k vrácení:',
   reverseChargeNote: 'Daň odvede zákazník (§ 9 odst. 1 zákona o DPH).',
+  outsideCzechVatNote:
+    'Není předmětem české DPH. Místo plnění je mimo tuzemsko podle § 9 odst. 1 zákona o DPH.',
   printedBy: 'Vytiskl(a)',
   testWatermark: 'TESTOVACÍ DOKLAD',
   testNotice: 'TESTOVACÍ DOKLAD. Smyšlené údaje, neslouží k úhradě ani k podání.',
@@ -129,6 +134,7 @@ const en: PdfCopy = {
   customer: 'Customer',
   companyId: 'Company ID',
   vatId: 'VAT ID',
+  taxId: 'Tax ID',
   nonVatPayerNote: 'The supplier is not a VAT payer.',
   contactDetails: 'Contact details',
   email: 'Email:',
@@ -167,6 +173,8 @@ const en: PdfCopy = {
   totalRefund: 'Total to refund:',
   reverseChargeNote:
     'Reverse charge — VAT is to be accounted for by the customer (Art. 196 of Council Directive 2006/112/EC / § 9(1) Czech VAT Act).',
+  outsideCzechVatNote:
+    'Not subject to Czech VAT. Place of supply is outside the Czech Republic under Section 9(1) of the Czech VAT Act.',
   printedBy: 'Issued by',
   testWatermark: 'TEST DOCUMENT',
   testNotice: 'TEST DOCUMENT. Synthetic details; not valid for payment or tax filing.',

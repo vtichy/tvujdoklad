@@ -250,6 +250,7 @@ export interface VatCalculateResponse {
   returnOutputVat: number;
   returnInputVat: number;
   euServicesOutputBase: number;
+  nonEuServicesOutputBase: number;
   taxDue: number;
   excessDeduction: number;
   khRequired: boolean;
@@ -278,6 +279,7 @@ export interface VatIncludedInvoice {
   vatAmount: number;
   totalWithVat: number;
   euServiceBase: number;
+  nonEuServiceBase: number;
   outputBase21: number;
   outputVat21: number;
   outputBase12: number;

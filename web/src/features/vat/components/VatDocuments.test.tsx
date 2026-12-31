@@ -35,6 +35,7 @@ const purchase: VatIncludedInvoice = {
   vatAmount: 2100,
   totalWithVat: 12100,
   euServiceBase: 0,
+  nonEuServiceBase: 0,
   outputBase21: 0,
   outputVat21: 0,
   outputBase12: 0,

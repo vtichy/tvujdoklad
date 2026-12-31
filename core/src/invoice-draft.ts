@@ -8,7 +8,7 @@ import {
   lineTotalsAreExact,
   lineWithoutVat,
 } from './money.ts';
-import { isIssuedEuService } from './ledger.ts';
+import { isIssuedServiceAbroad } from './ledger.ts';
 import type { AppProfile, InvoiceLine, LedgerInvoice } from './types.ts';
 
 export function recomputeLine(line: InvoiceLine): InvoiceLine {
@@ -58,7 +58,7 @@ export function copyInvoiceDraft(
     vatPayer,
     vatDeductionRatio: vatPayer ? source.vatDeductionRatio : 0,
     vatRegime: vatPayer ? source.vatRegime : 'standard',
-    currency: !vatPayer && isIssuedEuService(source) ? 'CZK' : source.currency,
+    currency: !vatPayer && isIssuedServiceAbroad(source) ? 'CZK' : source.currency,
     number: '',
     orderNumber: '',
     partner: null,

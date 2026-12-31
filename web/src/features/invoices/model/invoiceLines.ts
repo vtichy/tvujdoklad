@@ -1,5 +1,5 @@
 import { recomputeLine, replaceInvoiceLines } from '@tvujdoklad/core/invoice-draft';
-import { isIssuedEuService } from '@tvujdoklad/core/ledger';
+import { isIssuedServiceAbroad } from '@tvujdoklad/core/ledger';
 import { unitPriceWithVatFromInputs, VAT_RATE_CHOICES } from '@tvujdoklad/core/money';
 import type { AppLedgerDefaults, InvoiceLine, LedgerInvoice } from '@tvujdoklad/core/types';
 import { emptyInvoiceLine } from '../../../shared/ledger/drafts';
@@ -34,12 +34,12 @@ export function patchInvoiceLine(
   );
 }
 
-/** The invoice with a new default line at the end; a non-payer or EU-service line carries no VAT. */
+/** The invoice with a new default line at the end; a line of a non-payer or a service abroad carries no VAT. */
 export function appendInvoiceLine(
   invoice: LedgerInvoice,
   defaults: AppLedgerDefaults,
 ): LedgerInvoice {
-  const zeroVat = !invoice.vatPayer || isIssuedEuService(invoice);
+  const zeroVat = !invoice.vatPayer || isIssuedServiceAbroad(invoice);
   return replaceInvoiceLines(invoice, [
     ...invoice.lines,
     emptyInvoiceLine(invoice.lines.length + 1, {

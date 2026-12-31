@@ -1,4 +1,4 @@
-import { isIssuedEuService } from '@tvujdoklad/core/ledger';
+import { isIssuedServiceAbroad } from '@tvujdoklad/core/ledger';
 import type {
   AppIssuerProfile,
   AppLedgerDefaults,
@@ -14,8 +14,11 @@ import {
   documentTypePatch,
   invoiceLanguagePatch,
   issuedVatRegimePatch,
+  issuedVatRegimes,
   printedPartner,
+  suppliedAfterIssue,
   taxableDateLabel,
+  type IssuedVatRegime,
 } from '../model/invoiceEditor';
 import { HintedField } from './HintedField';
 import { InvoiceExtraFields } from './InvoiceExtraFields';
@@ -192,7 +195,7 @@ export function InvoiceDetailsFields({
               </label>
             </HintedField>
           )}
-          {(inv.kind === 'received' || isIssuedEuService(inv)) && (
+          {(inv.kind === 'received' || isIssuedServiceAbroad(inv)) && (
             <label>
               Měna
               <select
@@ -227,33 +230,44 @@ export function InvoiceDetailsFields({
             </label>
           )}
           {showVat && inv.kind === 'issued' && !isCreditNote && (
-            <HintedField
-              hintLabel="Jak zvolit režim DPH"
-              hint="Tuzemské plnění fakturujete v korunách s českou DPH. Službu pro podnikatele s DIČ jiné země EU fakturujete bez DPH (§ 9 odst. 1 zákona o DPH); faktura vstoupí do řádku 21 přiznání a do souhrnného hlášení. Po zvolení se měna změní na eura a jazyk PDF na angličtinu, obojí můžete upravit."
-            >
-              <label>
-                Režim DPH
-                <select
-                  value={inv.vatRegime === 'euService' ? 'euService' : 'standard'}
-                  onChange={(e) =>
-                    onChange(
-                      issuedVatRegimePatch(
-                        inv,
-                        e.target.value as 'standard' | 'euService',
-                        defaultVatRatePercent,
-                        defaultTextBeforeLines,
-                      ),
-                    )
-                  }
-                >
-                  <option value="standard">Tuzemské plnění</option>
-                  <option value="euService">Služba do EU, daň odvede zákazník</option>
-                </select>
-              </label>
-            </HintedField>
+            <div className="full">
+              <HintedField
+                hintLabel="Jak zvolit režim DPH"
+                hint="Tuzemské plnění fakturujete v korunách s českou DPH. Službu pro podnikatele s DIČ jiné země EU fakturujete bez DPH (§ 9 odst. 1 zákona o DPH); faktura vstoupí do řádku 21 přiznání a do souhrnného hlášení. Službu pro firmu mimo EU, například v USA, fakturujete také bez DPH; vstoupí do řádku 26 přiznání. Uschovejte si doklad, že je odběratel podnikatel, například jeho daňové číslo nebo výpis z rejstříku. Služba u nemovitosti, vstupné, stravování a krátkodobý pronájem vozidel mají jiná pravidla. Po zvolení služby do zahraničí se měna změní na eura nebo dolary a jazyk PDF na angličtinu, obojí můžete upravit."
+              >
+                <label>
+                  Režim DPH
+                  <select
+                    value={inv.vatRegime}
+                    onChange={(e) =>
+                      onChange(
+                        issuedVatRegimePatch(
+                          inv,
+                          e.target.value as IssuedVatRegime,
+                          defaultVatRatePercent,
+                          defaultTextBeforeLines,
+                        ),
+                      )
+                    }
+                  >
+                    {Object.entries(issuedVatRegimes).map(([regime, label]) => (
+                      <option key={regime} value={regime}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </HintedField>
+            </div>
           )}
           {showVat && inv.kind === 'received' && (
             <InvoiceVatFields invoice={inv} onChange={onChange} />
+          )}
+          {suppliedAfterIssue(inv) && (
+            <p className="full invoice-related-note" role="status">
+              Datum plnění je pozdější než datum vystavení. U služby mimo EU platí dřívější z obou
+              dat. Podle něj se určí období přiznání i kurz, proto datum zkontrolujte.
+            </p>
           )}
         </div>
         <InvoiceExtraFields

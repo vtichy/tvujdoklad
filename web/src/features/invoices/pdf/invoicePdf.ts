@@ -1,5 +1,5 @@
 import { isdocXml } from '@tvujdoklad/core/isdoc';
-import { isIssuedEuService } from '@tvujdoklad/core/ledger';
+import { isIssuedServiceAbroad } from '@tvujdoklad/core/ledger';
 import { invoiceDesign } from '../../../shared/lib/invoiceDesigns';
 import type {
   AppIssuerProfile,
@@ -105,7 +105,7 @@ export const createIssuedInvoicePdfBuffer = async (
   const vatFallback = ledgerDefaults?.defaultVatRatePercent ?? 21;
   const locale = pdfLocale(language, uiLocale);
   const lines = linesForPdf(invoice);
-  const showVatColumns = invoice.vatPayer && !isIssuedEuService(invoice);
+  const showVatColumns = invoice.vatPayer && !isIssuedServiceAbroad(invoice);
 
   const content = arrangeSections(design, {
     heading: headingSection(invoice, design),

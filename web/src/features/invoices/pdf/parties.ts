@@ -1,11 +1,15 @@
-import { isIssuedEuService } from '@tvujdoklad/core/ledger';
+import { isIssuedNonEuService, isIssuedServiceAbroad } from '@tvujdoklad/core/ledger';
 import type {
   AppIssuerProfile,
   Contact,
   InvoiceLanguage,
   LedgerInvoice,
 } from '@tvujdoklad/core/types';
-import { formatCzechZip, formatStreetWithCzechHouseNumber } from '../../../shared/lib/address';
+import {
+  formatContactZip,
+  formatCzechZip,
+  formatStreetWithCzechHouseNumber,
+} from '../../../shared/lib/address';
 import { issuerDisplayName } from './issuer';
 import { formatPdfDate, pdfCopy, pdfCountry, pdfRegisterEntry } from './pdfCopy';
 import { bodyText, escPdf, labelMuted, sectionTitle, type Content } from './pdfText';
@@ -19,11 +23,13 @@ const partnerBlock = (
   const copy = pdfCopy(language);
   const name = escPdf(contact?.companyName || invoice.partnerName || '-');
   const street = escPdf(contact?.street || '');
-  const zipCity = escPdf([formatCzechZip(contact?.zip), contact?.city].filter(Boolean).join(' '));
-  // A customer in another member state never takes the supplier's country.
+  const zipCity = escPdf(
+    [formatContactZip(contact?.zip, contact?.country), contact?.city].filter(Boolean).join(' '),
+  );
+  // A customer abroad never takes the supplier's country.
   const country = escPdf(
     contact?.country ||
-      (isIssuedEuService(invoice) ? '' : defaultCountry?.trim() || copy.defaultCountry),
+      (isIssuedServiceAbroad(invoice) ? '' : defaultCountry?.trim() || copy.defaultCountry),
   );
   const ico = escPdf(contact?.ico || invoice.partnerIco || '-');
   const dic = escPdf(contact?.dic || invoice.partnerDic || '-');
@@ -75,6 +81,8 @@ const customerStack = (
   const copy = pdfCopy(language);
   const vatPayer = invoice.vatPayer;
   const partner = partnerBlock(invoice, language, contact, issuer.country);
+  // Outside the EU the number is the customer's own country's tax number, and many have none.
+  const nonEuCustomer = isIssuedNonEuService(invoice);
 
   return [
     sectionTitle(copy.customer),
@@ -85,7 +93,9 @@ const customerStack = (
     ...(partner.ico !== '-' || language === 'cs'
       ? [bodyText(`${copy.companyId}: ${partner.ico}`)]
       : []),
-    ...(vatPayer ? [bodyText(`${copy.vatId}: ${partner.dic}`)] : []),
+    ...(vatPayer && !(nonEuCustomer && partner.dic === '-')
+      ? [bodyText(`${nonEuCustomer ? copy.taxId : copy.vatId}: ${partner.dic}`)]
+      : []),
     { text: '', margin: [0, 8, 0, 0] },
     labelMuted(copy.issueDate),
     bodyText(formatPdfDate(invoice.issueDate, language) || '-'),

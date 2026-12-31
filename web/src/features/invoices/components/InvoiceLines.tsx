@@ -1,4 +1,4 @@
-import { isIssuedEuService } from '@tvujdoklad/core/ledger';
+import { isIssuedServiceAbroad } from '@tvujdoklad/core/ledger';
 import { useState } from 'react';
 import type { AppLedgerDefaults, LedgerInvoice } from '@tvujdoklad/core/types';
 import {
@@ -22,8 +22,7 @@ export function InvoiceLines({
   onChange: (invoice: LedgerInvoice) => void;
 }) {
   const [unitPriceInputMode, setUnitPriceInputMode] = useState<UnitPriceInputMode>('withoutVat');
-  const euReverseCharge = isIssuedEuService(invoice);
-  const showVat = invoice.vatPayer && !euReverseCharge;
+  const showVat = invoice.vatPayer && !isIssuedServiceAbroad(invoice);
   const priceMode = showVat ? unitPriceInputMode : 'withoutVat';
   return (
     <section className="editor-section line-items-panel" aria-labelledby="invoice-lines-title">

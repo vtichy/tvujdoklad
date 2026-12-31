@@ -1,4 +1,3 @@
-import { formatCzechZip } from '../../../shared/lib/address';
 import { isLocalDraftId } from '../../../shared/editor/useEditorController';
 import { IconArrowLeft, IconSave, IconTrash, IconUndo } from '../../../shared/ui/editorIcons';
 import { AresSearch } from '../../../shared/ui/AresSearch';
@@ -137,12 +136,7 @@ export function ContactEditor({ contacts, vatPayer }: ContactEditorProps) {
           </label>
           <label>
             PSČ
-            <input
-              inputMode="numeric"
-              value={draft.zip}
-              onChange={(e) => patch('zip', e.target.value)}
-              onBlur={(e) => patch('zip', formatCzechZip(e.target.value))}
-            />
+            <input value={draft.zip} onChange={(e) => patch('zip', e.target.value)} />
           </label>
           <label>
             Město

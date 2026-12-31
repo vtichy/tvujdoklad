@@ -56,6 +56,14 @@ export function VatSummary({
               <dd>{formatMoney(result.euServicesOutputBase)}</dd>
             </div>
           )}
+          {result.nonEuServicesOutputBase !== 0 && (
+            <div>
+              <dt>
+                Služby mimo EU <small>ř. 26</small>
+              </dt>
+              <dd>{formatMoney(result.nonEuServicesOutputBase)}</dd>
+            </div>
+          )}
         </dl>
       </section>
       <section className="vat-filing" aria-label="Soubory pro finanční úřad">
@@ -95,7 +103,7 @@ export function VatSummary({
         )}
         <p className="vat-filing-note">
           Výpočet počítá s{'\u00a0'}tuzemskými doklady v{'\u00a0'}korunách (sazby 12 a{'\u00a0'}21
-          {'\u00a0'}%), se{'\u00a0'}službami pro podnikatele z{'\u00a0'}jiných zemí EU a{'\u00a0'}s
+          {'\u00a0'}%), se{'\u00a0'}službami pro podnikatele v{'\u00a0'}zahraničí a{'\u00a0'}s
           {'\u00a0'}přijatými službami ze{'\u00a0'}zahraničí (včetně samovyměření z{'\u00a0'}EU).
           Nezahrnuje tuzemské přenesení daňové povinnosti, prodej zboží do zahraničí ani zálohy.{' '}
           <a href="/docs/danovy-rozsah" target="_blank" rel="noreferrer">

@@ -14,12 +14,12 @@ Use synthetic data in bug reports and [report security issues privately](SECURIT
 
 ### Invoicing
 
-- **Supported:** CZK invoices and credit notes, PDF export, payment QR codes, full and partial payments, ARES lookup, and foreign-currency invoices for services to EU businesses.
+- **Supported:** CZK invoices and credit notes, PDF export, payment QR codes, full and partial payments, ARES lookup, and foreign-currency invoices for services to businesses abroad, in and outside the EU.
 - **Not supported:** domestic invoices in foreign currency, advance invoices (zálohové faktury), bank matching.
 
 ### VAT (DPH)
 
-- **Supported:** domestic documents, supported cross-border purchases with self-assessment (samovyměření), and XML exports for přiznání k DPH, kontrolní hlášení, and souhrnné hlášení.
+- **Supported:** domestic documents, services to businesses abroad, supported cross-border purchases with self-assessment (samovyměření), and XML exports for přiznání k DPH, kontrolní hlášení, and souhrnné hlášení.
 - **Not supported:** OSS, domestic reverse charge, EU goods sales, non-EU imports and exports of goods.
 
 ### Income tax (2026)

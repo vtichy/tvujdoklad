@@ -1,5 +1,5 @@
 import { recomputeLine, replaceInvoiceLines } from '@tvujdoklad/core/invoice-draft';
-import { remaining } from '@tvujdoklad/core/ledger';
+import { isIssuedNonEuService, remaining } from '@tvujdoklad/core/ledger';
 import { invoiceTotalsFromLines, sum } from '@tvujdoklad/core/money';
 import {
   DEFAULT_INVOICE_TEXT_BEFORE_LINES,
@@ -185,21 +185,29 @@ export function invoiceLanguagePatch(
   };
 }
 
-/** Switches an issued VAT-payer invoice between domestic CZK and EU B2B reverse charge. */
+/** The VAT regimes an issued invoice can have, in the order the editor offers them. */
+export const issuedVatRegimes = {
+  standard: 'Tuzemské plnění',
+  euService: 'Služba do EU, daň odvede zákazník',
+  nonEuService: 'Služba pro firmu mimo EU',
+} as const;
+export type IssuedVatRegime = keyof typeof issuedVatRegimes;
+
+/** Switches an issued VAT-payer invoice between domestic CZK and a service sold abroad. */
 export function issuedVatRegimePatch(
   invoice: LedgerInvoice,
-  vatRegime: 'standard' | 'euService',
+  vatRegime: IssuedVatRegime,
   defaultVatRatePercent: number,
   defaultTextBeforeLines: string,
 ): Partial<LedgerInvoice> {
-  if (vatRegime === 'euService') {
+  if (vatRegime !== 'standard') {
     const updated = replaceInvoiceLines(
       invoice,
       invoice.lines.map((line) => recomputeLine({ ...line, vatRatePercent: 0 })),
     );
     return {
-      vatRegime: 'euService',
-      currency: invoice.currency === 'CZK' ? 'EUR' : invoice.currency,
+      vatRegime,
+      currency: vatRegime === 'euService' ? 'EUR' : 'USD',
       ...(invoice.language === 'cs'
         ? invoiceLanguagePatch(invoice, 'en', defaultTextBeforeLines)
         : {}),
@@ -226,6 +234,15 @@ export function issuedVatRegimePatch(
     totalWithVat: updated.totalWithVat,
   };
 }
+
+/**
+ * A service outside the EU is supplied on the day it was provided or invoiced, whichever comes
+ * first (§ 21 and § 24a of the VAT Act), so a later date would pick the wrong period and rate.
+ */
+export const suppliedAfterIssue = (invoice: LedgerInvoice) =>
+  isIssuedNonEuService(invoice) &&
+  invoice.documentType !== 'creditNote' &&
+  invoice.taxableDate > invoice.issueDate;
 
 /** Attachment size in whole kilobytes, at least 1. */
 export const attachmentSizeKb = (sizeBytes: number) =>

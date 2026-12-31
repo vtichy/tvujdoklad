@@ -59,7 +59,7 @@ Every write carries a UUID `operationId`. If a response is lost or the result is
 
 `preview_vat` and `compare_filing` compare a VAT return (přiznání k DPH) or control statement (kontrolní hlášení) with a reference XML file. Matching totals alone prove little, and invoice values must never be changed just to match a reference. An export prepares a file; the owner reviews and submits it.
 
-The core covers a limited Czech sole-trader scope: years 2024 to 2099, VAT rates 0, 12 and 21 %, and the currencies CZK, EUR, PLN and USD (issued invoices in CZK only).
+The core covers a limited Czech sole-trader scope: years 2024 to 2099, VAT rates 0, 12 and 21 %, and the currencies CZK, EUR, PLN and USD (issued invoices in CZK, or in any of them for a service to a business abroad).
 
 ## Limits
 

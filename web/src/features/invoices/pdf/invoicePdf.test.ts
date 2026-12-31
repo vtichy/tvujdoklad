@@ -258,6 +258,63 @@ it.each(['classic', 'minimal', 'modern', 'elegant', 'compact', 'bold'] as const)
   },
 );
 
+it('prints a USD invoice for a US company with its postcode as written, no VAT columns and no reverse charge', async () => {
+  const invoice = {
+    ...fixture.invoice,
+    vatPayer: true,
+    vatRegime: 'nonEuService',
+    currency: 'USD',
+    language: 'en',
+    roundingDifference: 0,
+    lines: [
+      {
+        ...fixture.invoice.lines[0],
+        description: 'Software development',
+        quantity: 1,
+        unitPriceWithoutVat: 5000,
+        vatRatePercent: 0,
+        lineTotalWithoutVat: 5000,
+        lineVatAmount: 0,
+        lineTotalWithVat: 5000,
+      },
+    ],
+  } as LedgerInvoice;
+  const customer = {
+    ...(fixture.contact as Contact),
+    companyName: 'Acme Inc.',
+    zip: '94105',
+    city: 'San Francisco, CA',
+    country: 'USA',
+    ico: '',
+    dic: '',
+  };
+  await mkdir('../output/pdf', { recursive: true });
+  const print = async (name: string, dic: string) => {
+    const path = `../output/pdf/${name}.pdf`;
+    await writeFile(
+      path,
+      await createIssuedInvoicePdfBuffer(
+        { ...invoice, partnerDic: dic },
+        { ...customer, dic },
+        fixture.profile.issuer,
+        'cs-CZ',
+        { invoiceDesign: 'classic' },
+      ),
+    );
+    return execFileSync('pdftotext', ['-layout', path, '-'], { encoding: 'utf8' });
+  };
+
+  const text = await print('non-eu-english', '');
+  expect(text).toContain('94105 San Francisco, CA');
+  expect(text).toMatch(/Not subject to Czech VAT\. Place of supply is outside the Czech Republic/);
+  expect(text).toContain('5,000.00 $');
+  expect(text).not.toContain('Reverse charge');
+  expect(text).not.toContain('VAT %');
+  expect(text).not.toContain('Tax ID');
+
+  expect(await print('non-eu-english-tax-id', '12-3456789')).toContain('Tax ID: 12-3456789');
+});
+
 it('prints the customer order number on Czech and English PDFs only when filled', async () => {
   await mkdir('../output/pdf', { recursive: true });
   const czechWithOrder = await createIssuedInvoicePdfBuffer(

@@ -421,7 +421,7 @@ test('issued EU B2B service guardrails reject invalid VAT IDs and non-zero VAT l
       vatRegime: 'euService',
     }),
   );
-  assert.throws(() => calculateVat(nonZeroVat, period), /EU_SERVICE_MUST_BE_ZERO_VAT/);
+  assert.throws(() => calculateVat(nonZeroVat, period), /SERVICE_ABROAD_MUST_BE_ZERO_VAT/);
 });
 
 test('a credit note on an EU service lowers row 21 and the summary statement in the period of the correction', () => {
@@ -486,4 +486,103 @@ test('a credit note on an EU service lowers row 21 and the summary statement in 
   const quarter = calculateVat(data, period);
   assert.equal(quarter.euServicesOutputBase, 20000);
   assert(quarter.shvXml.includes('pln_pocet="2" pln_hodnota="20000"'));
+});
+
+const serviceLines = (amount: number) => [
+  {
+    id: '',
+    sortOrder: 1,
+    description: 'Consulting',
+    quantity: Math.sign(amount),
+    unit: 'hod',
+    unitPriceWithoutVat: Math.abs(amount),
+    vatRatePercent: 0,
+    lineTotalWithoutVat: amount,
+    lineVatAmount: 0,
+    lineTotalWithVat: amount,
+  },
+];
+
+test('a USD service to a US company enters only row 26 at the rate of the supply date, and its credit note lowers it at the same rate', async () => {
+  const { data } = payerLedger();
+  const customer = putContact(data, {
+    ...golden.ledger.contacts[0],
+    id: '',
+    companyName: 'Acme Inc.',
+    ico: '',
+    dic: '',
+    country: 'USA',
+  });
+  const abroad = { currency: 'USD' as const, vatRegime: 'nonEuService' as const };
+  const original = putInvoice(
+    data,
+    document('issued', customer.id, 5000, {
+      ...abroad,
+      number: '20260301',
+      issueDate: '2026-12-03',
+      taxableDate: '2026-11-30',
+      lines: serviceLines(5000),
+    }),
+  );
+  postPayment(data, { invoiceId: original.id, paymentDate: '2026-12-15' });
+  putInvoice(
+    data,
+    document('issued', customer.id, -1000.5, {
+      ...abroad,
+      number: '20260302',
+      documentType: 'creditNote',
+      originalInvoiceId: original.id,
+      correctionDate: '2026-12-20',
+      correctionReason: 'Discount',
+      issueDate: '2026-12-20',
+      taxableDate: '2026-12-20',
+      lines: serviceLines(-1000.5),
+    }),
+  );
+  data.exchangeRates['USD:2026-11-30'] = '22.404';
+  // Rates of the issue, payment and correction dates must not be used.
+  data.exchangeRates['USD:2026-12-03'] = '10';
+  data.exchangeRates['USD:2026-12-15'] = '10';
+  data.exchangeRates['USD:2026-12-20'] = '10';
+
+  const november = calculateVat(data, { type: 'month', year: 2026, month: 11 });
+  assert.equal(november.nonEuServicesOutputBase, 112020);
+  assert(november.dphXml.includes('pln_ost="112020"'));
+  assert(november.dphXml.includes('pln_sluzby="0"'));
+  assert(november.dphXml.includes('trans="A"'));
+  assert.equal(november.returnOutputVat, 0);
+  assert.equal(november.khRequired, false);
+  assert.equal(november.shvRequired, false);
+  assert.equal(rows(november.shvXml, 'R').length, 0);
+
+  // 1000.50 USD × 22.404 = 22 415.202
+  const december = calculateVat(data, { type: 'month', year: 2026, month: 12 });
+  assert(december.dphXml.includes('pln_ost="-22415"'));
+});
+
+test('a service invoice for a customer outside the EU is refused without a country or with an EU one', () => {
+  const { data } = payerLedger();
+  const invoiceFor = (country: string) => {
+    const customer = putContact(data, {
+      ...golden.ledger.contacts[0],
+      id: '',
+      companyName: `Customer in ${country}`,
+      ico: '',
+      dic: '',
+      country,
+    });
+    return putInvoice(
+      data,
+      document('issued', customer.id, 100, {
+        number: '',
+        currency: 'USD',
+        vatRegime: 'nonEuService',
+        lines: serviceLines(100),
+      }),
+    );
+  };
+  for (const country of ['', 'Česká republika', 'Německo', 'Germany', 'ie', 'The Netherlands'])
+    assert.throws(() => invoiceFor(country), /INVALID_NON_EU_CUSTOMER_COUNTRY/, country);
+  for (const country of ['USA', 'Švýcarsko', 'United Kingdom'])
+    assert.equal(invoiceFor(country).currency, 'USD', country);
 });

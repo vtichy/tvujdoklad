@@ -1,4 +1,4 @@
-import { isIssuedEuService } from '@tvujdoklad/core/ledger';
+import { isIssuedEuService, isIssuedServiceAbroad } from '@tvujdoklad/core/ledger';
 import type { InvoiceLine, LedgerInvoice } from '@tvujdoklad/core/types';
 import { invoiceTotalsFromLines, normalizeVatRatePercent } from '@tvujdoklad/core/money';
 import { formatMoney } from '../../../shared/lib/money';
@@ -96,7 +96,7 @@ const vatSummaryRows = (
   return rows;
 };
 
-/** The VAT recapitulation for a domestic VAT invoice, or a single total row (with reverse-charge legend for EU B2B services). */
+/** The VAT recapitulation for a domestic VAT invoice, or a single total row with a legend explaining why a service sold abroad carries no VAT. */
 export const taxesSection = (
   invoice: LedgerInvoice,
   lines: InvoiceLine[],
@@ -106,8 +106,8 @@ export const taxesSection = (
 ): Content => {
   const copy = pdfCopy(invoice.language);
   const ruled = design.id === 'classic';
-  const euReverseCharge = isIssuedEuService(invoice);
-  const showRecap = invoice.vatPayer && !euReverseCharge;
+  const serviceAbroad = isIssuedServiceAbroad(invoice);
+  const showRecap = invoice.vatPayer && !serviceAbroad;
   const summaryRows = vatSummaryRows(invoice, lines, vatFallback, locale);
   const table: Content = {
     table: {
@@ -144,14 +144,14 @@ export const taxesSection = (
       paddingTop: () => 4,
       paddingBottom: () => 4,
     },
-    margin: [0, 0, 0, euReverseCharge ? 6 : 10],
+    margin: [0, 0, 0, serviceAbroad ? 6 : 10],
   };
-  if (!euReverseCharge) return table;
+  if (!serviceAbroad) return table;
   return {
     stack: [
       table,
       {
-        text: copy.reverseChargeNote,
+        text: isIssuedEuService(invoice) ? copy.reverseChargeNote : copy.outsideCzechVatNote,
         fontSize: 9,
         italics: true,
         color: '#222222',

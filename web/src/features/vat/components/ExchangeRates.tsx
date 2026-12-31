@@ -48,10 +48,10 @@ export function ExchangeRates({ period, onChange }: { period: TaxPeriod; onChang
     <details className="disclosure exchange-rates">
       <summary>Použité kurzy a ruční úprava</summary>
       <p>
-        Doklady se samovyměřením a faktury za služby do EU v cizí měně se přepočítávají kurzem ČNB
-        ke dni plnění, u zboží z EU ke dni vystavení dokladu, nejpozději k 15. dni následujícího
-        měsíce. Chybějící kurzy se při výpočtu načtou a uloží do evidence. Dobropis používá kurz
-        původního dokladu. Když ČNB není dostupná, zadejte kurz ručně.
+        Doklady se samovyměřením a faktury za služby do zahraničí v cizí měně se přepočítávají
+        kurzem ČNB ke dni plnění, u zboží z EU ke dni vystavení dokladu, nejpozději k 15. dni
+        následujícího měsíce. Chybějící kurzy se při výpočtu načtou a uloží do evidence. Dobropis
+        používá kurz původního dokladu. Když ČNB není dostupná, zadejte kurz ručně.
       </p>
       <button
         className="btn"

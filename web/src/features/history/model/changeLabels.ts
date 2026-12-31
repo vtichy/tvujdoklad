@@ -121,7 +121,7 @@ export const valueLabels: Record<string, string> = {
   standard: 'Běžný režim',
   euService: 'Služba v rámci EU',
   euGoods: 'Zboží z EU',
-  nonEuService: 'Služba, dodavatel bez DIČ z EU',
+  nonEuService: 'Služba mimo EU',
   cs: 'Čeština',
   en: 'Angličtina',
   pending: 'Čeká na kontrolu',

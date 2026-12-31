@@ -1,4 +1,9 @@
-import { isIssuedEuService } from '@tvujdoklad/core/ledger';
+import {
+  isIssuedEuService,
+  isIssuedNonEuService,
+  isIssuedServiceAbroad,
+  isNonEuCountry,
+} from '@tvujdoklad/core/ledger';
 import { isValidEuVatId } from '@tvujdoklad/core/vat-id';
 import { parseDateStringToCalendarDate } from '../../../shared/lib/dates';
 import type { InvoiceLine, LedgerInvoice } from '@tvujdoklad/core/types';
@@ -132,8 +137,12 @@ export function validateLedgerInvoice(inv: LedgerInvoice): string[] {
     if (!isValidEuVatId(dic, false)) {
       errors.push('U služby do EU musí mít odběratel platné DIČ jiné země EU.');
     }
+  }
+  if (isIssuedNonEuService(inv) && newPartner && !isNonEuCountry(newPartner.country))
+    errors.push('U služby pro firmu mimo EU vyplňte zemi odběratele, která není v EU.');
+  if (isIssuedServiceAbroad(inv)) {
     if ((inv.lines ?? []).some((line) => (line.vatRatePercent ?? 0) !== 0 || line.lineVatAmount)) {
-      errors.push('Položky u služby do EU musí mít sazbu DPH 0 %.');
+      errors.push('Položky u služby do zahraničí musí mít sazbu DPH 0 %.');
     }
   }
   const lines = inv.lines ?? [];

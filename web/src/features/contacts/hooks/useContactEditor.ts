@@ -6,7 +6,7 @@ import {
   type EditorController,
   type WorkingRecord,
 } from '../../../shared/editor/useEditorController';
-import { formatCzechZip } from '../../../shared/lib/address';
+import { formatContactZip } from '../../../shared/lib/address';
 import { apiDeleteContact, apiPutContact } from '../../../shared/ledger/store';
 import { normalizeIco, type AresCompany } from '../../../shared/api/ares';
 import { aresContactPatch, emptyContact } from '../../../shared/ledger/drafts';
@@ -55,7 +55,10 @@ export function useContactEditor({
   const deleteBlocked = isContactDeleteBlocked(draft, data.invoices);
 
   const persist = async (contact: Contact) => {
-    const saved = await apiPutContact({ ...contact, zip: formatCzechZip(contact.zip) });
+    const saved = await apiPutContact({
+      ...contact,
+      zip: formatContactZip(contact.zip, contact.country),
+    });
     await refreshLedger();
     return saved;
   };
